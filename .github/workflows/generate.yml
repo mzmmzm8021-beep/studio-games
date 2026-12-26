@@ -1,0 +1,36 @@
+name: generate-game
+on:
+  schedule:
+    - cron: '40 3 * * *'
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'وصف اللعبة (سيبه فاضي لو هتاخد من games-queue.json)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: generate-game
+  cancel-in-progress: false
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: generate
+        env:
+          APMIX_KEY: ${{ secrets.APMIX_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+        run: node scripts/generate.mjs "${{ github.event.inputs.prompt }}"
+      - name: build index
+        run: node scripts/build.mjs
+      - name: commit
+        run: |
+          git config user.name "studio-gen"
+          git config user.email "studio-gen@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "generate $(date -u +%FT%TZ)"; git push; fi

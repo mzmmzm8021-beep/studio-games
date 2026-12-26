@@ -57,6 +57,21 @@ for (const g of generated) {
   }
 }
 
+// 2.5) ألعاب إضافية مكتوبة يدويًا في مجلد games/
+let extra = [];
+try {
+  const { readdir } = await import('node:fs/promises');
+  const files = await readdir('games');
+  for (const f of files) {
+    if (!f.endsWith('.html')) continue;
+    const txt = await (await import('node:fs/promises')).readFile('games/' + f, 'utf8');
+    const m = txt.match(/<title>([^<]*)<\/title>/);
+    extra.push({ file: 'games/' + f, title: (m && m[1]) || f.replace('.html', '') });
+  }
+} catch (e) {
+  console.log('no games dir');
+}
+
 const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
   <div class="title">${label}</div>
@@ -98,6 +113,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" href="./' + x.file + '">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="title">' + x.title + '</div>\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
