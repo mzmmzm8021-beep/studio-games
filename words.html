@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>كلمات عربية</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wrap{height:100%;display:flex;flex-direction:column;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.hud{display:flex;justify-content:space-between;font-size:13px;color:#9fb6cd}
+.hud b{color:#fff;font-size:15px}
+.hint{font-size:15px;color:#9fb6cd;text-align:center;min-height:24px}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:64px;align-items:center}
+.slot{width:52px;height:58px;border-radius:12px;background:#16263c;border:1px solid #22374f;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.slot.filled{background:#1d4ed8;border-color:#3b82f6}
+.pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;flex:1;align-content:center}
+.tile{width:56px;height:62px;border-radius:14px;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#e2e8f0}
+.tile:active{background:#334155}
+.row{display:flex;gap:10px}
+button{border:0;border-radius:14px;padding:12px 20px;font-size:15px;font-weight:700;font-family:inherit;background:#22c55e;color:#04170c;flex:1}
+button.ghost{background:#16263c;color:#cfe0f2}
+#over{position:fixed;inset:0;background:#08111e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#over.hide{display:none}
+.big{font-size:44px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" id="hud"><span>كلمة <b id="qn">1</b>/8</span><span>صح: <b id="sc">0</b></span><span>أحسن: <b id="bs">—</b></span></div>
+  <div class="hint" id="hint"></div>
+  <div class="slots" id="slots"></div>
+  <div class="pool" id="pool"></div>
+  <div class="row">
+    <button class="ghost" id="clear">امسح</button>
+    <button id="skip">تخطي</button>
+  </div>
+</div>
+
+<div id="over" class="hide">
+  <h2 id="ttl">خلصت الكلمات</h2>
+  <div class="big" id="res"></div>
+  <div id="msg" style="color:#9fb6cd"></div>
+  <button id="again">العب تاني</button>
+</div>
+
+<script>
+(function(){
+var WORDS=[
+ {w:'قمر',h:'بيبان في السما بالليل'},
+ {w:'كتاب',h:'بتقرا فيه'},
+ {w:'مدرسة',h:'بتروحها الصبح'},
+ {w:'شمس',h:'بتنور النهار'},
+ {w:'قهوة',h:'مشروب الصبح'},
+ {w:'نهر',h:'مياه بتحري'},
+ {w:'طالب',h:'بيدرس في المدرسة'},
+ {w:'بحر',h:'مياه مالحة واسعة'}
+];
+var i=0, score=0, best=0, letters=[], answer=[], locked=false;
+var elSlots=document.getElementById('slots'), elPool=document.getElementById('pool'), elHint=document.getElementById('hint'),
+    elQn=document.getElementById('qn'), elSc=document.getElementById('sc'), elBs=document.getElementById('bs'), over=document.getElementById('over');
+try{ best=Number(localStorage.getItem('words_best')||0)||0; }catch(e){}
+function showBest(){ elBs.textContent = best? best+'/8' : '—'; }
+
+function shuffle(a){ for(var k=a.length-1;k>0;k--){ var j=(Math.random()*(k+1))|0; var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
+
+function load(){
+  locked=false;
+  var it=WORDS[i];
+  elQn.textContent=i+1;
+  elHint.textContent='تلميح: '+it.h;
+  answer=[];
+  letters=shuffle(it.w.split(''));
+  if(letters.join('')===it.w && it.w.length>2){ letters=shuffle(letters); }
+  draw();
+}
+
+function draw(){
+  var h='';
+  for(var k=0;k<WORDS[i].w.length;k++){
+    h+='<div class="slot'+(answer[k]?' filled':'')+'">'+(answer[k]||'')+'</div>';
+  }
+  elSlots.innerHTML=h;
+  var p='';
+  for(var j=0;j<letters.length;j++) p+='<div class="tile" data-j="'+j+'">'+letters[j]+'</div>';
+  elPool.innerHTML=p;
+  elPool.querySelectorAll('.tile').forEach(function(t){
+    t.addEventListener('pointerdown',function(){ put(parseInt(t.getAttribute('data-j'),10)); });
+  });
+}
+
+function put(j){
+  if(locked) return;
+  if(answer.length>=WORDS[i].w.length) return;
+  answer.push(letters[j]);
+  letters.splice(j,1);
+  draw();
+  if(answer.length===WORDS[i].w.length) check();
+}
+
+function check(){
+  var guess=answer.join('');
+  if(guess===WORDS[i].w){
+    locked=true; score++; elSc.textContent=score;
+    setTimeout(next,600);
+  } else {
+    locked=true;
+    setTimeout(function(){ answer=[]; letters=shuffle(WORDS[i].w.split('')); locked=false; draw(); },500);
+  }
+}
+
+function next(){
+  i++;
+  if(i>=WORDS.length) finish(); else load();
+}
+
+function finish(){
+  document.getElementById('res').textContent=score+'/'+WORDS.length;
+  var msg='';
+  if(!best||score>best){ best=score; try{ localStorage.setItem('words_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
+  else msg='أحسن نتيجة: '+best+'/'+WORDS.length;
+  document.getElementById('msg').textContent=msg;
+  showBest();
+  over.classList.remove('hide');
+}
+
+document.getElementById('clear').addEventListener('click',function(){
+  if(locked) return;
+  answer=[]; letters=shuffle(WORDS[i].w.split('')); draw();
+});
+document.getElementById('skip').addEventListener('click',function(){ if(!locked) next(); });
+document.getElementById('again').addEventListener('click',function(){
+  i=0; score=0; elSc.textContent='0';
+  over.classList.add('hide'); showBest(); load();
+});
+
+showBest();
+load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+// يبني نسخة ستاتيك من الاستوديو وشاعر داخل الريبو نفسه (بيتشغل من GitHub Actions)
+// الاستخدام: node scripts/build.mjs   (من جذر الريبو)
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const STUDIO = 'https://studio.mzmmzm8021.workers.dev';
+const SHAER_SRC = 'https://shaer-cors.mzmmzm8021.workers.dev';
+const SHAER_BASE = '/studio-games/shaer';
+
+const TYPES = [
+  ['race', 'سباق سيارات', '🏎️'],
+  ['coach', 'كرة قدم - مدرب', '⚽'],
+  ['speed', 'تحدي السرعة', '⚡'],
+  ['memory', 'لعبة الذاكرة', '🃏'],
+  ['quiz', 'أسئلة كرة القدم', '🏆'],
+  ['puzzle', 'بازل ترتيب', '🧩'],
+  ['words', 'كلمات عربية', '🔤'],
+];
+const BEST = {
+  race: ['race_best_1', 'race_best_2', 'race_best_3'],
+  speed: ['speed_best'],
+  memory: ['memory_best'],
+  quiz: ['quiz_best'],
+  puzzle: ['puzzle_best'],
+  words: ['words_best'],
+};
+
+const get = async (u) => {
+  const r = await fetch(u, { headers: { 'cache-control': 'no-cache' } });
+  if (!r.ok) throw new Error(u + ' -> ' + r.status);
+  return await r.text();
+};
+
+// 1) الألعاب السبعة
+for (const [t] of TYPES) {
+  const html = await get(STUDIO + '/t/' + t);
+  await writeFile(t + '.html', html);
+  console.log('tpl', t, html.length);
+}
+
+// 2) ألعاب متولّدة
+let generated = [];
+try {
+  const page = await get(STUDIO + '/games');
+  const re = /<a class="card" href="\/g\/([a-z0-9]+)">[\s\S]*?<div class="title">([^<]*)<\/div>/g;
+  let m;
+  while ((m = re.exec(page))) generated.push({ id: m[1], title: m[2] });
+} catch (e) {
+  console.log('games skip', e.message);
+}
+for (const g of generated) {
+  try {
+    const html = await get(STUDIO + '/g/' + g.id);
+    await writeFile('game-' + g.id + '.html', html);
+    console.log('game', g.id, html.length);
+  } catch (e) {
+    console.log('game skip', g.id, e.message);
+  }
+}
+
+const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html">
+  <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
+  <div class="title">${label}</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>`).join('\n');
+
+const gcards = generated.map((g) => `<a class="card" href="./game-${g.id}.html">
+  <div class="top"><span class="icon">🎮</span><span class="type">لعبة متولّدة</span></div>
+  <div class="title">${g.title}</div>
+  <div class="play">العب ▶</div></a>`).join('\n');
+
+const index = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كل الألعاب</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 4px}
+.sub{color:#8fa3c8;font-size:14px;margin:0 0 16px}
+h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:#131c31;border:1px solid #24304d;border-radius:16px;padding:14px}
+.card:active{background:#1a2540}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.icon{font-size:20px}
+.type{font-size:12px;color:#7fd1a8;background:#12301f;padding:3px 8px;border-radius:999px}
+.title{font-size:17px;font-weight:700;margin-bottom:4px}
+.meta{font-size:12px;color:#8fa3c8}
+.best{font-size:13px;color:#ffd166;margin-top:6px}
+.play{margin-top:10px;background:#2f6bff;color:#fff;text-align:center;padding:9px;border-radius:10px;font-weight:700;font-size:14px}
+</style></head>
+<body>
+<h1>كل الألعاب</h1>
+<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>
+<h2>الألعاب السبعة</h2>
+<div class="grid">
+${cards}
+</div>
+${gcards ? '<h2>ألعاب متولّدة</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
+<script>
+document.querySelectorAll(".best[data-keys]").forEach(function(e){
+  var ks=[]; try{ ks=JSON.parse(e.getAttribute("data-keys")); }catch(x){}
+  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; break; } }catch(x){} }
+});
+</script>
+</body></html>
+`;
+await writeFile('index.html', index);
+
+// 3) شاعر
+let html = await get(SHAER_SRC + '/');
+const css = await get(SHAER_SRC + '/style.css');
+let js = await get(SHAER_SRC + '/app.mjs');
+let icon = '';
+try { icon = await get(SHAER_SRC + '/favicon.svg'); } catch (e) {}
+
+js = js.replace(
+  "const path=location.pathname;",
+  "const path=(location.pathname.replace('/studio-games/shaer','')||'/');const API=(location.hostname==='shaer.mzmmzm8021.workers.dev')?'':'https://shaer-cors.mzmmzm8021.workers.dev';"
+);
+js = js.replace("fetch('/api/config')", "fetch('/studio-games/shaer/api/config')");
+js = js.replace("fetch('/api'+url,", "fetch(API+'/api'+url,");
+
+html = html
+  .replace(/href="\/style\.css"/g, 'href="' + SHAER_BASE + '/style.css"')
+  .replace(/src="\/app\.mjs"/g, 'src="' + SHAER_BASE + '/app.mjs?v=5"')
+  .replace(/href="\/favicon\.svg"/g, 'href="' + SHAER_BASE + '/favicon.svg"')
+  .replace(/href="\/"/g, 'href="' + SHAER_BASE + '/"')
+  .replace(/href="\/rank"/g, 'href="' + SHAER_BASE + '/rank/"')
+  .replace(/href="\/account"/g, 'href="' + SHAER_BASE + '/account/"')
+  .replace(/href="\/write"/g, 'href="' + SHAER_BASE + '/write/"');
+
+await mkdir('shaer/api', { recursive: true });
+await writeFile('shaer/index.html', html);
+await writeFile('shaer/style.css', css);
+await writeFile('shaer/app.mjs', js);
+if (icon) await writeFile('shaer/favicon.svg', icon);
+try {
+  const cfg = await get(SHAER_SRC + '/api/config');
+  await writeFile('shaer/api/config', cfg);
+} catch (e) { console.log('config skip', e.message); }
+for (const route of ['rank', 'account', 'write']) {
+  await mkdir('shaer/' + route, { recursive: true });
+  await writeFile('shaer/' + route + '/index.html', html);
+}
+console.log('done');

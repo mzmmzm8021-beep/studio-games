@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>بازل الترتيب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wrap{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.hud{display:flex;justify-content:space-between;font-size:13px;color:#9fb6cd}
+.hud b{color:#fff;font-size:15px}
+.board{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;max-height:70vh;align-self:center;width:100%}
+.tile{border-radius:14px;background:#1e3a5f;border:1px solid #2f5b8a;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,10vw,44px);font-weight:800;color:#dbeafe}
+.tile.empty{background:transparent;border:1px dashed #1e293b;color:transparent}
+.foot{text-align:center;font-size:12px;color:#64748b}
+#over{position:fixed;inset:0;background:#08111e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#over.hide{display:none}
+.big{font-size:40px;font-weight:800}
+button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:800;font-family:inherit;background:#22c55e;color:#04170c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" id="hud">
+    <span>الحركات: <b id="mv">0</b></span>
+    <span>أحسن: <b id="bs">—</b></span>
+    <span>الوقت: <b id="tm">0</b></span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="foot">اضغط على القطعة اللي جنب الفراغ</div>
+</div>
+
+<div id="over" class="hide">
+  <h2 id="ttl">حليتها!</h2>
+  <div class="big" id="res"></div>
+  <div id="msg" style="color:#9fb6cd"></div>
+  <button id="again">بازل جديد</button>
+</div>
+
+<script>
+(function(){
+var N=3, board=[], moves=0, best=0, t0=0, timer=null, solved=false;
+var elBoard=document.getElementById('board'), elMv=document.getElementById('mv'), elBs=document.getElementById('bs'), elTm=document.getElementById('tm'), over=document.getElementById('over');
+try{ best=Number(localStorage.getItem('puzzle_best')||0)||0; }catch(e){}
+function showBest(){ elBs.textContent = best? best+' حركة' : '—'; }
+
+function goal(){ var a=[]; for(var i=1;i<N*N;i++) a.push(i); a.push(0); return a; }
+
+function shuffle(){
+  board=goal();
+  var empty=N*N-1;
+  for(var k=0;k<200;k++){
+    var nb=neighbors(empty);
+    var pick=nb[(Math.random()*nb.length)|0];
+    board[empty]=board[pick]; board[pick]=0; empty=pick;
+  }
+  if(isSolved()) shuffle();
+}
+
+function neighbors(i){
+  var r=(i/N)|0, c=i%N, out=[];
+  if(r>0) out.push(i-N);
+  if(r<N-1) out.push(i+N);
+  if(c>0) out.push(i-1);
+  if(c<N-1) out.push(i+1);
+  return out;
+}
+
+function isSolved(){
+  var g=goal();
+  for(var i=0;i<g.length;i++) if(board[i]!==g[i]) return false;
+  return true;
+}
+
+function render(){
+  elBoard.innerHTML='';
+  for(var i=0;i<board.length;i++){
+    var d=document.createElement('div');
+    d.className='tile'+(board[i]===0?' empty':'');
+    d.textContent = board[i]===0? '' : board[i];
+    d.setAttribute('data-i',i);
+    d.addEventListener('pointerdown',onTap);
+    elBoard.appendChild(d);
+  }
+  elMv.textContent=moves;
+}
+
+function onTap(e){
+  if(solved) return;
+  var i=parseInt(e.currentTarget.getAttribute('data-i'),10);
+  var empty=board.indexOf(0);
+  if(neighbors(empty).indexOf(i)<0) return;
+  board[empty]=board[i]; board[i]=0;
+  moves++;
+  render();
+  if(isSolved()) win();
+}
+
+function win(){
+  solved=true;
+  clearInterval(timer);
+  var secs=Math.round((performance.now()-t0)/1000);
+  document.getElementById('res').textContent=moves+' حركة';
+  var msg='';
+  if(!best||moves<best){ best=moves; try{ localStorage.setItem('puzzle_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
+  else msg='أحسن نتيجة: '+best+' حركة';
+  document.getElementById('msg').textContent=msg+' · الوقت: '+secs+' ث';
+  showBest();
+  over.classList.remove('hide');
+}
+
+function start(){
+  moves=0; solved=false;
+  over.classList.add('hide');
+  shuffle(); render(); showBest();
+  elTm.textContent='0';
+  clearInterval(timer);
+  t0=performance.now();
+  timer=setInterval(function(){ elTm.textContent=Math.round((performance.now()-t0)/1000); },500);
+}
+
+document.getElementById('again').addEventListener('click',start);
+start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>سباق الطريق</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px #000}
+.box{background:rgba(8,16,28,.6);border:1px solid rgba(120,170,220,.22);border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.6}
+#spd{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.unit{font-size:11px;opacity:.7}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;pointer-events:none}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308);border-radius:99px}
+#hint{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.9;pointer-events:none;transition:opacity .4s}
+#hint.off{opacity:0}
+.screen{position:fixed;inset:0;background:rgba(6,12,22,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.screen.hide{display:none}
+h1{font-size:26px}
+p.sub{font-size:13px;opacity:.75;line-height:1.8}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:700;font-family:inherit;background:#22c55e;color:#04170c;width:100%;max-width:300px}
+.btn.ghost{background:#16263c;color:#cfe0f2;font-weight:600}
+.levels{display:flex;gap:8px;width:100%;max-width:320px}
+.levels .btn{padding:12px 6px;font-size:15px}
+.res{font-size:15px;line-height:1.9}
+.res b{font-size:30px;display:block;margin:4px 0}
+.badge{font-size:12px;background:#16351f;color:#8ff0b0;border:1px solid #1f7a44;border-radius:99px;padding:3px 10px;display:inline-block}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="hud">
+  <div class="box"><span id="spd">0</span> <span class="unit">كم/س</span></div>
+  <div class="box" style="text-align:left">
+    <div>الوقت: <b id="time">0.0</b></div>
+    <div>أحسن: <b id="best">—</b></div>
+  </div>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div id="hint">اسحب يمين وشمال تسوق</div>
+
+<div class="screen" id="start">
+  <h1>سباق الطريق</h1>
+  <p class="sub">سوق بين العربيات وخلّص المسافة بأسرع وقت.<br>اسحب بإصبعك يمين وشمال.</p>
+  <div class="levels">
+    <button class="btn ghost" data-lvl="easy">سهل</button>
+    <button class="btn ghost" data-lvl="normal">متوسط</button>
+    <button class="btn ghost" data-lvl="hard">صعب</button>
+  </div>
+  <p class="sub" id="bests">—</p>
+</div>
+
+<div class="screen hide" id="over">
+  <div class="res">
+    <span id="resTitle">خلصت</span>
+    <b id="resTime">0.0 ث</b>
+    <span id="resBest"></span>
+  </div>
+  <button class="btn" id="again">تاني</button>
+</div>
+
+<script>
+(function(){
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var elSpd=document.getElementById('spd'), elTime=document.getElementById('time'), elBest=document.getElementById('best'),
+    elProg=document.getElementById('prog'), elHint=document.getElementById('hint'),
+    elStart=document.getElementById('start'), elOver=document.getElementById('over'),
+    elResTitle=document.getElementById('resTitle'), elResTime=document.getElementById('resTime'), elResBest=document.getElementById('resBest');
+
+var W=390,H=844,DPR=1;
+function resize(){
+  DPR=Math.min(2, window.devicePixelRatio||1);
+  W=cv.clientWidth||390; H=cv.clientHeight||844;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize);
+
+var segLen=200, roadWidth=2000, drawDist=140, cameraHeight=1000, fov=100;
+var cameraDepth=1/Math.tan((fov/2)*Math.PI/180);
+var segments=[], raceLen=1, position=0, playerX=0, speed=0;
+var maxSpeed=8800, accel=2800;
+var cars=[], state='menu', diff='normal', t0=0, elapsed=0, best=0, lean=0;
+
+var LEVELS={
+  easy:{max:7200, accel:2500, traffic:6, curve:2.0},
+  normal:{max:8800, accel:2900, traffic:11, curve:2.8},
+  hard:{max:10600, accel:3300, traffic:17, curve:3.6}
+};
+var CARCOLORS=['#e63946','#457b9d','#f1c40f','#9b59b6','#2ec4b6','#e76f51','#a8dadc'];
+
+function buildTrack(L){
+  segments=[];
+  var n=1200;
+  var seed=(Math.random()*100000)|0;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  var curve=0, remain=0;
+  for(var i=0;i<n;i++){
+    if(remain<=0){
+      var r=rnd();
+      if(r<0.34){ curve=0; }
+      else { curve=(rnd()*2-1)*L.curve; }
+      remain=Math.floor(18+rnd()*46);
+    }
+    remain--;
+    segments.push({index:i, curve:curve, z1:i*segLen, z2:(i+1)*segLen, p1:{z:i*segLen}, p2:{z:(i+1)*segLen}});
+  }
+  raceLen=(n-200)*segLen;
+}
+
+function spawnCars(L){
+  cars=[];
+  for(var i=0;i<L.traffic;i++){
+    cars.push({
+      z: 4000+Math.random()*(raceLen-8000),
+      offset:(Math.random()*2-1)*0.74,
+      speed: 2200+Math.random()*2800,
+      color: CARCOLORS[(Math.random()*CARCOLORS.length)|0]
+    });
+  }
+}
+
+function project(p, camX, camZ){
+  var cz=p.z-camZ; if(cz<1) cz=1;
+  var scale=cameraDepth/cz;
+  p.sx = W/2 + scale*camX*W/2;
+  p.sy = H/2 + scale*cameraHeight*H/2;
+  p.sw = scale*roadWidth*W/2;
+  p.scale = scale;
+  p.cz = cz;
+}
+
+function poly(x1,y1,w1,x2,y2,w2,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(x1-w1,y1); ctx.lineTo(x1+w1,y1);
+  ctx.lineTo(x2+w2,y2); ctx.lineTo(x2-w2,y2);
+  ctx.closePath(); ctx.fill();
+}
+
+function render(){
+  var sky=ctx.createLinearGradient(0,0,0,H*0.55);
+  sky.addColorStop(0,'#0a1a2e'); sky.addColorStop(1,'#1c3b58');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H*0.55);
+  ctx.fillStyle='#12331c'; ctx.fillRect(0,H*0.5,W,H*0.5);
+
+  var base=Math.floor(position/segLen)%segments.length;
+  var x=0, dx=-(segments[base].curve*((position%segLen)/segLen));
+  var n,i,s;
+  for(n=0;n<drawDist;n++){
+    s=segments[(base+n)%segments.length];
+    project(s.p1, playerX*roadWidth - x, position);
+    project(s.p2, playerX*roadWidth - x - dx, position);
+    x+=dx; dx+=s.curve*0.62;
+  }
+
+  for(n=drawDist-1;n>=0;n--){
+    s=segments[(base+n)%segments.length];
+    var p1=s.p1, p2=s.p2;
+    if(!isFinite(p1.sy)||!isFinite(p2.sy)||p1.sw<=0||p2.sw<=0) continue;
+    if(p1.sy<=p2.sy) continue;
+    var alt=((s.index/3)|0)%2;
+    poly(p1.sx,p1.sy,p1.sw*1.18,p2.sx,p2.sy,p2.sw*1.18, alt?'#1b4a28':'#17421f');
+    poly(p1.sx,p1.sy,p1.sw*1.06,p2.sx,p2.sy,p2.sw*1.06, alt?'#d8d8d8':'#c0392b');
+    poly(p1.sx,p1.sy,p1.sw,p2.sx,p2.sy,p2.sw,'#2b2b33');
+    if(s.index%6<3){
+      poly(p1.sx,p1.sy,Math.max(1,p1.sw*0.03),p2.sx,p2.sy,Math.max(1,p2.sw*0.03),'#e8e8e8');
+      poly(p1.sx-p1.sw*0.5,p1.sy,Math.max(1,p1.sw*0.03),p2.sx-p2.sw*0.5,p2.sy,Math.max(1,p2.sw*0.03),'#cfcfcf');
+      poly(p1.sx+p1.sw*0.5,p1.sy,Math.max(1,p1.sw*0.03),p2.sx+p2.sw*0.5,p2.sy,Math.max(1,p2.sw*0.03),'#cfcfcf');
+    }
+  }
+
+  var fog=ctx.createLinearGradient(0,H*0.40,0,H*0.60);
+  fog.addColorStop(0,'rgba(20,42,64,0.95)');
+  fog.addColorStop(1,'rgba(20,42,64,0)');
+  ctx.fillStyle=fog; ctx.fillRect(0,H*0.40,W,H*0.20);
+
+  var vis=[];
+  for(i=0;i<cars.length;i++){
+    var rel=cars[i].z-position;
+    if(rel>300 && rel<drawDist*segLen) vis.push(cars[i]);
+  }
+  vis.sort(function(a,b){ return b.z-a.z; });
+  for(i=0;i<vis.length;i++) drawCar(vis[i]);
+
+  drawPlayer();
+}
+
+function drawCar(c){
+  var idx=Math.floor(c.z/segLen)%segments.length;
+  var s=segments[idx];
+  if(!s||!s.p1.scale) return;
+  var sc=s.p1.scale;
+  var w=sc*roadWidth*W/2*0.42;
+  if(w<2) return;
+  var h=w*1.3;
+  var cx=s.p1.sx + sc*(c.offset*roadWidth)*W/2;
+  var cy=s.p1.sy;
+  if(cy>H+40||cx<-200||cx>W+200) return;
+  ctx.fillStyle='rgba(0,0,0,.35)';
+  ctx.beginPath(); ctx.ellipse(cx,cy,w*0.55,h*0.12,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=c.color;
+  ctx.fillRect(cx-w/2, cy-h, w, h*0.92);
+  ctx.fillStyle='rgba(12,24,38,.85)';
+  ctx.fillRect(cx-w*0.32, cy-h*0.86, w*0.64, h*0.34);
+  ctx.fillStyle='#ff5b5b';
+  ctx.fillRect(cx-w*0.4, cy-h*0.14, w*0.16, h*0.1);
+  ctx.fillRect(cx+w*0.24, cy-h*0.14, w*0.16, h*0.1);
+}
+
+function drawPlayer(){
+  var w=Math.min(W*0.30,150), h=w*1.28;
+  var cx=W/2 + lean*W*0.06;
+  var cy=H-Math.max(18,h*0.06);
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(lean*0.05);
+  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.beginPath(); ctx.ellipse(0,-h*0.04,w*0.56,h*0.09,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#141a24';
+  ctx.fillRect(-w*0.52,-h*0.34,w*0.16,h*0.30);
+  ctx.fillRect(w*0.36,-h*0.34,w*0.16,h*0.30);
+  ctx.fillStyle='#22c55e';
+  ctx.beginPath();
+  ctx.moveTo(-w*0.44,-h*0.30);
+  ctx.lineTo(w*0.44,-h*0.30);
+  ctx.lineTo(w*0.36,-h*0.92);
+  ctx.lineTo(-w*0.36,-h*0.92);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#0d2a1a';
+  ctx.fillRect(-w*0.26,-h*0.88,w*0.52,h*0.34);
+  ctx.fillStyle='#ff3b3b';
+  ctx.fillRect(-w*0.40,-h*0.42,w*0.20,h*0.07);
+  ctx.fillRect(w*0.20,-h*0.42,w*0.20,h*0.07);
+  ctx.restore();
+}
+
+function updateHud(){
+  elSpd.textContent=Math.round(speed/100);
+  elTime.textContent=elapsed.toFixed(1);
+  elProg.style.width=Math.max(0,Math.min(100,(position/raceLen)*100))+'%';
+  elBest.textContent=best?best.toFixed(1):'—';
+}
+
+function update(dt){
+  if(state!=='play') return;
+  elapsed=(performance.now()-t0)/1000;
+  speed+=accel*dt;
+  if(speed>maxSpeed) speed=maxSpeed;
+
+  var seg=segments[Math.floor(position/segLen)%segments.length];
+  playerX-=seg.curve*(speed/maxSpeed)*dt*0.42;
+  lean+= ((playerX*1.0)-lean)*Math.min(1,dt*8);
+
+  if(Math.abs(playerX)>1){
+    speed-=4200*dt;
+    if(speed<1800) speed=1800;
+  }
+  if(playerX<-1.9) playerX=-1.9;
+  if(playerX>1.9) playerX=1.9;
+
+  position+=speed*dt;
+
+  for(var i=0;i<cars.length;i++){
+    var c=cars[i];
+    c.z+=c.speed*dt;
+    if(c.z<position-1500){
+      c.z=position+7000+Math.random()*22000;
+      c.offset=(Math.random()*2-1)*0.74;
+    }
+    if(Math.abs(c.z-position)<430 && Math.abs(c.offset-playerX)<0.34){
+      endRun(false); return;
+    }
+  }
+  if(position>=raceLen){ endRun(true); return; }
+  updateHud();
+}
+
+var last=0;
+function loop(ts){
+  if(!last) last=ts;
+  var dt=(ts-last)/1000; last=ts;
+  if(dt>0.05) dt=0.05;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function startRun(lv){
+  diff=lv;
+  var L=LEVELS[lv]||LEVELS.normal;
+  maxSpeed=L.max; accel=L.accel;
+  buildTrack(L); spawnCars(L);
+  position=0; playerX=0; speed=0; lean=0; elapsed=0;
+  try{ best=Number(localStorage.getItem('race_best_'+lv)||0)||0; }catch(e){ best=0; }
+  state='play'; t0=performance.now(); last=0;
+  elStart.classList.add('hide'); elOver.classList.add('hide');
+  showBests();
+  elHint.classList.remove('off');
+  updateHud();
+}
+
+function endRun(finished){
+  if(state!=='play') return;
+  state='over';
+  var t=elapsed, isBest=false;
+  if(finished && (!best || t<best)){
+    best=t; isBest=true;
+    try{ localStorage.setItem('race_best_'+diff,String(t)); }catch(e){}
+  }
+  elResTitle.textContent = finished? 'وصلت 🏁' : 'خبطة 💥';
+  elResTime.textContent = t.toFixed(1)+' ث';
+  elResBest.innerHTML = isBest? '<span class="badge">أحسن وقت جديد</span>' : (best? ('أحسن وقت: '+best.toFixed(1)+' ث') : '');
+  elOver.classList.remove('hide');
+  updateHud();
+}
+
+var dragging=false, lastX=0;
+cv.addEventListener('pointerdown',function(e){
+  if(state!=='play') return;
+  dragging=true; lastX=e.clientX; elHint.classList.add('off');
+});
+cv.addEventListener('pointermove',function(e){
+  if(!dragging||state!=='play') return;
+  var d=(e.clientX-lastX)/(W*0.55);
+  lastX=e.clientX;
+  playerX+=d*1.25;
+});
+cv.addEventListener('pointerup',function(){ dragging=false; });
+cv.addEventListener('pointercancel',function(){ dragging=false; });
+cv.addEventListener('touchmove',function(e){ if(state==='play') e.preventDefault(); },{passive:false});
+
+document.getElementById('start').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lvl]');
+  if(b) startRun(b.getAttribute('data-lvl'));
+});
+document.getElementById('again').addEventListener('click',function(){
+  startRun(diff);
+});
+
+function showBests(){
+  var names={easy:'سهل',normal:'متوسط',hard:'صعب'}, out=[];
+  for(var k in names){
+    var v=0;
+    try{ v=Number(localStorage.getItem('race_best_'+k)||0)||0; }catch(e){}
+    out.push(names[k]+': '+(v?v.toFixed(1)+' ث':'—'));
+  }
+  var el=document.getElementById('bests');
+  if(el) el.textContent='أحسن وقت — '+out.join(' · ');
+}
+resize();
+showBests();
+buildTrack(LEVELS.normal);
+spawnCars(LEVELS.normal);
+updateHud();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كل الألعاب</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 4px}
+.sub{color:#8fa3c8;font-size:14px;margin:0 0 16px}
+h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:#131c31;border:1px solid #24304d;border-radius:16px;padding:14px}
+.card:active{background:#1a2540}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.icon{font-size:20px}
+.type{font-size:12px;color:#7fd1a8;background:#12301f;padding:3px 8px;border-radius:999px}
+.title{font-size:17px;font-weight:700;margin-bottom:4px}
+.meta{font-size:12px;color:#8fa3c8}
+.best{font-size:13px;color:#ffd166;margin-top:6px}
+.play{margin-top:10px;background:#2f6bff;color:#fff;text-align:center;padding:9px;border-radius:10px;font-weight:700;font-size:14px}
+</style></head>
+<body>
+<h1>كل الألعاب</h1>
+<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>
+<h2>الألعاب السبعة</h2>
+<div class="grid">
+<a class="card" href="./race.html">
+  <div class="top"><span class="icon">🏎️</span><span class="type">قالب جاهز</span></div>
+  <div class="title">سباق سيارات</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["race_best_1","race_best_2","race_best_3"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./coach.html">
+  <div class="top"><span class="icon">⚽</span><span class="type">قالب جاهز</span></div>
+  <div class="title">كرة قدم - مدرب</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='[]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./speed.html">
+  <div class="top"><span class="icon">⚡</span><span class="type">قالب جاهز</span></div>
+  <div class="title">تحدي السرعة</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["speed_best"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./memory.html">
+  <div class="top"><span class="icon">🃏</span><span class="type">قالب جاهز</span></div>
+  <div class="title">لعبة الذاكرة</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["memory_best"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./quiz.html">
+  <div class="top"><span class="icon">🏆</span><span class="type">قالب جاهز</span></div>
+  <div class="title">أسئلة كرة القدم</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["quiz_best"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./puzzle.html">
+  <div class="top"><span class="icon">🧩</span><span class="type">قالب جاهز</span></div>
+  <div class="title">بازل ترتيب</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["puzzle_best"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+<a class="card" href="./words.html">
+  <div class="top"><span class="icon">🔤</span><span class="type">قالب جاهز</span></div>
+  <div class="title">كلمات عربية</div>
+  <div class="meta">دوس والعب على طول</div>
+  <div class="best" data-keys='["words_best"]'>أحسن نتيجة: —</div>
+  <div class="play">العب ▶</div></a>
+</div>
+
+<script>
+document.querySelectorAll(".best[data-keys]").forEach(function(e){
+  var ks=[]; try{ ks=JSON.parse(e.getAttribute("data-keys")); }catch(x){}
+  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; break; } }catch(x){} }
+});
+</script>
+</body></html>
