@@ -132,7 +132,8 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 </style></head>
 <body>
 <h1>كل الألعاب</h1>
-<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>\n<p class="sub">آخر مزامنة: ${st.lastSyncAt ? st.lastSyncAt.replace("T"," ").slice(0,16) : "لسه"} · ${st.counts ? st.counts.distinct : 0} لعبة مميزة من ${st.counts ? st.counts.total : 0}</p>
+<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>
+<p class="sub"><a href="./quality.html" style="color:#ffd166">صفحة الجودة — كل لعبة بدرجتها</a></p>\n<p class="sub">آخر مزامنة: ${st.lastSyncAt ? st.lastSyncAt.replace("T"," ").slice(0,16) : "لسه"} · ${st.counts ? st.counts.distinct : 0} لعبة مميزة من ${st.counts ? st.counts.total : 0}</p>
 <h2>الألعاب السبعة</h2>
 <div class="grid">
 ${cards}
@@ -148,6 +149,74 @@ document.querySelectorAll(".best[data-keys]").forEach(function(e){
 </body></html>
 `;
 await writeFile('index.html', index);
+
+// 4) صفحة الجودة — مقياس آلي
+const fsp = await import('node:fs/promises');
+function mechScore(html) {
+  const s = String(html || '');
+  const items = [];
+  const add = (name, pts, ok) => items.push({ name, pts: ok ? pts : 0, max: pts });
+  const cdn = /jsdelivr|three\.min|three\.js|unpkg|cdn\./i.test(s);
+  const gateOk = !cdn && /<title>/.test(s) && /name="viewport"/.test(s);
+  add('بوابة القواعد (من غير CDN + عنوان + viewport)', 40, gateOk);
+  add('شريط #hud', 10, /id\s*=\s*["\']hud["\']/i.test(s));
+  add('زرار بداية', 10, /ابدأ|start/i.test(s));
+  add('عرض نتيجة', 10, /نقاط|score/i.test(s));
+  add('أحسن نتيجة محفوظة', 10, /localStorage/i.test(s));
+  add('حلقة لعب', 10, /requestAnimationFrame|setInterval/i.test(s));
+  add('نهاية/وقت', 10, /setTimeout|الوقت|timeLeft|timer/i.test(s));
+  return { score: items.reduce((a, b) => a + b.pts, 0), items };
+}
+const scored = [];
+for (const [t, label] of TYPES) {
+  try { const h = await fsp.readFile(t + '.html', 'utf8'); scored.push({ file: t + '.html', title: label, kind: 'قالب', ...mechScore(h) }); } catch (e) {}
+}
+for (const g of generated) {
+  try { const h = await fsp.readFile('game-' + g.id + '.html', 'utf8'); scored.push({ file: 'game-' + g.id + '.html', title: g.title, kind: 'لعبة', ...mechScore(h) }); } catch (e) {}
+}
+for (const x of extra) {
+  try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', ...mechScore(h) }); } catch (e) {}
+}
+scored.sort((a, b) => b.score - a.score);
+const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
+const rowsHtml = scored.map((g, i) => {
+  const weak = g.items.filter((it) => it.pts === 0).map((it) => it.name);
+  return '<tr><td>' + (i + 1) + '</td>' +
+    '<td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
+    '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + g.score + '</td>' +
+    '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td></tr>';
+}).join('\n');
+const quality = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درجات الألعاب — مقياس آلي</title>
+<meta property="og:title" content="درجات الألعاب — مقياس آلي">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+h1{font-size:21px;margin:6px 0 6px}
+.sub{color:#8fa3c8;font-size:13px;line-height:1.7;margin:0 0 14px}
+.big{font-size:34px;font-weight:800;color:#7fd1a8}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;color:#8fa3c8;font-size:12px;font-weight:600;padding:6px 8px;border-bottom:1px solid #24304d}
+td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
+a{color:#cfe0f2;text-decoration:none}
+.k{font-size:11.5px;color:#7d8fb0;margin-top:3px}
+.sc{font-weight:800;font-size:17px}
+.good{color:#7fd1a8}.mid{color:#ffd166}.bad{color:#ff7b7b}
+.back{display:inline-block;margin-top:18px;background:#2f6bff;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+</style></head>
+<body>
+<h1>درجات الألعاب</h1>
+<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. المتوسط: <b class="big">${avg}</b> من ١٠٠ · ${scored.length} لعبة</p>
+<table><thead><tr><th>#</th><th>اللعبة</th><th>الدرجة</th><th>الناقص</th></tr></thead><tbody>
+${rowsHtml}
+</tbody></table>
+<a class="back" href="./index.html">كل الألعاب</a>
+</body></html>
+`;
+await writeFile('quality.html', quality);
+console.log('quality', scored.length, 'avg', avg);
 
 // 3) شاعر
 let html = await get(SHAER_SRC + '/');
