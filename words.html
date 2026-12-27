@@ -30,6 +30,7 @@ button.ghost{background:#16263c;color:#cfe0f2}
 <div class="wrap">
   <div class="hud" id="hud"><span>كلمة <b id="qn">1</b>/8</span><span>صح: <b id="sc">0</b></span><span>أحسن: <b id="bs">—</b></span></div>
   <div class="hint" id="hint"></div>
+  <button class="ghost" id="hintBtn" style="flex:none;align-self:center;width:auto;height:auto;min-height:0;margin:8px auto 0;padding:10px 16px;font-size:14px;line-height:1.2">اكشف التلميح (−١ نقطة)</button>
   <div class="slots" id="slots"></div>
   <div class="pool" id="pool"></div>
   <div class="row">
@@ -47,7 +48,7 @@ button.ghost{background:#16263c;color:#cfe0f2}
 
 <script>
 (function(){
-var WORDS=[
+var BANK=[
  {w:'قمر',h:'بيبان في السما بالليل'},
  {w:'كتاب',h:'بتقرا فيه'},
  {w:'مدرسة',h:'بتروحها الصبح'},
@@ -55,13 +56,32 @@ var WORDS=[
  {w:'قهوة',h:'مشروب الصبح'},
  {w:'نهر',h:'مياه بتحري'},
  {w:'طالب',h:'بيدرس في المدرسة'},
- {w:'بحر',h:'مياه مالحة واسعة'}
+ {w:'بحر',h:'مياه مالحة واسعة'},
+ {w:'قلم',h:'بتكتب بيه'},
+ {w:'باب',h:'بتدخل منه'},
+ {w:'شباك',h:'بتشوف منه بره'},
+ {w:'ساعة',h:'بتقيس الوقت'},
+ {w:'تفاحة',h:'فاكهة حمرا'},
+ {w:'موز',h:'فاكهة صفرا طويلة'},
+ {w:'عربية',h:'بتمشي على أربع عجلات'},
+ {w:'طيارة',h:'بتطير في السما'},
+ {w:'مفتاح',h:'بتفتح بيه الباب'},
+ {w:'كرسي',h:'بتقعد عليه'},
+ {w:'سرير',h:'بتنام عليه'},
+ {w:'مطبخ',h:'بتطبخ فيه'},
+ {w:'حمام',h:'بتستحمى فيه'},
+ {w:'تليفون',h:'بتكلم بيه'},
+ {w:'مطر',h:'بينزل من السما'},
+ {w:'نجمة',h:'بتلمع في الليل'}
 ];
-var i=0, score=0, best=0, letters=[], answer=[], locked=false;
+var ROUND=8, WORDS=[];
+var i=0, score=0, best=0, letters=[], answer=[], locked=false, hintsUsed=0, hintShown=false;
 var elSlots=document.getElementById('slots'), elPool=document.getElementById('pool'), elHint=document.getElementById('hint'),
     elQn=document.getElementById('qn'), elSc=document.getElementById('sc'), elBs=document.getElementById('bs'), over=document.getElementById('over');
 try{ best=Number(localStorage.getItem('words_best')||0)||0; }catch(e){}
-function showBest(){ elBs.textContent = best? best+'/8' : '—'; }
+function showBest(){ elBs.textContent = best? best+'/'+ROUND : '—'; }
+function drawRound(){ WORDS=shuffle(BANK.slice()).slice(0,ROUND); }
+function netScore(){ return Math.max(0, score-hintsUsed); }
 
 function shuffle(a){ for(var k=a.length-1;k>0;k--){ var j=(Math.random()*(k+1))|0; var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
 
@@ -69,7 +89,10 @@ function load(){
   locked=false;
   var it=WORDS[i];
   elQn.textContent=i+1;
-  elHint.textContent='تلميح: '+it.h;
+  hintShown=false;
+  elHint.textContent='';
+  var hb=document.getElementById('hintBtn');
+  if(hb){ hb.style.display='block'; hb.disabled=false; hb.textContent='اكشف التلميح (−١ نقطة)'; }
   answer=[];
   letters=shuffle(it.w.split(''));
   if(letters.join('')===it.w && it.w.length>2){ letters=shuffle(letters); }
@@ -102,7 +125,7 @@ function put(j){
 function check(){
   var guess=answer.join('');
   if(guess===WORDS[i].w){
-    locked=true; score++; elSc.textContent=score;
+    locked=true; score++; elSc.textContent=netScore();
     setTimeout(next,600);
   } else {
     locked=true;
@@ -116,10 +139,11 @@ function next(){
 }
 
 function finish(){
-  document.getElementById('res').textContent=score+'/'+WORDS.length;
+  var net=netScore();
+  document.getElementById('res').textContent=net+' نقطة ('+score+' صح − '+hintsUsed+' تلميح) من '+WORDS.length;
   var msg='';
-  if(!best||score>best){ best=score; try{ localStorage.setItem('words_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
-  else msg='أحسن نتيجة: '+best+'/'+WORDS.length;
+  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
+  else msg = best? ('أحسن نتيجة: '+best+' نقطة') : 'لسه مفيش نتيجة محفوظة';
   document.getElementById('msg').textContent=msg;
   showBest();
   over.classList.remove('hide');
@@ -130,12 +154,20 @@ document.getElementById('clear').addEventListener('click',function(){
   answer=[]; letters=shuffle(WORDS[i].w.split('')); draw();
 });
 document.getElementById('skip').addEventListener('click',function(){ if(!locked) next(); });
+document.getElementById('hintBtn').addEventListener('click',function(){
+  if(hintShown||locked) return;
+  hintShown=true; hintsUsed++;
+  elHint.textContent='تلميح: '+WORDS[i].h;
+  var hb=document.getElementById('hintBtn'); hb.disabled=true; hb.textContent='التلميح اتكشف (−١)';
+  elSc.textContent=netScore();
+});
 document.getElementById('again').addEventListener('click',function(){
-  i=0; score=0; elSc.textContent='0';
-  over.classList.add('hide'); showBest(); load();
+  i=0; score=0; hintsUsed=0; elSc.textContent='0';
+  over.classList.add('hide'); showBest(); drawRound(); load();
 });
 
 showBest();
+drawRound();
 load();
 })();
 </script>
