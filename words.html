@@ -99,8 +99,8 @@ function bank(){ return TIER==='hard'? HARD : BANK; }
 var i=0, score=0, best=0, letters=[], answer=[], locked=false, hintsUsed=0, hintShown=false;
 var elSlots=document.getElementById('slots'), elPool=document.getElementById('pool'), elHint=document.getElementById('hint'),
     elQn=document.getElementById('qn'), elSc=document.getElementById('sc'), elBs=document.getElementById('bs'), over=document.getElementById('over');
-try{ best=Number(localStorage.getItem('words_best')||0)||0; }catch(e){}
-function showBest(){ elBs.textContent = best? best+'/'+ROUND : '—'; }
+try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){}
+function showBest(){ try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){ best=0; } elBs.textContent = best? best+' نقطة' : '—'; }
 function drawRound(){ WORDS=shuffle(bank().slice()).slice(0,ROUND); }
 function netScore(){ return Math.max(0, score-hintsUsed); }
 
@@ -163,7 +163,7 @@ function finish(){
   var net=netScore();
   document.getElementById('res').textContent=net+' نقطة ('+score+' صح − '+hintsUsed+' تلميح) من '+WORDS.length;
   var msg='';
-  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
+  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
   else msg = best? ('أحسن نتيجة: '+best+' نقطة') : 'لسه مفيش نتيجة محفوظة';
   document.getElementById('msg').textContent=msg;
   showBest();
@@ -179,6 +179,7 @@ function setTier(t){
   TIER=t;
   var a=document.getElementById('tEasy'), b=document.getElementById('tHard');
   if(a) a.style.background = t==='easy'? '#2f6bff':'';
+  showBest();
   if(b) b.style.background = t==='hard'? '#2f6bff':'';
   i=0; score=0; hintsUsed=0; elSc.textContent='0';
   drawRound(); load();
