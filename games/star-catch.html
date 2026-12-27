@@ -26,6 +26,7 @@
 <div class="hud" id="hud">
   <span>نقاط: <b id="sc">0</b></span>
   <span>أحسن: <b id="bs">0</b></span>
+  <span>الوقت: <b id="tm">45</b></span>
 </div>
 <canvas id="cv"></canvas>
 <div id="tip">حرّك صباعك يمين وشمال</div>
@@ -37,7 +38,7 @@
 <script>
 (function(){
   var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-  var scEl=document.getElementById('sc'), bsEl=document.getElementById('bs'), over=document.getElementById('over'), msg=document.getElementById('msg');
+  var tmEl=document.getElementById('tm'), scEl=document.getElementById('sc'), bsEl=document.getElementById('bs'), over=document.getElementById('over'), msg=document.getElementById('msg');
   var W=0,H=0,dpr=1;
   var best=0; try{ best=parseInt(localStorage.getItem('star_best')||'0',10)||0; }catch(e){}
   bsEl.textContent=best;
@@ -133,8 +134,7 @@
     else ctx.rect(player.x-player.w/2, player.y, player.w, player.h);
     ctx.fill();
 
-    ctx.fillStyle='#7f92b5'; ctx.font='13px system-ui'; ctx.textAlign='center';
-    ctx.fillText('الوقت: '+Math.ceil(timeLeft)+' ث', W/2, H-24);
+    tmEl.textContent=Math.ceil(timeLeft);
   }
 
   function end(){

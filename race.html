@@ -360,5 +360,12 @@ updateHud();
 requestAnimationFrame(loop);
 })();
 </script>
+
+
+<script>(function(){var c=new URLSearchParams(location.search).get('c');
+function S(){var e=document.getElementById('sc')||document.querySelector('#hud b')||document.getElementById('hud'),m=(e?e.textContent:'').match(/\d+/);return m?+m[0]:0}
+function mk(){if(document.getElementById('__chBtn'))return;var b=document.createElement('button');b.id='__chBtn';b.style.cssText='position:fixed;bottom:64px;left:12px;right:12px;z-index:99;padding:12px;border:0;border-radius:12px;background:#ffd166;color:#1a1200;font:700 15px system-ui';b.textContent=c?('صاحبك جاب '+c+' — إنت جبت '+S()):'تحدي صاحبك';b.onclick=function(){var s=S(),cc=+c;if(c){b.textContent=s>cc?'كسبت! فرق '+(s-cc):(s<cc?'خسرت بفرق '+(cc-s):'تعادل');return}var u=new URL(location.href);u.searchParams.set('c',s);if(navigator.share){navigator.share({title:'تحدي صاحبك',text:'جبت '+s+' — اكسر رقمي؟',url:''+u})}else if(navigator.clipboard){navigator.clipboard.writeText(''+u);b.textContent='اتنسخ اللينك وابعته لصاحبك'}};document.body.appendChild(b)}
+if(c){var d=document.createElement('div');d.style.cssText='position:fixed;bottom:76px;left:8px;right:8px;z-index:98;pointer-events:none;background:#12301fee;color:#7fd1a8;padding:6px 10px;border-radius:12px;font:700 13px system-ui;text-align:center';d.textContent='صاحبك جاب '+c+' — اكسر رقمه؟';document.body.appendChild(d)}
+var o=document.getElementById('over');if(o){new MutationObserver(function(){if(!o.classList.contains('hide'))mk()}).observe(o,{attributes:true,attributeFilter:['class']})}else{setTimeout(mk,2500)}})();</script>
 </body>
 </html>

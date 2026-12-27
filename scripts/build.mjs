@@ -41,9 +41,13 @@ for (const [t] of TYPES) {
 let generated = [];
 try {
   const page = await get(STUDIO + '/games');
-  const re = /<a class="card" href="\/g\/([a-z0-9]+)">[\s\S]*?<div class="title">([^<]*)<\/div>/g;
-  let m;
-  while ((m = re.exec(page))) generated.push({ id: m[1], title: m[2] });
+  const blocks = page.split('<a class="card" href="/g/').slice(1);
+  for (const b of blocks) {
+    const id = (b.match(/^([a-z0-9]+)"/) || [])[1];
+    const title = (b.match(/<div class="title">([^<]*)<\/div>/) || [])[1];
+    const type = (b.match(/<span class="type">([^<]*)<\/span>/) || [])[1];
+    if (id) generated.push({ id: id, title: title || ('لعبة ' + id.slice(-4)), type: type || '' });
+  }
 } catch (e) {
   console.log('games skip', e.message);
 }
@@ -134,14 +138,18 @@ try { icon = await get(SHAER_SRC + '/favicon.svg'); } catch (e) {}
 
 js = js.replace(
   "const path=location.pathname;",
-  "const path=(location.pathname.replace('/studio-games/shaer','')||'/');const API=(location.hostname==='shaer.mzmmzm8021.workers.dev')?'':'https://shaer-cors.mzmmzm8021.workers.dev';"
+  "const path=((function(){var p=location.pathname.replace('/studio-games/shaer','');while(p.length>1&&p.charAt(p.length-1)==='/'){p=p.slice(0,-1);}return p||'/';})());const API=(location.hostname==='shaer.mzmmzm8021.workers.dev')?'':'https://shaer-cors.mzmmzm8021.workers.dev';"
 );
 js = js.replace("fetch('/api/config')", "fetch('/studio-games/shaer/api/config')");
+js = js.replace("const m=document.querySelector('main');", "const BASE='/studio-games/shaer';const m=document.querySelector('main');");
+js = js.replace(/location\.href='\//g, "location.href=BASE+'/");
+js = js.replace("const link=(text,href,cl)=>{const n=e('a',text,cl);n.href=href;", "const link=(text,href,cl)=>{const n=e('a',text,cl);n.href=(href&&href.charAt(0)==='/')?(BASE+href):href;");
 js = js.replace("fetch('/api'+url,", "fetch(API+'/api'+url,");
+js = js.replace("const r=await fetch(API+'/api'+url,", "const __t=headers.Authorization?String(headers.Authorization).slice(7):'';const __u=API?(API+'/api'+url+(__t?((url.indexOf('?')>=0?'&':'?')+'__t='+encodeURIComponent(__t)):'')):('/api'+url);const r=await fetch(__u,");
 
 html = html
   .replace(/href="\/style\.css"/g, 'href="' + SHAER_BASE + '/style.css"')
-  .replace(/src="\/app\.mjs"/g, 'src="' + SHAER_BASE + '/app.mjs?v=5"')
+  .replace(/src="\/app\.mjs"/g, 'src="' + SHAER_BASE + '/app.mjs?v=11"')
   .replace(/href="\/favicon\.svg"/g, 'href="' + SHAER_BASE + '/favicon.svg"')
   .replace(/href="\/"/g, 'href="' + SHAER_BASE + '/"')
   .replace(/href="\/rank"/g, 'href="' + SHAER_BASE + '/rank/"')

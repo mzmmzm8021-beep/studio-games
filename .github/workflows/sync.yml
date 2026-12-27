@@ -1,7 +1,7 @@
 name: sync-studio
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [studio-deploy]
