@@ -30,8 +30,8 @@ button.ghost{background:#16263c;color:#cfe0f2}
 <div class="wrap">
   <div class="hud" id="hud"><span>كلمة <b id="qn">1</b>/8</span><span>صح: <b id="sc">0</b></span><span>أحسن: <b id="bs">—</b></span></div>
   <div class="hint" id="hint"></div>
-  <div style="display:flex;gap:8px;justify-content:center;margin:8px 0 0"><button class="ghost" id="tEasy" style="flex:none;padding:8px 14px;font-size:13px">سهل</button><button class="ghost" id="tHard" style="flex:none;padding:8px 14px;font-size:13px">صعب</button></div>
-  <button class="ghost" id="hintBtn" style="flex:none;align-self:center;width:auto;height:auto;min-height:0;margin:8px auto 0;padding:10px 16px;font-size:14px;line-height:1.2">اكشف التلميح (−١ نقطة)</button>
+  <div style="display:flex;gap:8px;justify-content:center;margin:8px 0 0"><button class="ghost" id="tEasy" style="flex:none;min-height:44px;padding:10px 16px;font-size:14px">سهل</button><button class="ghost" id="tHard" style="flex:none;min-height:44px;padding:10px 16px;font-size:14px">صعب</button></div>
+  <button class="ghost" id="hintBtn" style="flex:none;align-self:center;width:auto;height:auto;min-height:44px;margin:8px auto 0;padding:10px 16px;font-size:14px;line-height:1.2">اكشف التلميح (−١ نقطة)</button>
   <div class="slots" id="slots"></div>
   <div class="pool" id="pool"></div>
   <div class="row">
@@ -207,7 +207,7 @@ load();
 
 <script>(function(){var c=new URLSearchParams(location.search).get('c');
 function S(){var e=document.getElementById('sc')||document.querySelector('#hud b')||document.getElementById('hud'),m=(e?e.textContent:'').match(/\d+/);return m?+m[0]:0}
-function mk(){if(document.getElementById('__chBtn'))return;var b=document.createElement('button');b.id='__chBtn';b.style.cssText='position:fixed;bottom:64px;left:12px;right:12px;z-index:99;padding:12px;border:0;border-radius:12px;background:#ffd166;color:#1a1200;font:700 15px system-ui';b.textContent=c?('صاحبك جاب '+c+' — إنت جبت '+S()):'تحدي صاحبك';b.onclick=function(){var s=S(),cc=+c;if(c){b.textContent=s>cc?'كسبت! فرق '+(s-cc):(s<cc?'خسرت بفرق '+(cc-s):'تعادل');return}var u=new URL(location.href);u.searchParams.set('c',s);if(navigator.share){navigator.share({title:'تحدي صاحبك',text:'جبت '+s+' — اكسر رقمي؟',url:''+u})}else if(navigator.clipboard){navigator.clipboard.writeText(''+u);b.textContent='اتنسخ اللينك وابعته لصاحبك'}};document.body.appendChild(b)}
+function mk(){if(document.getElementById('__chBtn'))return;var b=document.createElement('button');b.id='__chBtn';b.style.cssText='position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:99;width:auto;max-width:220px;padding:6px 14px;border:0;border-radius:999px;background:#ffd166;color:#1a1200;font:700 12.5px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block';b.textContent=c?('صاحبك جاب '+c+' — إنت جبت '+S()):'تحدي صاحبك';b.onclick=function(){var s=S(),cc=+c;if(c){b.textContent=s>cc?'كسبت! فرق '+(s-cc):(s<cc?'خسرت بفرق '+(cc-s):'تعادل');return}var u=new URL(location.href);u.searchParams.set('c',s);if(navigator.share){navigator.share({title:'تحدي صاحبك',text:'جبت '+s+' — اكسر رقمي؟',url:''+u})}else if(navigator.clipboard){navigator.clipboard.writeText(''+u);b.textContent='اتنسخ اللينك وابعته لصاحبك'}};document.body.appendChild(b)}
 if(c){var d=document.createElement('div');d.style.cssText='position:fixed;bottom:76px;left:8px;right:8px;z-index:98;pointer-events:none;background:#12301fee;color:#7fd1a8;padding:6px 10px;border-radius:12px;font:700 13px system-ui;text-align:center';d.textContent='صاحبك جاب '+c+' — اكسر رقمه؟';document.body.appendChild(d)}
 var o=document.getElementById('over');if(o){new MutationObserver(function(){if(!o.classList.contains('hide'))mk()}).observe(o,{attributes:true,attributeFilter:['class']})}else{setTimeout(mk,2500)}})();</script>
 </body>
