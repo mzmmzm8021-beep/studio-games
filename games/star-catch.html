@@ -29,6 +29,11 @@
   <span>الوقت: <b id="tm">45</b></span>
 </div>
 <canvas id="cv"></canvas>
+<div id="intro" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,10,20,.92);z-index:6;text-align:center;padding:24px">
+  <h1 style="font-size:26px;margin:0">اصطاد النجمة</h1>
+  <p style="margin:0;color:#9fb2d4;font-size:15px;line-height:1.7;max-width:320px">حرّك صباعك يمين وشمال واجمع النجوم اللي بتنزل.<br>عندك ٤٥ ثانية.</p>
+  <button id="startBtn" style="background:#22c55e;color:#04170c;border:0;border-radius:14px;padding:14px 40px;font-size:18px;font-weight:800;font-family:inherit">ابدأ</button>
+</div>
 <div id="tip">حرّك صباعك يمين وشمال</div>
 <div id="over" class="hide">
   <h1>خلص الوقت</h1>
@@ -148,7 +153,12 @@
   cv.addEventListener('pointerdown',function(e){ targetX=e.clientX; });
   cv.addEventListener('pointermove',function(e){ if(e.buttons||e.pointerType==='touch') targetX=e.clientX; });
   document.getElementById('again').addEventListener('click',reset);
-  size(); reset();
+  size();
+  var intro=document.getElementById('intro');
+  document.getElementById('startBtn').addEventListener('click',function(){
+    intro.style.display='none';
+    reset();
+  });
 })();
 </script>
 </body>
