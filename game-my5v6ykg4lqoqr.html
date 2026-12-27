@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>دينامو — نورك هو سرعتك</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#e8eefc;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none;
+  -webkit-user-select:none;user-select:none}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;
+  padding:10px 12px;font-size:14px;font-weight:700;z-index:3;pointer-events:none}
+#hud span{background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px;direction:rtl}
+#hud b{direction:ltr;unicode-bidi:embed;display:inline-block}
+canvas{display:block;width:100%;height:100%}
+#over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;background:rgba(4,7,14,.92);z-index:5;text-align:center;padding:26px}
+#over.hide{display:none}
+#over h1{font-size:26px;margin:0}
+#over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7;max-width:320px}
+#over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
+#over .lbl{color:#7f92b5;font-size:13px}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:15px 40px;
+  font-size:17px;font-weight:700;font-family:inherit}
+#btn:active{background:#2456d6}
+#tip{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#7f92b5;
+  font-size:13px;z-index:2;pointer-events:none;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div class="hud" id="hud">
+  <span>مسافة: <b id="dist">0</b> م</span>
+  <span>سرعة: <b id="spd">0</b></span>
+  <span>أحسن: <b id="best">0</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="tip">حرّك صباعك في دايره عشان تنوّر</div>
+<div id="over">
+  <h1>دينامو</h1>
+  <p>من غير دايره الصباع، العجل مابيلفش والنور بيطفي.<br>
+     وكل ما تجري أسرع، تشوف أبعد… وتوقع أسرع.<br>
+     الحفر بتعدّي بأمان لو كنت هادي.</p>
+  <button id="btn">ابدأ</button>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var elDist=document.getElementById('dist'), elBest=document.getElementById('best');
+var over=document.getElementById('over'), btn=document.getElementById('btn'), tip=document.getElementById('tip');
+var elSpd=document.getElementById('spd');
+
+var W=390,H=844,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=Math.floor(cv.clientWidth||window.innerWidth);
+  H=Math.floor(cv.clientHeight||window.innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize);
+
+var BIKE_Y=0.74;      // نسبة ارتفاع العجلة من الشاشة
+var SAFE=235;         // أقصى سرعة تعدّي الحفرة بأمان (بكسل/ث)
+var MAXSPEED=420;
+var state='intro';    // intro | play | dead
+var speed=0, power=0, dist=0, best=0, shake=0, flash=0, tPrev=0;
+
+try{ best=parseInt(localStorage.getItem('dynamo_best')||'0',10)||0; }catch(e){ best=0; }
+elBest.textContent=best;
+
+// ---- دوران الصباع ----
+var spinHist=[];      // {t, a}
+var lastAng=null, pointerDown=false, wheelAng=0, onWheel=false;
+
+function bikePos(){ return {x:W/2, y:H*BIKE_Y}; }
+
+function angleOf(x,y){
+  var b=bikePos();
+  return Math.atan2(y-b.y, x-b.x);
+}
+function wrap(d){ while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; return d; }
+
+function feedAngle(a,now){
+  if(lastAng!==null){
+    var d=Math.abs(wrap(a-lastAng));
+    if(d<1.2) spinHist.push({t:now,a:d});
+  }
+  lastAng=a;
+}
+function onMove(e){
+  if(state!=='play') return;
+  var r=cv.getBoundingClientRect();
+  var t=(e.touches&&e.touches[0])||e;
+  var x=t.clientX-r.left, y=t.clientY-r.top;
+  onWheel=true;
+  feedAngle(angleOf(x,y), performance.now());
+}
+cv.addEventListener('pointerdown',function(e){ pointerDown=true; cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); onMove(e); });
+cv.addEventListener('pointermove',function(e){ if(pointerDown||e.pointerType==='mouse') onMove(e); });
+cv.addEventListener('pointerup',function(){ pointerDown=false; lastAng=null; onWheel=false; });
+cv.addEventListener('pointercancel',function(){ pointerDown=false; lastAng=null; onWheel=false; });
+// ---- الحفر والطريق ----
+var pits=[], nextPitAt=1250, scroll=0, safeCount=0, turnsPerSec=0;
+function reset(){
+  pits=[]; scroll=0; dist=0; speed=0; power=0; spinHist=[]; lastAng=null;
+  shake=0; flash=0; nextPitAt=nextPitAt0(); safeCount=0; elDist.textContent='0';
+}
+function nextPitAt0(){ return 700; }
+function gapNow(){ var secs=Math.max(1.5, 2.7 - dist*0.004) + Math.random()*0.9; return Math.max(240, speed*secs); }
+function update(dt,now){
+  // قوة الدوران من آخر ٠٫٧ ثانية
+  while(spinHist.length && now-spinHist[0].t>700) spinHist.shift();
+  var sum=0; for(var i=0;i<spinHist.length;i++) sum+=spinHist[i].a;
+  var turns=sum/(2*Math.PI*0.7); turnsPerSec=turns;
+  var target=Math.max(0,Math.min(1,turns/1.55));
+  power += (target-power)*Math.min(1,dt*6);
+  if(power<0.02) power=0;
+
+  var want=22+MAXSPEED*power;
+  speed += (want-speed)*Math.min(1,dt*2.6);
+  if(speed<0) speed=0;
+
+  scroll += speed*dt;
+  dist += speed*dt*0.05;
+  elDist.textContent=Math.floor(dist);
+  elBest.textContent=Math.max(best,Math.floor(dist));
+  elSpd.textContent=Math.round(speed);
+
+  // توليد الحفر
+  while(scroll >= nextPitAt){
+    pits.push({y:-130, passed:false, safe:0});
+    nextPitAt += gapNow();
+  }
+  for(var j=pits.length-1;j>=0;j--){
+    var p=pits[j];
+    p.y += speed*dt;
+    if(p.safe>0) p.safe-=dt;
+    if(!p.passed && p.y > H*BIKE_Y-16 && p.y < H*BIKE_Y+22){
+      if(speed>SAFE){ die(); return; }
+      p.passed=true; p.safe=0.5; flash=1; safeCount++;
+    }
+    if(p.y>H+120) pits.splice(j,1);
+  }
+  shake *= Math.pow(0.001,dt);
+  flash *= Math.pow(0.02,dt);
+  wheelAng += sum*0.9;
+}
+function die(){
+  state='dead';
+  if(dist>best){ best=Math.floor(dist); try{localStorage.setItem('dynamo_best',''+best);}catch(e){} }
+    over.innerHTML='<h1>خبطة</h1><div class="lbl">المسافة</div><div class="big">'+Math.floor(dist)+' م</div>'+
+    '<p>أحسن مسافة: '+best+' م</p><button id="btn">العب تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+  if(navigator.vibrate) try{navigator.vibrate(60);}catch(e){}
+}
+function start(){
+  reset(); state='play'; over.classList.add('hide');
+  tip.style.opacity='1';
+  setTimeout(function(){ tip.style.opacity='0'; },3500);
+  tPrev=performance.now();
+}
+btn.addEventListener('click',start);
+// ---- الرسم ----
+function roadW(){ return Math.min(W*0.66, 300); }
+function lightR(){ return 170 + 420*Math.min(1,power); }
+
+function drawScene(now){
+  var cx=W/2, by=H*BIKE_Y, rw=roadW(), lr=lightR();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#05070d'; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  if(shake>0.5){ ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake); }
+
+  // الطريق
+  ctx.fillStyle='#171d29';
+  ctx.fillRect(cx-rw/2,0,rw,H);
+  ctx.fillStyle='#2a3550';
+  ctx.fillRect(cx-rw/2,0,6,H); ctx.fillRect(cx+rw/2-6,0,6,H);
+
+  // علامات وسط الطريق
+  ctx.fillStyle='#3a4a68';
+  var step=110, off=scroll%step;
+  for(var y=-step+off; y<H+step; y+=step){ ctx.fillRect(cx-4,y,8,52); }
+
+  // الحفر
+  for(var i=0;i<pits.length;i++){
+    var p=pits[i], h=56, yy=p.y-h/2;
+    var d=Math.abs(yy-by);
+    var lit=Math.min(1, Math.max(0, 1-(Math.max(0,d-lr*0.75))/(lr*0.7)));
+    if(lit<=0.03) continue;
+    ctx.globalAlpha=Math.min(1,lit*2.1);
+    ctx.fillStyle='#000'; ctx.fillRect(cx-rw/2+3,yy,rw-6,h);
+    ctx.shadowColor=p.safe>0?'#ffd166':'#ff8a3d'; ctx.shadowBlur=14;
+    ctx.strokeStyle=p.safe>0?'#ffd166':'#ff9a3c'; ctx.lineWidth=5;
+    ctx.strokeRect(cx-rw/2+3,yy,rw-6,h);
+    ctx.fillStyle=p.safe>0?'#ffd166':'#ffb020';
+    for(var k=0;k<6;k++){ ctx.fillRect(cx-rw/2+14+k*(rw-34)/6, yy+9, 12, 6); }
+    for(var k2=0;k2<6;k2++){ ctx.fillRect(cx-rw/2+14+k2*(rw-34)/6, yy+h-15, 12, 6); }
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+
+  // العجلة (منظر جانبي)
+  var wob=Math.sin(now/90)*Math.min(1,power*2)*2;
+  ctx.save(); ctx.translate(cx+wob,by);
+  ctx.strokeStyle='#9dc0ff'; ctx.lineWidth=3; ctx.fillStyle='#0b1220';
+  ctx.beginPath(); ctx.arc(-15,10,9,0,7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(15,10,9,0,7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='#6f8fd0'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-15,10); ctx.lineTo(-2,-2); ctx.lineTo(15,10); ctx.moveTo(-2,-2); ctx.lineTo(-4,10); ctx.stroke();
+  ctx.strokeStyle='#9dc0ff'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(-2,-2); ctx.lineTo(2,-12); ctx.stroke();
+  ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(0,-20,6,0,7); ctx.fill();
+  ctx.fillStyle='#fff3c4'; ctx.beginPath(); ctx.arc(14,-4,4.5,0,7); ctx.fill();
+  ctx.restore();
+
+  // حلقة القوة
+  ctx.beginPath(); ctx.arc(cx,by,44,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,power));
+  var fast=speed>SAFE;
+  ctx.strokeStyle=fast?'#ef4444':(power>0.6?'#ffd166':'#2f6bff'); ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
+  ctx.lineCap='butt';
+  if(fast){ ctx.fillStyle='rgba(239,68,68,.9)'; ctx.font='bold 13px system-ui'; ctx.textAlign='center';
+    ctx.fillText('خفّف عشان تعدّي', cx, by+66); ctx.textAlign='start'; }
+
+  // عجلة الدينامو
+  ctx.save(); ctx.translate(cx-62,by+6); ctx.rotate(wheelAng);
+  ctx.strokeStyle='rgba(143,180,255,.75)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.stroke();
+  for(var s=0;s<3;s++){ ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(s*2.09)*13,Math.sin(s*2.09)*13); ctx.stroke(); }
+  ctx.restore();
+
+  // العتمة والنور
+  var g=ctx.createRadialGradient(cx,by,20,cx,by,lr*1.25);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  g.addColorStop(0.45,'rgba(0,0,0,0.05)');
+  g.addColorStop(0.68,'rgba(0,0,0,0.72)');
+  g.addColorStop(1,'rgba(0,0,0,0.985)');
+  ctx.fillStyle=g; ctx.fillRect(-60,-60,W+120,H+120);
+
+  // إحساس اللمبة
+  ctx.globalCompositeOperation='lighter';
+  var lg=ctx.createRadialGradient(cx,by-30,4,cx,by-30,lr*0.95);
+  lg.addColorStop(0,'rgba(255,228,170,'+(0.20+0.22*Math.min(1,power))+')');
+  lg.addColorStop(0.5,'rgba(255,205,130,0.06)');
+  lg.addColorStop(1,'rgba(255,200,120,0)');
+  ctx.fillStyle=lg; ctx.fillRect(-60,-60,W+120,H+120);
+  var beam=ctx.createLinearGradient(cx,by,cx,by-lr*1.15);
+  beam.addColorStop(0,'rgba(255,232,180,'+(0.10+0.12*Math.min(1,power))+')');
+  beam.addColorStop(1,'rgba(255,220,150,0)');
+  ctx.fillStyle=beam;
+  ctx.beginPath(); ctx.moveTo(cx-26,by-8); ctx.lineTo(cx-rw*0.42,by-lr*1.15);
+  ctx.lineTo(cx+rw*0.42,by-lr*1.15); ctx.lineTo(cx+26,by-8); ctx.closePath(); ctx.fill();
+  ctx.globalCompositeOperation='source-over';
+
+  if(flash>0.02){ ctx.fillStyle='rgba(255,209,102,'+(flash*0.18)+')'; ctx.fillRect(0,0,W,H); }
+  ctx.restore();
+}
+
+function loop(t){
+  var now=t||performance.now();
+  var dt=Math.min(0.05,(now-tPrev)/1000||0.016); tPrev=now;
+  if(state==='play'){ update(dt,now); }
+  else { power*=0.9; }
+  drawScene(now);
+  requestAnimationFrame(loop);
+}
+
+resize(); reset();
+window.__dynamo={ get state(){return state;}, get dist(){return Math.floor(dist);},
+  get speed(){return Math.round(speed);}, get power(){return +power.toFixed(2);},
+  get pits(){return pits.length;}, get safe(){return safeCount;}, get turns(){return +turnsPerSec.toFixed(2);}, get ahead(){ var m=9999; for(var i=0;i<pits.length;i++){var p=pits[i]; if(!p.passed){var d=H*BIKE_Y-p.y; if(d>0&&d<m)m=d;}} return Math.round(m);}, start:start };
+requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

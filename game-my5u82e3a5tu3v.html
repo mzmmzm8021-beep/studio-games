@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بطل الجري</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #00D2C4; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: sans-serif; }
+  #game-container { width: 390px; height: 844px; position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+  canvas { display: block; background: #00D2C4; }
+  #hud { position: absolute; top: 20px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 20px; color: #FFFFFF; font-weight: bold; font-size: 20px; pointer-events: none; text-shadow: 2px 2px 0px #2B1B17; z-index: 10; }
+  #msg-box { position: absolute; top: 100px; left: 0; right: 0; text-align: center; color: #F7C844; font-size: 22px; font-weight: bold; text-shadow: 2px 2px 0px #2B1B17; pointer-events: none; z-index: 10; opacity: 0; transition: opacity 0.3s; }
+  #start-screen { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 20; color: #fff; text-align: center; padding: 20px; }
+  #start-screen h1 { font-size: 48px; color: #F7C844; margin-bottom: 10px; text-shadow: 3px 3px 0px #2B1B17; }
+  #start-screen p { font-size: 18px; margin-bottom: 30px; line-height: 1.6; }
+  .btn { background: #FF6B35; color: #fff; border: none; padding: 15px 40px; font-size: 24px; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #2B1B17; transition: transform 0.1s, box-shadow 0.1s; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #2B1B17; }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <div id="hud">
+    <div id="score-disp">المسافة: 0م</div>
+    <div id="best-disp">أحسن: 0م</div>
+  </div>
+  <div id="msg-box">اجري يا كباس ورا العيش!</div>
+  <div id="start-screen">
+    <h1>بطل الجري</h1>
+    <p>الكبّاس بيجري ورا الرزق! دوس في أي مكان عشان تنط وتعدي العقبات.</p>
+    <button class="btn" id="start-btn">ابدأ اللعب</button>
+  </div>
+  <canvas id="gameCanvas" width="390" height="844"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const startScreen = document.getElementById('start-screen');
+const startBtn = document.getElementById('start-btn');
+const scoreDisp = document.getElementById('score-disp');
+const bestDisp = document.getElementById('best-disp');
+const msgBox = document.getElementById('msg-box');
+
+let gameState = 'START';
+let score = 0;
+let bestScore = localStorage.getItem('runner_best') || 0;
+bestDisp.innerText = `أحسن: ${Math.floor(bestScore)}م`;
+
+let speed = 5;
+let baseSpeed = 5;
+let frameCount = 0;
+
+const player = {
+  x: 80,
+  y: 600,
+  w: 40,
+  h: 60,
+  vy: 0,
+  gravity: 0.8,
+  jumpForce: -14,
+  groundY: 600,
+  isJumping: false
+};
+
+let obstacles = [];
+let clouds = [];
+
+for(let i=0; i<3; i++) {
+  clouds.push({x: i * 200 + Math.random()*50, y: 50 + Math.random()*150, w: 60+Math.random()*40, speed: 0.5});
+}
+
+function showMessage(text) {
+  msgBox.innerText = text;
+  msgBox.style.opacity = '1';
+  setTimeout(() => {
+    msgBox.style.opacity = '0';
+  }, 2000);
+}
+
+function startGame() {
+  startScreen.style.display = 'none';
+  gameState = 'PLAYING';
+  score = 0;
+  speed = baseSpeed;
+  obstacles = [];
+  player.y = player.groundY;
+  player.vy = 0;
+  player.isJumping = false;
+  frameCount = 0;
+  showMessage("اجري يا كباس ورا العيش!");
+}
+
+startBtn.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  startGame();
+});
+
+window.addEventListener('pointerdown', (e) => {
+  if (gameState !== 'PLAYING') return;
+  if (!player.isJumping) {
+    player.vy = player.jumpForce;
+    player.isJumping = true;
+  }
+});
+
+function spawnObstacle() {
+  const type = Math.random() > 0.5 ? 'cactus' : 'rock';
+  const obs = {
+    x: 450,
+    y: type === 'cactus' ? 590 : 610,
+    w: type === 'cactus' ? 30 : 45,
+    h: type === 'cactus' ? 70 : 50,
+    type: type
+  };
+  obstacles.push(obs);
+}
+
+function update() {
+  if (gameState !== 'PLAYING') return;
+
+  frameCount++;
+  speed = baseSpeed + Math.floor(score / 100) * 0.5;
+
+  score += speed * 0.05;
+  scoreDisp.innerText = `المسافة: ${Math.floor(score)}م`;
+
+  if (Math.floor(score) > 0 && Math.floor(score) % 200 === 0 && frameCount % 60 === 0) {
+    showMessage("السرعة ولعت، شد حيلك!");
+  }
+
+  player.vy += player.gravity;
+  player.y += player.vy;
+
+  if (player.y >= player.groundY) {
+    player.y = player.groundY;
+    player.vy = 0;
+    player.isJumping = false;
+  }
+
+  if (frameCount % Math.max(60, 120 - Math.floor(speed * 3)) === 0) {
+    spawnObstacle();
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    obstacles[i].x -= speed;
+
+    if (
+      player.x < obstacles[i].x + obstacles[i].w &&
+      player.x + player.w > obstacles[i].x &&
+      player.y < obstacles[i].y + obstacles[i].h &&
+      player.y + player.h > obstacles[i].y
+    ) {
+      gameState = 'GAMEOVER';
+      showMessage("اتقلب الكشري، هات غيرها!");
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('runner_best', bestScore);
+        bestDisp.innerText = `أحسن: ${Math.floor(bestScore)}م`;
+      }
+      setTimeout(() => {
+        startScreen.style.display = 'flex';
+        startScreen.querySelector('h1').innerText = 'خسرت!';
+        startBtn.innerText = 'العب تاني';
+      }, 1000);
+    }
+
+    if (obstacles[i].x + obstacles[i].w < 0) {
+      obstacles.splice(i, 1);
+    }
+  }
+
+  clouds.forEach(c => {
+    c.x -= c.speed;
+    if (c.x + c.w < 0) c.x = 450;
+  });
+}
+
+function draw() {
+  ctx.fillStyle = '#00D2C4';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+  clouds.forEach(c => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.w/3, 0, Math.PI*2);
+    ctx.arc(c.x + c.w/3, c.y - 10, c.w/4, 0, Math.PI*2);
+    ctx.arc(c.x + c.w/1.5, c.y, c.w/3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#FF6B35';
+  ctx.fillRect(0, 660, canvas.width, 184);
+
+  ctx.fillStyle = '#2B1B17';
+  obstacles.forEach(obs => {
+    ctx.beginPath();
+    if (obs.type === 'cactus') {
+      ctx.rect(obs.x + 10, obs.y, 10, obs.h);
+      ctx.rect(obs.x, obs.y + 20, 30, 10);
+      ctx.rect(obs.x, obs.y + 20, 8, -15);
+      ctx.rect(obs.x + 22, obs.y + 35, 8, -20);
+    } else {
+      ctx.moveTo(obs.x, obs.y + obs.h);
+      ctx.lineTo(obs.x + obs.w / 2, obs.y);
+      ctx.lineTo(obs.x + obs.w, obs.y + obs.h);
+    }
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#2B1B17';
+  ctx.fillRect(player.x, player.y - player.h, player.w, player.h);
+
+  ctx.fillStyle = '#F7C844';
+  ctx.fillRect(player.x + 8, player.y - player.h - 12, 24, 14);
+  ctx.fillRect(player.x + 14, player.y - player.h - 20, 12, 10);
+
+  if (speed > 8) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 3;
+    for(let i=0; i<5; i++) {
+      let py = Math.random() * canvas.height;
+      let px = Math.random() * canvas.width;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + 40, py);
+      ctx.stroke();
+    }
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
