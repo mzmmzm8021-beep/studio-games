@@ -65,6 +65,14 @@ for (const g of generated) {
 }
 generated = okGenerated;
 
+// 2.2) حالة عامة: درجات وباني كل لعبة
+let st = { games: [], counts: { total: 0, distinct: 0 }, lastSyncAt: null };
+try {
+  st = JSON.parse(await get(STUDIO + '/status'));
+} catch (e) { console.log('status skip', e.message); }
+const stById = {};
+for (const g of (st.games || [])) stById[g.id] = g;
+
 // 2.5) ألعاب إضافية مكتوبة يدويًا في مجلد games/
 let extra = [];
 try {
@@ -87,15 +95,22 @@ const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html
   <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}'>أحسن نتيجة: —</div>
   <div class="play">العب ▶</div></a>`).join('\n');
 
-const gcards = generated.map((g) => `<a class="card" href="./game-${g.id}.html">
+const gcards = generated.map((g) => {
+  const meta = stById[g.id] || {};
+  return `<a class="card" href="./game-${g.id}.html">
   <div class="top"><span class="icon">🎮</span><span class="type">لعبة متولّدة</span></div>
   <div class="title">${g.title}</div>
-  <div class="play">العب ▶</div></a>`).join('\n');
+  <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${meta.score != null ? meta.score : '—'}</div>
+  <div class="play">العب ▶</div></a>`;
+}).join('\n');
 
 const index = `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>كل الألعاب</title>
+<meta property="og:title" content="كل الألعاب — العب من غير تحميل">
+<meta property="og:description" content="ألعاب عربية تلعبها على طول من المتصفح، من غير تحميل.">
+<meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
@@ -116,7 +131,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 </style></head>
 <body>
 <h1>كل الألعاب</h1>
-<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>
+<p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>\n<p class="sub">آخر مزامنة: ${st.lastSyncAt ? st.lastSyncAt.replace("T"," ").slice(0,16) : "لسه"} · ${st.counts ? st.counts.distinct : 0} لعبة مميزة من ${st.counts ? st.counts.total : 0}</p>
 <h2>الألعاب السبعة</h2>
 <div class="grid">
 ${cards}
