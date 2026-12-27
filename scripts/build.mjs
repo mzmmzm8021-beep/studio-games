@@ -56,6 +56,7 @@ for (const g of generated) {
   try {
     const html = await get(STUDIO + '/g/' + g.id);
     if (/jsdelivr|three\.min|three\.js|cdn\./i.test(html)) { console.log('game blocked(cdn)', g.id); continue; }
+    if (html.indexOf('اللعبة دي اتشالت') >= 0) { console.log('game removed', g.id); continue; }
     await writeFile('game-' + g.id + '.html', html);
     okGenerated.push(g);
     console.log('game', g.id, html.length);
@@ -68,7 +69,7 @@ generated = okGenerated;
 // 2.2) حالة عامة: درجات وباني كل لعبة
 let st = { games: [], counts: { total: 0, distinct: 0 }, lastSyncAt: null };
 try {
-  st = JSON.parse(await get(STUDIO + '/status'));
+  st = JSON.parse(await get(STUDIO + '/status?from=mirror'));
 } catch (e) { console.log('status skip', e.message); }
 const stById = {};
 for (const g of (st.games || [])) stById[g.id] = g;
