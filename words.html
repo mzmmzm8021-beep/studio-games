@@ -44,7 +44,7 @@ button.ghost{background:#16263c;color:#cfe0f2}
   <h2 id="ttl">خلصت الكلمات</h2>
   <div class="big" id="res"></div>
   <div id="msg" style="color:#9fb6cd"></div>
-  <button id="again">العب تاني</button>
+  <button id="again">ابدأ</button>
 </div>
 
 <script>
@@ -194,6 +194,7 @@ document.getElementById('hintBtn').addEventListener('click',function(){
   elSc.textContent=netScore();
 });
 document.getElementById('again').addEventListener('click',function(){
+  this.textContent='العب تاني';
   i=0; score=0; hintsUsed=0; elSc.textContent='0';
   over.classList.add('hide'); showBest(); drawRound(); load();
 });

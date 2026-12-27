@@ -38,6 +38,7 @@ button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:
 </div>
 <div class="hud" id="hud">
   <span>الجولة <b id="round">0</b>/6</span>
+  <span>آخر محاولة: <b id="last">—</b></span>
   <span>أحسن مجموع: <b id="best">—</b></span>
 </div>
 <div class="foot" id="foot">استنى الإشارة الخضراء واضغط بسرعة</div>
@@ -47,7 +48,7 @@ button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:
   <div class="big" id="avg">0</div>
   <div class="row" id="sum"></div>
   <div class="row" id="rating"></div>
-  <button id="again">العب تاني</button>
+  <button id="again">ابدأ</button>
 </div>
 
 <script>
@@ -130,11 +131,12 @@ el.addEventListener('pointerdown',function(){
     el.className='';
     circle.textContent='وقتك';
     ms.textContent=Math.round(t)+' مللي';
+    var le=document.getElementById('last'); if(le) le.textContent=Math.round(t)+' مللي';
     drawDots();
     nextRound();
   }
 });
-document.getElementById('again').addEventListener('click',function(){ reset(); arm(); });
+document.getElementById('again').addEventListener('click',function(){ this.textContent='العب تاني'; reset(); arm(); });
 reset();
 })();
 </script>

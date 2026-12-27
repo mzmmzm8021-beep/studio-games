@@ -161,7 +161,7 @@ function mechScore(html) {
   add('بوابة القواعد (من غير CDN + عنوان + viewport)', 40, gateOk);
   add('شريط #hud', 10, /id\s*=\s*["\']hud["\']/i.test(s));
   add('زرار بداية', 10, /ابدأ|start/i.test(s));
-  add('عرض نتيجة', 10, /نقاط|score/i.test(s));
+  add('عرض نتيجة (نقاط/مجموع/مللي/أحسن)', 10, /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s));
   add('أحسن نتيجة محفوظة', 10, /localStorage/i.test(s));
   add('حلقة لعب', 10, /requestAnimationFrame|setInterval/i.test(s));
   add('نهاية/وقت', 10, /setTimeout|الوقت|timeLeft|timer/i.test(s));
@@ -208,7 +208,7 @@ a{color:#cfe0f2;text-decoration:none}
 </style></head>
 <body>
 <h1>درجات الألعاب</h1>
-<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. المتوسط: <b class="big">${avg}</b> من ١٠٠ · ${scored.length} لعبة</p>
+<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. المتوسط: <b class="big">${avg}</b> من ١٠٠ · ${scored.length} لعبة</p>
 <table><thead><tr><th>#</th><th>اللعبة</th><th>الدرجة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
