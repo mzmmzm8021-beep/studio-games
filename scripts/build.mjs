@@ -118,12 +118,13 @@ const index = `<!doctype html>
 <meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+body{margin:0 auto;max-width:1080px;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
 h1{font-size:22px;margin:6px 0 4px}
 .sub{color:#8fa3c8;font-size:14px;margin:0 0 16px}
 h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr 1fr}.card{padding:12px}}
 .card{display:block;text-decoration:none;color:inherit;background:#131c31;border:1px solid #24304d;border-radius:16px;padding:14px}
 .card:active{background:#1a2540}
 .thumb{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;margin-bottom:10px;background:#0b1220;border:1px solid #1d2740}
