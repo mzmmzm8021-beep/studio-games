@@ -276,6 +276,20 @@ a.more{display:block;text-align:center;color:#8fa3c8;font-size:13px;margin-top:1
 }
 console.log('landing pages', manifest.length);
 
+// 7) زرار «شارك» في كل صفحة لعبة (بيشارك لينك الصفحة العامة اللي فيها صورة)
+const SHARE_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/p/';
+for (const m of manifest) {
+  try {
+    let html = await fsp.readFile(m.file, 'utf8');
+    if (html.indexOf('__shareBtn') >= 0) continue;
+    const url = SHARE_BASE + m.slug + '.html';
+    const snippet = '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button>' +
+      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();<\/script>';
+    if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
+  } catch (e) { console.log('share skip', m.file, e.message); }
+}
+console.log('share buttons', manifest.length);
+
 // 3) شاعر
 let html = await get(SHAER_SRC + '/');
 const css = await get(SHAER_SRC + '/style.css');
