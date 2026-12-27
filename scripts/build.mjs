@@ -218,6 +218,25 @@ ${rowsHtml}
 await writeFile('quality.html', quality);
 console.log('quality', scored.length, 'avg', avg);
 
+// 5) صور المعاينة (OG) + وسوم المشاركة لكل لعبة
+const slugOf = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
+const manifest = scored.map((g) => ({ file: g.file, title: g.title, slug: slugOf(g.file) }));
+await writeFile('og-manifest.json', JSON.stringify(manifest, null, 1));
+const OG_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/og/';
+for (const m of manifest) {
+  try {
+    let html = await fsp.readFile(m.file, 'utf8');
+    if (html.indexOf('og:image') >= 0) continue;
+    const meta = '<meta property="og:title" content="' + m.title + '">' +
+      '<meta property="og:description" content="العب ' + m.title + ' على طول من غير تحميل.">' +
+      '<meta property="og:image" content="' + OG_BASE + m.slug + '.png">' +
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
+      '<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">';
+    if (html.indexOf('</head>') >= 0) { html = html.replace('</head>', meta + '</head>'); await fsp.writeFile(m.file, html); }
+  } catch (e) { console.log('og skip', m.file, e.message); }
+}
+console.log('og tags', manifest.length);
+
 // 3) شاعر
 let html = await get(SHAER_SRC + '/');
 const css = await get(SHAER_SRC + '/style.css');
