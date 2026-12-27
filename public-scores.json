@@ -1,0 +1,73 @@
+{
+  "owner": "مدير منصة الألعاب",
+  "updated": "2026-12-28T01:57+02:00",
+  "rule": "دي الدرجات اللي تظهر على الكروت. المصدر الوحيد للحقيقة في الدرجة المعروضة.",
+  "gates": "كل الألعاب دي عدّت البوابات الستة",
+  "games": [
+    {
+      "name": "أسئلة كرة القدم",
+      "link": "/t/quiz",
+      "score": 83,
+      "tier": "template"
+    },
+    {
+      "name": "تحدي السرعة",
+      "link": "/t/speed",
+      "score": 83,
+      "tier": "template"
+    },
+    {
+      "name": "بازل ترتيب",
+      "link": "/t/puzzle",
+      "score": 80,
+      "tier": "template"
+    },
+    {
+      "name": "سباق سيارات",
+      "link": "/t/race",
+      "score": 79,
+      "tier": "template"
+    },
+    {
+      "name": "لعبة الذاكرة",
+      "link": "/t/memory",
+      "score": 78,
+      "tier": "template"
+    },
+    {
+      "name": "كرة قدم - مدرب",
+      "link": "/t/coach",
+      "score": 78,
+      "tier": "template"
+    },
+    {
+      "name": "كلمات عربية",
+      "link": "/t/words",
+      "score": 77,
+      "tier": "template"
+    },
+    {
+      "name": "فكة",
+      "link": "/g/my5whszl1ilkes",
+      "score": 91,
+      "tier": "original"
+    },
+    {
+      "name": "قرب تاخد",
+      "link": "/g/my5vb8e0l1ilx0",
+      "score": 87,
+      "tier": "original"
+    },
+    {
+      "name": "دينامو",
+      "link": "/g/my5v6ykg4lqoqr",
+      "score": 87,
+      "tier": "original"
+    }
+  ],
+  "not_public": [
+    "لعبة قطع الفواكه (كلون)",
+    "بطل الجري (جري لا نهائي)",
+    "فرقعة البالونات (نسخة من قالب)"
+  ]
+}

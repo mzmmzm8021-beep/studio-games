@@ -1,6 +1,6 @@
 // يبني نسخة ستاتيك من الاستوديو وشاعر داخل الريبو نفسه (بيتشغل من GitHub Actions)
 // الاستخدام: node scripts/build.mjs   (من جذر الريبو)
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 
 const STUDIO = 'https://studio.mzmmzm8021.workers.dev';
 const SHAER_SRC = 'https://shaer-cors.mzmmzm8021.workers.dev';
@@ -23,6 +23,19 @@ const BEST = {
   puzzle: ['puzzle_best'],
   words: ['words_best'],
 };
+
+// درجات مدير المنصة — المصدر الوحيد للدرجة المعروضة
+let SCORES = {};
+try {
+  const j = JSON.parse(await readFile('public-scores.json', 'utf8'));
+  for (const g of (j.games || [])) {
+    if (!g || !g.link || typeof g.score !== 'number') continue;
+    const l = String(g.link);
+    const k = l.indexOf('/t/') === 0 ? 'tpl-' + l.slice(3) : l.replace(/^\/g\//, '');
+    SCORES[k] = g.score;
+  }
+} catch (e) { console.log('scores skip', e.message); }
+const mgrScore = (k) => (SCORES[k] != null ? SCORES[k] : null);
 
 const slug = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -95,7 +108,7 @@ const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html
   <img class="thumb" src="./og/${slug(t + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
   <div class="title">${label}</div>
-  <div class="meta">دوس والعب على طول</div>
+  <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + mgrScore('tpl-' + t) + ' من ١٠٠' : ''}</div>
   <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}'>أحسن نتيجة: —</div>
   <div class="play">العب ▶</div></a>`).join('\n');
 
@@ -105,7 +118,7 @@ const gcards = generated.map((g) => {
   <img class="thumb" src="./og/${slug('game-' + g.id + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">🎮</span><span class="type">لعبة متولّدة</span></div>
   <div class="title">${g.title}</div>
-  <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${meta.score != null ? meta.score : '—'}</div>
+  <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
   <div class="play">العب ▶</div></a>`;
 }).join('\n');
 
