@@ -2,284 +2,354 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>فكة — الباقي بالمليم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f18">
+<title>الفكة — لمّ الباقي قبل ما العميل يزهق</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
-  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-user-select:none;user-select:none}
-#app{display:flex;flex-direction:column;height:100%;padding:8px 10px 10px;gap:8px}
-.hud{display:flex;gap:8px;justify-content:space-between}
-.hud .c{flex:1;background:rgba(10,16,30,.9);border:1px solid rgba(150,180,255,.3);border-radius:14px;
-  padding:6px 8px;text-align:center;font-size:12px;color:#9fb2d4}
-.hud b{display:block;font-size:20px;color:#fff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-#cust{background:#101a2e;border:1px solid #24304d;border-radius:18px;padding:12px;text-align:center}
-#cust .lbl{font-size:12px;color:#8fa3c8}
-#cust .big{font-size:34px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:#fff;font-variant-numeric:tabular-nums}
-#cust .row{display:flex;gap:10px;justify-content:center;margin-top:8px}
-#cust .box{background:#0b1220;border:1px solid #24304d;border-radius:12px;padding:6px 14px;min-width:96px}
-#cust .box span{display:block;font-size:11px;color:#8fa3c8}
-#cust .box i{font-style:normal;font-size:22px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:#ffd166}
-#counter{flex:0 0 auto;background:#0d1526;border:1px dashed #2c3a5c;border-radius:18px;padding:30px 10px 10px;
-  display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:112px;position:relative}
-#gap{flex:1;display:flex;align-items:center;justify-content:center;color:#5d7096;font-size:14px;font-weight:600;letter-spacing:.2px}
-#counter .tot{position:absolute;top:8px;right:12px;font-size:13px;color:#8fa3c8}
-#clr{position:absolute;top:6px;left:10px;background:#1b2a45;border:1px solid #35507e;color:#cfe0ff;
-  border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;font-weight:700}
-#counter .tot b{direction:ltr;unicode-bidi:isolate;color:#2ee6a8;font-size:17px}
-#till{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.money{border:0;border-radius:12px;padding:10px 0;font-family:inherit;font-weight:800;font-size:17px;
-  direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#08111f}
-.money:active{transform:translateY(1px)}
-.m200{background:#c084fc}.m100{background:#60a5fa}.m50{background:#34d399}
-.m20{background:#fbbf24}.m10{background:#f472b6}.m5{background:#a3e635}
-.m1{background:#e2e8f0}.m05{background:#cbd5e1}
-.chip{background:#1b2a45;border:1px solid #35507e;border-radius:10px;padding:6px 10px;
-  font-weight:800;direction:ltr;unicode-bidi:isolate;color:#eaf1ff;font-size:15px}
-#over{position:fixed;inset:0;background:rgba(4,7,14,.94);z-index:9;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
-#over.hide{display:none}
-#menuBox,#endBox{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-#endBox.hide,#menuBox.hide{display:none}
-#over h1{margin:0;font-size:28px}
-#over p{margin:0;color:#b8c8e4;font-size:14px;line-height:1.8;max-width:320px}
-#items{display:flex;flex-direction:column;gap:2px;margin:2px 0}
-#items div{font-size:13px;color:#9fb2d4;direction:ltr;unicode-bidi:isolate}
-#levels{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
-.lv{background:#16233d;border:1px solid #2f4a78;color:#eaf1ff;border-radius:14px;padding:12px;
-  font-family:inherit;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
-.lv:disabled{opacity:.4}
-.lv.on{background:#2f6bff;border-color:#2f6bff;color:#fff}
-.lv small{font-weight:600;font-size:11px;opacity:.8;direction:ltr}
-#daily{background:linear-gradient(180deg,#ffd166,#f0a500);color:#241a00;border:0;border-radius:14px;
-  padding:12px;font-family:inherit;font-size:15px;font-weight:800;width:100%;max-width:300px}
-#daily:disabled{opacity:.45}
-#over .big{font-size:46px;font-weight:800;color:#ffd166;direction:ltr}
-#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
-#flash{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .12s}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0f18;color:#e9f0fb;
+  font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  touch-action:none;-webkit-user-select:none;user-select:none}
+.hud{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.card{background:rgba(18,26,42,.85);border:1px solid #24314c;border-radius:14px;padding:5px 12px;
+  font-size:12px;color:#8ea6c9;text-align:center;min-width:86px}
+.card b{display:block;font-size:20px;color:#eaf3ff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#bar{position:fixed;top:0;left:0;right:0;height:4px;background:#131c2c;z-index:7}
+#barIn{height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#ffd166)}
+#order{position:fixed;top:calc(88px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;
+  background:rgba(18,26,42,.85);border:1px solid #24314c;border-radius:16px;padding:10px 14px;
+  text-align:center;font-size:13px;color:#9db3d4;line-height:1.9}
+#order .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff;font-weight:700}
+#target{font-size:26px;color:#2ee6a8 !important}
+#belt{position:fixed;left:0;right:0;height:96px;z-index:4;overflow:hidden}
+.coin{position:absolute;left:0;top:0;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:17px;color:#241a06;background:radial-gradient(circle at 34% 30%,#ffe9a8,#e0a83c 62%,#b07d20);
+  border:2px solid #8a5f14;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 -3px 8px rgba(0,0,0,.18);
+  will-change:transform}
+.coin small{font-size:11px;opacity:.7;margin-inline-start:2px}
+.coin.big{background:radial-gradient(circle at 34% 30%,#c8f0ff,#63b6e8 62%,#2a7fb8);border-color:#1c5c86;color:#04222f}
+.coin.tap{transform:scale(.9)}
+#trayWrap{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5}
+#tray{min-height:74px;background:rgba(16,24,38,.9);border:1px dashed #2b3a58;border-radius:16px;
+  padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+#tray.bad{border-color:#ff5c3d;box-shadow:0 0 0 2px rgba(255,92,61,.25) inset}
+.chip{background:#1d2b44;border:1px solid #35507c;border-radius:999px;padding:6px 12px;font-weight:800;
+  font-size:15px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#dff0ff}
+#total{text-align:center;font-size:15px;color:#9db3d4;margin-top:6px}
+#total b{direction:ltr;unicode-bidi:isolate;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+#hint{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;
+  font-size:12.5px;color:#6d82a6;z-index:3}
+#intro,#over{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:26px;text-align:center;background:rgba(6,10,18,.94)}
+#intro.hide,#over.hide{display:none}
+h1{margin:0;font-size:30px}
+p{margin:0;font-size:15px;line-height:1.9;color:#a9bcd8;max-width:330px}
+button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0;padding:14px 44px;
+  border-radius:16px;background:linear-gradient(180deg,#4ff0c0,#19c99a);box-shadow:0 10px 26px rgba(25,201,154,.3)}
+#serve{margin-top:8px;padding:10px 26px;font-size:15px;border-radius:14px;
+  background:linear-gradient(180deg,#ffd98a,#f0b53c);color:#2a1c00}
+#serve:disabled{opacity:.35}
+.score{font-size:16px;color:#cddcf0}
+.score b{direction:ltr;unicode-bidi:isolate;font-size:23px;color:#fff;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="hud" id="hud">
-    <div class="c">الوقت<b id="time">60</b></div>
-    <div class="c">خدمت<b id="served">0</b></div>
-    <div class="c">أحسن<b id="best">0</b></div>
-  </div>
-  <div id="cust">
-    <div class="lbl" id="clbl">الفاتورة</div>
-    <div id="items"></div>
-    <div class="big" id="price">0.00</div>
-    <div class="row">
-      <div class="box"><span>دفع</span><i id="paid">0</i></div>
-      <div class="box"><span>على الكاونتر</span><i id="onCounter">0.00</i></div>
-    </div>
-  </div>
-  <div id="counter"><div class="tot">مجموع اللي حطيته: <b id="ctot">0.00</b></div><button id="clr">امسح</button></div>
-  <div id="gap">الباقي = اللي دفعه − الفاتورة</div>
-  <div id="till"></div>
+<div id="bar"><div id="barIn"></div></div>
+<div class="hud" id="hud">
+  <div class="card">عملاء<b id="served">0</b></div>
+  <div class="card">الوقت<b id="time">25.0</b></div>
+  <div class="card">أحسن<b id="best">0</b></div>
 </div>
-<div id="flash"></div>
-<div id="over">
-  <div id="menuBox">
-    <h1>فكة</h1>
-    <p>العميل بيدفع ورقة كبيرة، وإنت لازم ترجّعله الباقي بالمليم من غير ما تزوّد.</p>
-    <div id="levels"></div>
-    <p id="goalTxt" style="font-size:13px;color:#8fa3c8"></p>
-  </div>
-  <div id="endBox" class="hide"></div>
+
+<div id="order">
+  فاتورة <span class="num" id="bill">0.00</span> · العميل دفع <span class="num" id="paid">0</span><br>
+  <span style="font-size:12px;color:#6d82a6">احسب الباقي بنفسك ولمّه في الطبق</span>
 </div>
+
+<div id="belt"></div>
+
+<div id="trayWrap">
+  <div id="tray"><span style="color:#5d7292;font-size:13px">الفكة اللي لمّيتها</span></div>
+  <div id="total">جمعت <b id="sum">0.00</b> <button id="serve">سلّم</button></div>
+</div>
+<div id="hint">دوس على العملة عشان تاخدها · دوس عليها في الطبق عشان ترجّعها</div>
+
+<div id="intro" class="ov">
+  <h1>الفكة</h1>
+  <p>العميل دفع ورقة كبيرة، وإنت تحسب <b style="color:#2ee6a8">الباقي بنفسك</b> وتلمّه من السير.<br>
+  دوس على العملة تاخدها، ودوس عليها في الطبق ترجّعها.<br>
+  لما تتأكد إن المجموع = الباقي، اضغط <b style="color:#ffd166">سلّم</b>. التسليم الغلط بيكلّفك ٣ ثواني.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+
+<div id="over" class="hide">
+  <h1>العميل زهق</h1>
+  <div class="score">عملاء اتخدموا: <b id="final">0</b></div>
+  <div class="score">أحسن: <b id="bestEnd">0</b></div>
+  <button id="again">تاني</button>
+</div>
+
 <script>
 (function(){
 'use strict';
-var DEN=[20000,10000,5000,2000,1000,500,100,50];
-var LBL={20000:'200',10000:'100',5000:'50',2000:'20',1000:'10',500:'5',100:'1',50:'0.50'};
-var CLS={20000:'m200',10000:'m100',5000:'m50',2000:'m20',1000:'m10',500:'m5',100:'m1',50:'m05'};
-var elT=document.getElementById('time'), elS=document.getElementById('served'),
-    elB=document.getElementById('best'), elP=document.getElementById('price'),
-    elPaid=document.getElementById('paid'), elCt=document.getElementById('ctot'),
-    elOn=document.getElementById('onCounter'), elCounter=document.getElementById('counter'),
-    elTill=document.getElementById('till'), over=document.getElementById('over'),
-    flash=document.getElementById('flash'), elItems=document.getElementById('items'),
-    elClbl=document.getElementById('clbl'), clr=document.getElementById('clr');
+var $=function(id){return document.getElementById(id);};
+var elServed=$('served'), elTime=$('time'), elBest=$('best'), elBill=$('bill'),
+    elPaid=$('paid'), elBelt=$('belt'), elTray=$('tray'),
+    elSum=$('sum'), elServe=$('serve'), elFinal=$('final'), elBestEnd=$('bestEnd'),
+    elBar=$('barIn'), overEl=$('over'), hintEl=$('hint');
 
-var S={running:false,served:0,best:0,time:60,price:0,paid:0,total:0,items:[],miss:0,
-       level:1,daily:false,maxLv:1,goal:6};
-try{
-  S.best=parseInt(localStorage.getItem('fakka_best')||'0',10)||0;
-  S.maxLv=parseInt(localStorage.getItem('fakka_maxlv')||'1',10)||1;
-}catch(e){}
-elB.textContent=S.best;
+var VALUES=[0.25,0.25,0.5,0.5,1,1,1,5,5,10,20,50];
+var S={running:false,over:false,served:0,time:25,best:0,sum:0,target:0,bill:0,paid:0,
+  coins:[],tray:[],speed:70,nextSpawn:0,level:0,flash:0};
+try{ S.best=parseInt(localStorage.getItem('fakka_best')||'0',10)||0; }catch(e){}
+elBest.textContent=String(S.best);
 
-function fmt(p){ var g=Math.floor(p/100), c=p%100; return g+'.'+(c<10?'0':'')+c; }
-function rnd(n){ return Math.floor(Math.random()*n); }
-function minNotes(p){ var n=0; for(var i=0;i<DEN.length;i++){ while(p>=DEN[i]){ p-=DEN[i]; n++; } } return n; }
-function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function money(n){ return n.toFixed(2); }
 
-function genItem(maxCents){ return Math.floor((rnd(maxCents)+1500)/100)*100 + (Math.random()<0.55?50:0); }
-
+/* ---------- العميل ---------- */
 function newCustomer(){
-  var lv=S.level, items=[], price=0, paid=0;
-  if(S.daily && S.served===0){
-    var seed=today().split('-').reduce(function(a,b){return a+parseInt(b,10);},0);
-    price=Math.floor((2000+(seed*137)%9000)/50)*50+25;      // ٢٥ قرش
-    items=[price]; lv=3;
-  } else if(lv===1){
-    price=genItem(12000); items=[price];
-  } else {
-    var a=genItem(9000), b=genItem(6000); items=[a,b]; price=a+b;
-  }
-  var notes=[20000,10000,5000,2000];
-  for(var i=0;i<notes.length;i++){ if(notes[i]>=price+1200){ paid=notes[i]; break; } }
-  if(!paid) paid=20000;
-  if(lv>=2 && !S.daily && Math.random()<0.4 && paid>=10000){ paid=paid+5000; }  // دفع مختلط
-  S.price=price; S.paid=paid; S.total=0; S.items=[]; S.needNotes=(lv>=3)?minNotes(paid-price):0;
-  elClbl.textContent=(S.daily&&S.served===0)?'عميل النهاردة (×٢)':(items.length>1?'الفاتورة ('+items.length+' أصناف)':'الفاتورة');
-  elItems.innerHTML=items.length>1?items.map(function(v){return '<div>'+fmt(v)+'</div>';}).join(''):'';
-  elP.textContent=fmt(price); elPaid.textContent=fmt(paid);
-  render();
+  var cents=[0,25,50,75][Math.floor(Math.random()*4)];
+  var whole=5+Math.floor(Math.random()*80);
+  S.bill=whole+cents/100;
+  S.paid=S.bill<45?50:100;
+  S.target=Math.round((S.paid-S.bill)*100)/100;
+  S.sum=0; S.tray=[];
+  elBill.textContent=money(S.bill);
+  elPaid.textContent=String(S.paid);
+  renderTray();
 }
-function render(){
-  elCt.textContent=fmt(S.total); elOn.textContent=fmt(S.total);
-  var chips=elCounter.querySelectorAll('.chip');
-  for(var i=0;i<chips.length;i++) chips[i].remove();
-  for(var j=0;j<S.items.length;j++){
-    var b=document.createElement('button');
-    b.className='chip'; b.textContent=LBL[S.items[j]]; b.dataset.i=j;
-    elCounter.appendChild(b);
-  }
-}
-function add(v){ if(!S.running) return; S.items.push(v); S.total+=v; render(); check(); }
-function removeAt(i){ if(!S.running) return; var v=S.items.splice(i,1)[0]; S.total-=v; render(); }
 
-function check(){
-  var change=S.paid-S.price;
-  if(S.total===change){
-    var reward=(S.daily&&S.served===0)?2:1;
-    S.served+=reward; elS.textContent=S.served;
-    flashIt('#2ee6a8'); beep(880,0.08,0.05);
-    if(S.served>=S.goal){ if(window.__fakkaWin) window.__fakkaWin(true); return; }
-    S.total=0; S.items=[];
-    setTimeout(newCustomer,240);
-  } else if(S.total>change){
-    flashIt('#ff5c3d'); beep(160,0.12,0.06); S.miss++;
-  } else if(S.level>=3 && S.needNotes && S.items.length>=S.needNotes){
-    var last=S.items.pop(); S.total-=last; render();
-    flashIt('#fbbf24'); beep(220,0.1,0.05); S.miss++;
+/* ---------- العملات على السير ---------- */
+function paint(c){
+  c.el.className='coin'+(c.v>=20?' big':'');
+  c.el.innerHTML = c.v>=1 ? String(c.v) : (c.v===0.5?'½':'¼');
+}
+function makeCoin(v){
+  var el=document.createElement('div');
+  elBelt.appendChild(el);
+  var c={v:v, x:0, el:el, taken:false};
+  paint(c);
+  return c;
+}
+function pickValue(){
+  var rem=Math.round((S.target-S.sum)*100)/100;
+  if(rem>0 && Math.random()<0.6){
+    var help=VALUES.filter(function(x){ return x<=rem+0.001; });
+    if(help.length){
+      help.sort(function(a,b){ return b-a; });
+      // نص المرات أكبر عملة تنفع (عشان مايتحولش لكدايس فكة)، ونص المرات عشوائي
+      return (Math.random()<0.5)?help[0]:help[Math.floor(Math.random()*help.length)];
+    }
   }
+  return VALUES[Math.floor(Math.random()*VALUES.length)];
 }
-function flashIt(col){
-  flash.style.background='radial-gradient(circle at 50% 45%, '+col+'33, transparent 65%)';
-  flash.style.opacity='1';
-  setTimeout(function(){ flash.style.opacity='0'; },120);
+function spawnCoin(){
+  var c=makeCoin(pickValue());
+  c.x=window.innerWidth+30;
+  place(c);
+  S.coins.push(c);
+  return c;
 }
+function place(c){
+  c.el.style.transform='translate('+Math.round(c.x)+'px,14px)';
+}
+function coinAt(x){
+  for(var i=S.coins.length-1;i>=0;i--){
+    var c=S.coins[i];
+    if(!c.taken && x>=c.x && x<=c.x+66) return c;
+  }
+  return null;
+}
+function takeCoin(c){
+  if(!c || c.taken) return;
+  c.taken=true;
+  S.tray.push(c.v);
+  S.sum=Math.round((S.sum+c.v)*100)/100;
+  var maxX=-1e9;
+  for(var q=0;q<S.coins.length;q++){ if(S.coins[q]!==c) maxX=Math.max(maxX,S.coins[q].x); }
+  c.x=(maxX<-1e8)?(window.innerWidth-70):(maxX+78);
+  c.v=pickValue(); paint(c); c.taken=false; place(c);
+  beep(620,0.06,'triangle',0.04);
+  renderTray();
+  check();
+}
+function renderTray(){
+  elTray.innerHTML='';
+  if(!S.tray.length){
+    var s=document.createElement('span');
+    s.style.cssText='color:#5d7292;font-size:13px';
+    s.textContent='الفكة اللي لمّيتها';
+    elTray.appendChild(s);
+  }
+  for(var i=0;i<S.tray.length;i++){
+    (function(idx){
+      var b=document.createElement('button');
+      b.className='chip';
+      b.textContent = S.tray[idx]>=1 ? String(S.tray[idx]) : (S.tray[idx]===0.5?'0.50':'0.25');
+      b.addEventListener('click',function(){
+        if(!S.running) return;
+        var v=S.tray.splice(idx,1)[0];
+        S.sum=Math.round((S.sum-v)*100)/100;
+        beep(320,0.05,'sine',0.03);
+        renderTray();
+        check();
+      });
+      elTray.appendChild(b);
+    })(i);
+  }
+  elSum.textContent=money(S.sum);
+  var over=S.sum>S.target+0.001;
+  elTray.className=over?'bad':'';
+  elServe.disabled=!S.running;
+}
+
+/* ---------- التسليم ---------- */
+function check(){
+  if(!S.running) return;
+  // مفيش تسليم أوتوماتيك: اللاعب هو اللي يقرر إن المجموع صح ويضغط سلّم
+  elServe.disabled=!(S.sum>0);
+}
+function serve(){
+  S.served++;
+  S.time=Math.min(30,S.time+5);
+  S.level=S.served;
+  if(S.served%4===0) S.speed*=1.14;
+  elServed.textContent=String(S.served);
+  beep(880,0.1,'triangle',0.05);
+  S.flash=0.35;
+  newCustomer();
+}
+function wrongServe(){
+  if(!S.running) return;
+  S.time-=3;
+  S.flash=0.5;
+  beep(150,0.18,'square',0.05);
+  if(S.time<=0) die();
+  elTray.classList.add('bad');
+  setTimeout(function(){ if(S.running) renderTray(); },260);
+}
+
+/* ---------- اللعبة ---------- */
+function die(){
+  if(!S.running) return;
+  S.running=false; S.over=true;
+  if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('fakka_best',String(S.best));}catch(e){} }
+  elFinal.textContent=String(S.served);
+  elBestEnd.textContent=String(S.best);
+  overEl.classList.remove('hide');
+  beep(90,0.35,'sawtooth',0.07);
+}
+function start(){
+  S.running=true; S.over=false; S.served=0; S.time=25; S.sum=0; S.speed=120; S.level=0; S.flash=0;
+  S.coins.forEach(function(c){ c.el.remove(); });
+  S.coins=[];
+  elServed.textContent='0';
+  overEl.classList.add('hide');
+  hintEl.style.opacity='1';
+  setTimeout(function(){ hintEl.style.opacity='0'; },4000);
+  newCustomer();
+  for(var i=0;i<4;i++){
+    var c=spawnCoin();
+    c.x=window.innerWidth-70-i*100;
+    place(c);
+  }
+  last=0;
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.running){
+    S.time-=dt;
+    if(S.time<=0){ S.time=0; elTime.textContent='0.0'; die(); }
+    elTime.textContent=S.time.toFixed(1);
+    elBar.style.width=(Math.max(0,Math.min(1,S.time/30))*100)+'%';
+    for(var i=S.coins.length-1;i>=0;i--){
+      var c=S.coins[i];
+      if(c.taken) continue;
+      c.x-=S.speed*dt;
+      place(c);
+      if(c.x<-80){
+        var maxX=-1e9;
+        for(var q=0;q<S.coins.length;q++){ if(S.coins[q]!==c && !S.coins[q].taken) maxX=Math.max(maxX,S.coins[q].x); }
+        c.x=(maxX<-1e8)?(window.innerWidth-70):(maxX+78);
+        c.v=pickValue(); paint(c); place(c);
+      }
+    }
+    var rightMost=-1e9;
+    for(var j=0;j<S.coins.length;j++) if(S.coins[j].x>rightMost) rightMost=S.coins[j].x;
+    if(S.coins.length<5 && rightMost<window.innerWidth-100){ spawnCoin(); }
+  }
+  if(S.flash>0){
+    S.flash-=dt;
+    document.body.style.boxShadow='inset 0 0 90px rgba(46,230,168,'+(S.flash*0.5)+')';
+  } else document.body.style.boxShadow='';
+}
+requestAnimationFrame(loop);
+
+/* ---------- اللمس ---------- */
+var lastTapT=0;
+function beltTap(clientX){
+  if(!S.running) return;
+  var nowT=Date.now();
+  if(nowT-lastTapT<70) return;   // لمسة واحدة ما تاخدش عملتين (pointerdown + touchstart)
+  lastTapT=nowT;
+  var r=elBelt.getBoundingClientRect();
+  var x=clientX-r.left;
+  var c=coinAt(x);
+  if(c) takeCoin(c);
+}
+elBelt.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  beltTap(e.clientX);
+},{passive:false});
+elBelt.addEventListener('touchstart',function(e){
+  e.preventDefault();
+  if(e.touches&&e.touches[0]) beltTap(e.touches[0].clientX);
+},{passive:false});
+
+elServe.addEventListener('click',function(){
+  if(!S.running) return;
+  if(Math.abs(S.sum-S.target)<0.005) serve();
+  else wrongServe();
+});
+$('again').addEventListener('click',start);
+$('startBtn').addEventListener('click',function(){ document.getElementById('intro').classList.add('hide'); start(); });
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
+
 var AC=null;
-function beep(f,d,v){
-  try{ if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+function beep(f,dur,type,vol){
+  try{
+    if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+    if(AC.state==='suspended') AC.resume();
     var o=AC.createOscillator(), g=AC.createGain();
-    o.frequency.value=f; g.gain.value=v||0.05; o.connect(g); g.connect(AC.destination);
-    var t=AC.currentTime; g.gain.exponentialRampToValueAtTime(0.0001,t+d);
-    o.start(t); o.stop(t+d+0.02);
+    o.type=type||'sine'; o.frequency.value=f; g.gain.value=vol||0.04;
+    o.connect(g); g.connect(AC.destination);
+    var t0=AC.currentTime;
+    g.gain.setValueAtTime(g.gain.value,t0);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
   }catch(e){}
 }
-window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTill,elCounter:elCounter,clr:clr,over:over,fmt:fmt,minNotes:minNotes,newCustomer:newCustomer,render:render,add:add,removeAt:removeAt,flashIt:flashIt,beep:beep,today:today};
+
+/* ---------- حدود الشاشة ---------- */
+function layout(){
+  var beltTop=Math.round(window.innerHeight*0.34);
+  elBelt.style.top=beltTop+'px';
+  elBelt.style.height='96px';
+}
+window.addEventListener('resize',function(){
+  layout();
+  S.coins.forEach(function(c){ if(c.x>window.innerWidth) c.x=window.innerWidth-40; place(c); });
+});
+layout();
+
+window.__q={S:S,start:start,take:takeCoin,
+  get beltY(){ return Math.round(window.innerHeight*0.34+14+33); }};
 })();
-// توصيل الأزرار + المستويات + التقدّم
-(function(){
-  var F=window.__fakka, S=F.S;
-  var DEN=F.DEN, CLS=F.CLS, LBL=F.LBL, elTill=F.elTill, elCounter=F.elCounter, clr=F.clr,
-      elT=F.elT, elS=F.elS, elB=F.elB, over=F.over;
-  for(var i=0;i<DEN.length;i++){
-    var b=document.createElement('button');
-    b.className='money '+CLS[DEN[i]]; b.textContent=LBL[DEN[i]]; b.dataset.v=DEN[i];
-    elTill.appendChild(b);
-  }
-  elTill.addEventListener('click',function(e){
-    var t=e.target.closest('.money'); if(!t) return;
-    F.add(parseInt(t.dataset.v,10));
-  });
-  elCounter.addEventListener('click',function(e){
-    var c=e.target.closest('.chip'); if(!c) return;
-    F.removeAt(parseInt(c.dataset.i,10));
-  });
-  clr.addEventListener('click',function(){ if(!S.running) return; S.items=[]; S.total=0; F.render(); });
-
-  var GOAL={1:6,2:5,3:4};
-  var NAME={1:'مستوى ١ — فاتورة واحدة',2:'مستوى ٢ — صنفين ودفع مختلط',3:'مستوى ٣ — فكة بأقل ورق'};
-  var elLevels=document.getElementById('levels'), elGoal=document.getElementById('goalTxt'),
-      menuBox=document.getElementById('menuBox'), endBox=document.getElementById('endBox');
-
-  function dailyDone(){ try{ return localStorage.getItem('fakka_daily')===F.today(); }catch(e){ return false; } }
-
-  function menu(){
-    S.running=false;
-    endBox.classList.add('hide'); menuBox.classList.remove('hide');
-    elLevels.innerHTML='';
-    for(var lv=1;lv<=3;lv++){
-      var b=document.createElement('button');
-      b.className='lv'; b.dataset.lv=lv;
-      var locked=lv>S.maxLv;
-      b.disabled=locked;
-      b.innerHTML='<span>'+(locked?'🔒 ':'')+NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
-      elLevels.appendChild(b);
-    }
-    var d=document.createElement('button');
-    d.id='daily';
-    d.textContent=dailyDone()?'عميل النهاردة ✓ (اتعمل)':'عميل النهاردة (مكافأة ×٢)';
-    d.disabled=dailyDone();
-    elLevels.appendChild(d);
-    elGoal.textContent='أعلى مستوى: '+S.maxLv+' · أحسن نتيجة: '+S.best;
-    over.classList.remove('hide');
-  }
-  elLevels.addEventListener('click',function(e){
-    var lv=e.target.closest('.lv');
-    if(lv && !lv.disabled){ startLevel(parseInt(lv.dataset.lv,10),false); return; }
-    if(e.target.id==='daily' && !e.target.disabled){ startLevel(3,true); }
-  });
-
-  var lastTick=0;
-  function loop(ts){
-    requestAnimationFrame(loop);
-    if(!lastTick) lastTick=ts;
-    var dt=Math.min(0.1,(ts-lastTick)/1000); lastTick=ts;
-    if(S.running){
-      S.time-=dt;
-      if(S.time<=0){ S.time=0; end(); }
-      elT.textContent=Math.ceil(S.time);
-      elT.style.color=S.time<10?'#ff7a59':'';
-    }
-  }
-  function startLevel(lv,daily){
-    S.level=lv; S.daily=!!daily; S.goal=GOAL[lv];
-    S.running=true; S.served=0; S.time=60; S.miss=0; S.items=[]; S.total=0;
-    elS.textContent='0'; elT.textContent='60';
-    over.classList.add('hide');
-    F.newCustomer(); lastTick=0;
-  }
-  function end(won){
-    S.running=false;
-    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('fakka_best',String(S.best));}catch(e){} }
-    var unlocked=false;
-    if(won && S.served>=S.goal && S.level>=S.maxLv && S.maxLv<3){
-      S.maxLv=S.level+1; unlocked=true;
-      try{localStorage.setItem('fakka_maxlv',String(S.maxLv));}catch(e){}
-    }
-    if(S.daily && S.served>=2){ try{localStorage.setItem('fakka_daily',F.today());}catch(e){} }
-    elB.textContent=S.best;
-    endBox.innerHTML='<h1>'+(won?'خلصت المستوى':'خلص الوقت')+'</h1><div class="big">'+S.served+'</div>'+
-      '<p>عميل خدمته · الهدف '+S.goal+' · أحسن نتيجة: '+S.best+'</p>'+
-      '<p style="font-size:13px;color:#8fa3c8">'+(unlocked?'🔓 فتحت '+NAME[S.maxLv]:(won?'':'غلطات الزيادة: '+S.miss))+'</p>'+
-      '<button id="again">تاني</button> <button id="tomenu" style="background:#16233d;color:#eaf1ff">المستويات</button>';
-    menuBox.classList.add('hide'); endBox.classList.remove('hide');
-    document.getElementById('again').addEventListener('click',function(){ startLevel(S.level,S.daily); });
-    document.getElementById('tomenu').addEventListener('click',menu);
-  }
-  menu();
-  requestAnimationFrame(loop);
-  window.__fakkaWin=end;
-  window.__fakka.startLevel=startLevel; window.__fakka.menu=menu; window.__fakka.end=end;
-})();
-
 </script>
 </body>
 </html>
