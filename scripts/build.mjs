@@ -196,7 +196,7 @@ const quality = `<!doctype html>
 body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
 h1{font-size:21px;margin:6px 0 6px}
 .sub{color:#8fa3c8;font-size:13px;line-height:1.7;margin:0 0 14px}
-.big{font-size:34px;font-weight:800;color:#7fd1a8}
+.big{display:block;font-size:34px;line-height:1.15;font-weight:800;color:#7fd1a8;margin:2px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:right;color:#8fa3c8;font-size:12px;font-weight:600;padding:6px 8px;border-bottom:1px solid #24304d}
 td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
@@ -208,7 +208,7 @@ a{color:#cfe0f2;text-decoration:none}
 </style></head>
 <body>
 <h1>درجات الألعاب</h1>
-<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. المتوسط: <b class="big">${avg}</b> من ١٠٠ · ${scored.length} لعبة</p>
+<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${avg}</b>المتوسط من ١٠٠ · ${scored.length} لعبة</p>
 <table><thead><tr><th>#</th><th>اللعبة</th><th>الدرجة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
