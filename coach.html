@@ -49,6 +49,7 @@ html,body{height:100%;overflow:hidden;background:#07130d;color:#fff;font-family:
     <b id="sB">0</b>
     <span id="tB">الخصم</span>
     <span class="tag" id="clock">0:00</span>
+    <span class="tag" id="lvTag">مستوى 1</span>
   </div>
 </div>
 <div id="panel">
@@ -90,6 +91,9 @@ var L=52, Wd=34;
 var cam={x:0,y:26,z:-44,yaw:0,pitch:-0.34,focal:0};
 var ball={x:0,z:0,vx:0,vz:0,r:0.55};
 var players=[], scoreA=0, scoreB=0, t=0, msg='', msgT=0;
+var level=1, bestDiff=null;
+try{ level=Number(localStorage.getItem('coach_level')||1)||1; var bd=localStorage.getItem('coach_best_diff'); bestDiff = (bd===null||bd==='')? null : Number(bd); }catch(e){}
+function showLevel(){ var e=document.getElementById('lvTag'); if(e) e.textContent='مستوى '+level; }
 var screen='form', form='433', dragIdx=-1;
 var POS={
  '433':[[0,-.95],[-.7,-.55],[-.25,-.6],[.25,-.6],[.7,-.55],[-.5,-.18],[0,-.12],[.5,-.18],[-.55,.35],[0,.45],[.55,.35]],
@@ -240,6 +244,8 @@ function step(dt){
     }
     var dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz)||1;
     var sp = isChase? (p.team===0 && order==='press' ? 14.5 : (p.team===0 && order==='block' ? 11.5 : 13)) : 6.5;
+    if(isChase && p.team===1) sp = sp + (level-1)*1.4;
+    if(!isChase && p.team===1) sp = sp + (level-1)*0.5;
     var m = Math.min(d, sp*dt);
     p.x += dx/d*m; p.z += dz/d*m;
   }
@@ -292,9 +298,19 @@ function endMatch(){
   document.getElementById('rA').textContent=scoreA;
   document.getElementById('rB').textContent=scoreB;
   var verdict = scoreA>scoreB ? 'فوز 🎉' : (scoreA===scoreB ? 'تعادل' : 'خسارة');
+  var diff=scoreA-scoreB;
+  var lvlMsg='';
+  if(diff>0){ level=level+1; lvlMsg='كسبت — الخصم بقى أقوى (مستوى '+level+')'; }
+  else if(diff<0 && level>1){ level=level-1; lvlMsg='خسرت — رجعناك مستوى ('+level+')'; }
+  else { lvlMsg = diff===0? 'تعادل — نفس المستوى ('+level+')' : 'خسرت — كمل على نفس المستوى ('+level+')'; }
+  var bestMsg='';
+  if(bestDiff===null || diff>bestDiff){ bestDiff=diff; bestMsg=' · أحسن فرق ليك: '+bestDiff; }
+  else { bestMsg=' · أحسن فرق ليك: '+bestDiff; }
+  try{ localStorage.setItem('coach_level',String(level)); localStorage.setItem('coach_best_diff',String(bestDiff)); }catch(e){}
+  showLevel();
   document.getElementById('rStats').innerHTML=
     'الاستحواذ: فريقي '+pa+'% — الخصم '+pb+'%<br>التسديدات: فريقي '+shotsA+' — الخصم '+shotsB+
-    '<br>النتيجة: <b>'+verdict+'</b>';
+    '<br>النتيجة: <b>'+verdict+'</b><br>'+lvlMsg+bestMsg;
   document.getElementById('foot').style.display='none';
   document.getElementById('result').classList.remove('hide');
 }
@@ -434,6 +450,7 @@ document.querySelectorAll('.ob').forEach(function(b){
     for(var i=0;i<all.length;i++) all[i].className='ob'+(all[i].getAttribute('data-o')===order?' on':'');
   });
 });
+showLevel();
 document.getElementById('again').addEventListener('click',function(){
   document.getElementById('result').classList.add('hide');
   scoreA=0; scoreB=0; t=0; possA=0; possB=0; shotsA=0; shotsB=0;
