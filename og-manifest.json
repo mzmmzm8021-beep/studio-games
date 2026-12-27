@@ -40,6 +40,11 @@
   "slug": "games_qareb_takhoz_html"
  },
  {
+  "file": "games/star-catch.html",
+  "title": "اصطاد النجمة",
+  "slug": "games_star_catch_html"
+ },
+ {
   "file": "speed.html",
   "title": "تحدي السرعة",
   "slug": "speed_html"
@@ -53,10 +58,5 @@
   "file": "words.html",
   "title": "كلمات عربية",
   "slug": "words_html"
- },
- {
-  "file": "games/star-catch.html",
-  "title": "اصطاد النجمة",
-  "slug": "games_star_catch_html"
  }
 ]

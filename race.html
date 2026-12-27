@@ -46,6 +46,7 @@ p.sub{font-size:13px;opacity:.75;line-height:1.8}
 <div class="screen" id="start">
   <h1>سباق الطريق</h1>
   <p class="sub">سوق بين العربيات وخلّص المسافة بأسرع وقت.<br>اسحب بإصبعك يمين وشمال.</p>
+  <button class="btn" id="playBtn" style="min-height:52px;font-size:17px;margin-bottom:6px">العب ▶</button>
   <div class="levels">
     <button class="btn ghost" data-lvl="easy">سهل</button>
     <button class="btn ghost" data-lvl="normal">متوسط</button>
@@ -341,6 +342,7 @@ document.getElementById('start').addEventListener('click',function(e){
 document.getElementById('again').addEventListener('click',function(){
   startRun(diff);
 });
+document.getElementById('playBtn').addEventListener('click',function(){ startRun('easy'); });
 
 function showBests(){
   var names={easy:'سهل',normal:'متوسط',hard:'صعب'}, out=[];
