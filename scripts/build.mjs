@@ -237,6 +237,45 @@ for (const m of manifest) {
 }
 console.log('og tags', manifest.length);
 
+// 6) صفحة عامة لكل لعبة (لينك يتشارك + صورة معاينة + زرار لعب)
+await fsp.mkdir('p', { recursive: true });
+for (const m of manifest) {
+  const page = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${m.title} — العب من غير تحميل</title>
+<meta property="og:title" content="${m.title}">
+<meta property="og:description" content="العب ${m.title} على طول من غير تحميل.">
+<meta property="og:image" content="${OG_BASE}${m.slug}.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+.card{max-width:460px;width:100%;background:#131c31;border:1px solid #24304d;border-radius:20px;overflow:hidden}
+.card img{display:block;width:100%;height:auto}
+.body{padding:18px}
+h1{font-size:23px;margin:0 0 6px}
+p{color:#8fa3c8;font-size:14px;line-height:1.7;margin:0 0 16px}
+a.play{display:block;text-align:center;background:#2f6bff;color:#fff;text-decoration:none;padding:14px;border-radius:14px;font-weight:800;font-size:17px}
+a.more{display:block;text-align:center;color:#8fa3c8;font-size:13px;margin-top:12px;text-decoration:none}
+</style></head>
+<body>
+<div class="card">
+  <img src="../og/${m.slug}.png" alt="${m.title}">
+  <div class="body">
+    <h1>${m.title}</h1>
+    <p>لعبة عربية تشتغل على الموبايل والكمبيوتر من غير تحميل ومن غير تسجيل.</p>
+    <a class="play" href="../${m.file}">العب ▶</a>
+    <a class="more" href="../index.html">كل الألعاب</a>
+  </div>
+</div>
+</body></html>
+`;
+  await fsp.writeFile('p/' + m.slug + '.html', page);
+}
+console.log('landing pages', manifest.length);
+
 // 3) شاعر
 let html = await get(SHAER_SRC + '/');
 const css = await get(SHAER_SRC + '/style.css');
