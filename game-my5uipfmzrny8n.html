@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>فرقعة البالونات</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body, html { width: 100%; height: 100%; overflow: hidden; background: #0b1d3a; font-family: Tahoma, sans-serif; display: flex; justify-content: center; align-items: center; }
+  #game-container { position: relative; width: 390px; height: 844px; max-width: 100%; max-height: 100%; background: linear-gradient(to bottom, #87CEEB, #E0F6FF); overflow: hidden; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 20px; pointer-events: none; font-weight: bold; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); font-size: 24px; z-index: 10; }
+  .hud-box { background: rgba(0, 0, 0, 0.3); padding: 5px 15px; border-radius: 20px; display: flex; align-items: center; gap: 8px; }
+  #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 20; text-align: center; padding: 20px; }
+  #overlay h1 { font-size: 36px; margin-bottom: 15px; color: #FFEA00; text-shadow: 0 0 10px #FF007F; }
+  #overlay p { font-size: 18px; margin-bottom: 25px; line-height: 1.6; max-width: 300px; }
+  #overlay button { background: #76FF03; color: #111; border: none; padding: 12px 35px; font-size: 22px; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 5px 0 #388E3C; transition: 0.1s; }
+  #overlay button:active { transform: translateY(4px); box-shadow: 0 1px 0 #388E3C; }
+  .flash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.1s; }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <div id="hud">
+    <div class="hud-box">⏱️ <span id="timer">40</span>ث</div>
+    <div class="hud-box">⭐ <span id="score">0</span></div>
+  </div>
+  <div id="flash" class="flash"></div>
+  <div id="overlay">
+    <h1 id="title">فرقعة البالونات</h1>
+    <p id="msg">فرقع يا بطل، الحارة منورة!<br>جيب أكبر سكور في ٤٠ ثانية!<br><small style="color:#FF1744">إوعى السودة! دي بتخصم نقطة!</small></p>
+    <button id="start-btn" onclick="startGame()">ابدأ اللعب</button>
+  </div>
+  <canvas id="gameCanvas" width="390" height="844"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const timerEl = document.getElementById('timer');
+const scoreEl = document.getElementById('score');
+const overlay = document.getElementById('overlay');
+const titleEl = document.getElementById('title');
+const msgEl = document.getElementById('msg');
+const startBtn = document.getElementById('start-btn');
+const flashEl = document.getElementById('flash');
+
+let score = 0;
+let timeLeft = 40;
+let gamePlaying = false;
+let balloons = [];
+let particles = [];
+let clouds = [];
+let timerInterval = null;
+let spawnTimer = 0;
+
+const colors = ['#00E5FF', '#FF007F', '#76FF03', '#FFEA00'];
+
+for(let i=0; i<5; i++) {
+  clouds.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 30 + Math.random() * 40,
+    speed: 0.2 + Math.random() * 0.3
+  });
+}
+
+function startGame() {
+  score = 0;
+  timeLeft = 40;
+  balloons = [];
+  particles = [];
+  gamePlaying = true;
+  scoreEl.textContent = score;
+  timerEl.textContent = timeLeft;
+  overlay.style.display = 'none';
+  
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+    if(timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  gamePlaying = false;
+  clearInterval(timerInterval);
+  titleEl.textContent = "خلص الوقت!";
+  msgEl.innerHTML = `لميت كام نقطة؟<br><b>سكورك النهائي: ${score}</b><br><span style="color:#FFEA00">عاش! السرعة زادت يا فنان!</span>`;
+  startBtn.textContent = "العب تاني";
+  overlay.style.display = 'flex';
+}
+
+function spawnBalloon() {
+  const isBlack = Math.random() < 0.2;
+  const radius = 25 + Math.random() * 10;
+  balloons.push({
+    x: radius + Math.random() * (canvas.width - radius * 2),
+    y: canvas.height + radius + 20,
+    r: radius,
+    color: isBlack ? '#111111' : colors[Math.floor(Math.random() * colors.length)],
+    isBlack: isBlack,
+    speed: 1.5 + Math.random() * 2,
+    swaySpeed: 0.02 + Math.random() * 0.03,
+    swayAmp: 15 + Math.random() * 20,
+    angle: Math.random() * Math.PI * 2
+  });
+}
+
+function createParticles(x, y, color) {
+  for(let i=0; i<15; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 4;
+    particles.push({
+      x: x, y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: color,
+      r: 3 + Math.random() * 3,
+      alpha: 1
+    });
+  }
+}
+
+function flashScreen(color) {
+  flashEl.style.backgroundColor = color;
+  flashEl.style.opacity = '0.4';
+  setTimeout(() => { flashEl.style.opacity = '0'; }, 100);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!gamePlaying) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clickX = (e.clientX - rect.left) * scaleX;
+  const clickY = (e.clientY - rect.top) * scaleY;
+
+  for (let i = balloons.length - 1; i >= 0; i--) {
+    const b = balloons[i];
+    const dist = Math.hypot(clickX - b.x, clickY - b.y);
+    if (dist < b.r + 10) {
+      if (b.isBlack) {
+        score = Math.max(0, score - 1);
+        flashScreen('#FF1744');
+      } else {
+        score += 1;
+        createParticles(b.x, b.y, b.color);
+      }
+      scoreEl.textContent = score;
+      balloons.splice(i, 1);
+      break;
+    }
+  }
+});
+
+function update() {
+  if (!gamePlaying) return;
+
+  spawnTimer++;
+  if (spawnTimer > 25) {
+    spawnBalloon();
+    spawnTimer = 0;
+  }
+
+  for (let i = clouds.length - 1; i >= 0; i--) {
+    let c = clouds[i];
+    c.y -= c.speed;
+    if (c.y < -50) c.y = canvas.height + 50;
+  }
+
+  for (let i = balloons.length - 1; i >= 0; i--) {
+    let b = balloons[i];
+    b.y -= b.speed;
+    b.angle += b.swaySpeed;
+    b.x += Math.sin(b.angle) * 0.5;
+
+    if (b.y < -50) {
+      if (!b.isBlack) {
+        // missed normal balloon logic if needed
+      }
+      balloons.splice(i, 1);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= 0.03;
+    if (p.alpha <= 0) particles.splice(i, 1);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+  clouds.forEach(c => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  balloons.forEach(b => {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+
+    ctx.beginPath();
+    ctx.moveTo(0, b.r + 10);
+    ctx.lineTo(-3, b.r);
+    ctx.lineTo(3, b.r);
+    ctx.fillStyle = '#888';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, b.r * 0.85, b.r, 0, 0, Math.PI * 2);
+    
+    if (b.isBlack) {
+      ctx.fillStyle = '#111111';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#FF1744';
+      ctx.stroke();
+    } else {
+      let grad = ctx.createRadialGradient(-b.r*0.3, -b.r*0.3, 2, 0, 0, b.r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.3, b.color);
+      grad.addColorStop(1, '#00000033');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(-b.r*0.3, -b.r*0.3, b.r*0.2, b.r*0.1, Math.PI/4, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fill();
+
+    ctx.restore();
+  });
+
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>

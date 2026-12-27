@@ -51,15 +51,19 @@ try {
 } catch (e) {
   console.log('games skip', e.message);
 }
+const okGenerated = [];
 for (const g of generated) {
   try {
     const html = await get(STUDIO + '/g/' + g.id);
+    if (/jsdelivr|three\.min|three\.js|cdn\./i.test(html)) { console.log('game blocked(cdn)', g.id); continue; }
     await writeFile('game-' + g.id + '.html', html);
+    okGenerated.push(g);
     console.log('game', g.id, html.length);
   } catch (e) {
     console.log('game skip', g.id, e.message);
   }
 }
+generated = okGenerated;
 
 // 2.5) ألعاب إضافية مكتوبة يدويًا في مجلد games/
 let extra = [];
