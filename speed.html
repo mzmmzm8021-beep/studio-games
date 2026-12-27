@@ -37,13 +37,13 @@ button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:
   <div class="dots" id="dots"></div>
 </div>
 <div class="hud" id="hud">
-  <span>الجولة <b id="round">0</b>/5</span>
-  <span>أحسن: <b id="best">—</b></span>
+  <span>الجولة <b id="round">0</b>/6</span>
+  <span>أحسن مجموع: <b id="best">—</b></span>
 </div>
 <div class="foot" id="foot">استنى الإشارة الخضراء واضغط بسرعة</div>
 
 <div id="over" class="hide">
-  <h2>خلصت الخمس جولات</h2>
+  <h2>النتيجة النهائية</h2>
   <div class="big" id="avg">0</div>
   <div class="row" id="sum"></div>
   <div class="row" id="rating"></div>
@@ -52,16 +52,16 @@ button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:
 
 <script>
 (function(){
-var TOTAL=5;
-var state='idle', round=0, times=[], early=0, t0=0, timer=null, best=0;
+var MAIN=5, TOTAL=6;
+var state='idle', round=0, times=[], early=0, t0=0, timer=null, bestTotal=0, bonus=false;
 var el=document.getElementById('tap'), circle=document.getElementById('circle'), ms=document.getElementById('ms');
 var dots=document.getElementById('dots'), elRound=document.getElementById('round'), elBest=document.getElementById('best');
 var over=document.getElementById('over');
-
-try{ best=Number(localStorage.getItem('speed_best')||0)||0; }catch(e){}
-function showBest(){ elBest.textContent = best? Math.round(best)+' مللي' : '—'; }
+try{ bestTotal=Number(localStorage.getItem('speed_total_best')||0)||0; }catch(e){}
+function showBest(){ elBest.textContent = bestTotal? Math.round(bestTotal)+' مللي' : '—'; }
 showBest();
-
+function validTimes(){ return times.filter(function(t){ return t!==null && t>0; }); }
+function totalOf(){ var v=validTimes().sort(function(a,b){return a-b;}).slice(0,MAIN); var s=0; for(var i=0;i<v.length;i++) s+=v[i]; return v.length?Math.round(s):0; }
 function drawDots(){
   var h='';
   for(var i=0;i<TOTAL;i++){
@@ -72,18 +72,16 @@ function drawDots(){
   dots.innerHTML=h;
   elRound.textContent=Math.min(round+1,TOTAL);
 }
-
 function reset(){
-  state='idle'; round=0; times=[]; early=0;
+  state='idle'; round=0; times=[]; early=0; bonus=false;
   el.className=''; circle.textContent='اضغط عشان تبدأ'; ms.textContent='';
   document.getElementById('foot').textContent='استنى الإشارة الخضراء واضغط بسرعة';
   over.classList.add('hide');
   drawDots();
 }
-
 function arm(){
   state='waiting'; el.className='';
-  circle.textContent='استنى…';
+  circle.textContent= bonus? 'جولة الحسم — استنى…' : 'استنى…';
   ms.textContent='';
   var delay=900+Math.random()*2200;
   timer=setTimeout(function(){
@@ -92,28 +90,29 @@ function arm(){
     t0=performance.now();
   },delay);
 }
-
 function nextRound(){
   round++;
+  if(round>=MAIN && !bonus){ bonus=true; drawDots(); setTimeout(arm,600); return; }
   if(round>=TOTAL){ finish(); return; }
   drawDots();
   setTimeout(arm,450);
 }
-
 function finish(){
   state='over';
-  var ok=times.filter(function(t){ return t!==null; });
-  var sum=0; for(var i=0;i<ok.length;i++) sum+=ok[i];
-  var avg=ok.length? sum/ok.length : 0;
-  document.getElementById('avg').textContent = Math.round(avg)+' مللي';
-  document.getElementById('sum').innerHTML = 'أسرع محاولة: '+(ok.length?Math.round(Math.min.apply(null,ok))+' مللي':'—')+
+  var ok=validTimes().sort(function(a,b){return a-b;});
+  var best5=ok.slice(0,MAIN);
+  var total=0; for(var i=0;i<best5.length;i++) total+=best5[i];
+  total=Math.round(total);
+  document.getElementById('avg').textContent = total? total+' مللي' : '—';
+  document.getElementById('sum').innerHTML =
+    'أسرع محاولة: '+(ok.length?Math.round(ok[0])+' مللي':'—')+
+    '<br>المتوسط: '+(best5.length?Math.round(total/best5.length)+' مللي':'—')+
     '<br>محاولات بدري: '+early;
-  var r = avg<220?'ممتاز 🔥':(avg<300?'كويس جدًا':(avg<400?'مقبول':'محتاج تدريب'));
-  document.getElementById('rating').textContent='تقييمك: '+r;
-  if(avg && (!best || avg<best)){ best=avg; try{ localStorage.setItem('speed_best',String(best)); }catch(e){} showBest(); }
+  var r = total && total<1200?'ممتاز 🔥':(total<1500?'كويس جدًا':(total<1900?'مقبول':'محتاج تدريب'));
+  document.getElementById('rating').textContent = total? ('تقييمك: '+r) : 'مفيش محاولات صالحة';
+  if(total && (!bestTotal || total<bestTotal)){ bestTotal=total; try{ localStorage.setItem('speed_total_best',String(bestTotal)); }catch(e){} showBest(); }
   over.classList.remove('hide');
 }
-
 el.addEventListener('pointerdown',function(){
   if(state==='idle'){ arm(); return; }
   if(state==='waiting'){
@@ -135,11 +134,7 @@ el.addEventListener('pointerdown',function(){
     nextRound();
   }
 });
-
-document.getElementById('again').addEventListener('click',function(){
-  reset(); arm();
-});
-
+document.getElementById('again').addEventListener('click',function(){ reset(); arm(); });
 reset();
 })();
 </script>
