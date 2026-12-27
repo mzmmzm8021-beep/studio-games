@@ -24,6 +24,8 @@ const BEST = {
   words: ['words_best'],
 };
 
+const slug = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
+
 const get = async (u) => {
   const r = await fetch(u, { headers: { 'cache-control': 'no-cache' } });
   if (!r.ok) throw new Error(u + ' -> ' + r.status);
@@ -90,6 +92,7 @@ try {
 }
 
 const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html">
+  <img class="thumb" src="./og/${slug(t + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
   <div class="title">${label}</div>
   <div class="meta">دوس والعب على طول</div>
@@ -99,6 +102,7 @@ const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html
 const gcards = generated.map((g) => {
   const meta = stById[g.id] || {};
   return `<a class="card" href="./game-${g.id}.html">
+  <img class="thumb" src="./og/${slug('game-' + g.id + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">🎮</span><span class="type">لعبة متولّدة</span></div>
   <div class="title">${g.title}</div>
   <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${meta.score != null ? meta.score : '—'}</div>
@@ -122,6 +126,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 @media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
 .card{display:block;text-decoration:none;color:inherit;background:#131c31;border:1px solid #24304d;border-radius:16px;padding:14px}
 .card:active{background:#1a2540}
+.thumb{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;margin-bottom:10px;background:#0b1220;border:1px solid #1d2740}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .icon{font-size:20px}
 .type{font-size:12px;color:#7fd1a8;background:#12301f;padding:3px 8px;border-radius:999px}
@@ -138,7 +143,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" href="./' + x.file + '">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="title">' + x.title + '</div>\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="title">' + x.title + '</div>\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
