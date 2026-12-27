@@ -60,6 +60,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
   <div class="card">عملاء<b id="served">0</b></div>
   <div class="card">الوقت<b id="time">25.0</b></div>
   <div class="card">أحسن<b id="best">0</b></div>
+  <div class="card">مستوى<b id="lvl">1</b></div>
 </div>
 
 <div id="order">
@@ -100,9 +101,13 @@ var elServed=$('served'), elTime=$('time'), elBest=$('best'), elBill=$('bill'),
     elBar=$('barIn'), overEl=$('over'), hintEl=$('hint');
 
 var VALUES=[0.25,0.25,0.5,0.5,1,1,1,5,5,10,20,50];
-var S={running:false,over:false,served:0,time:25,best:0,sum:0,target:0,bill:0,paid:0,
+var S={running:false,over:false,served:0,time:25,best:0,sum:0,target:0,bill:0,paid:0,maxLv:1,daily:false,dailyUsed:false,
   coins:[],tray:[],speed:70,nextSpawn:0,level:0,flash:0};
 try{ S.best=parseInt(localStorage.getItem('fakka_best')||'0',10)||0; }catch(e){}
+try{ S.maxLv=parseInt(localStorage.getItem('fakka_maxlv')||'1',10)||1; }catch(e){ S.maxLv=1; }
+function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+try{ S.dailyUsed = localStorage.getItem('fakka_daily')===todayKey(); }catch(e){}
+function showLvl(){ var e=document.getElementById('lvl'); if(e) e.textContent=String(S.maxLv); }
 elBest.textContent=String(S.best);
 
 function money(n){ return n.toFixed(2); }
@@ -211,7 +216,7 @@ function check(){
   elServe.disabled=!(S.sum>0);
 }
 function serve(){
-  S.served++;
+  S.served += (S.daily? 2 : 1);
   S.time=Math.min(30,S.time+5);
   S.level=S.served;
   if(S.served%4===0) S.speed*=1.14;
@@ -235,16 +240,24 @@ function die(){
   if(!S.running) return;
   S.running=false; S.over=true;
   if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('fakka_best',String(S.best));}catch(e){} }
+  elBest.textContent=String(S.best);
+  var lv = S.best>=6? 3 : (S.best>=3? 2 : 1);
+  if(lv>S.maxLv){ S.maxLv=lv; try{localStorage.setItem('fakka_maxlv',String(S.maxLv));}catch(e){} }
+  showLvl();
+  if(S.daily){ try{ localStorage.setItem('fakka_daily',todayKey()); S.dailyUsed=true; }catch(e){} }
   elFinal.textContent=String(S.served);
-  elBestEnd.textContent=String(S.best);
+  elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');
   overEl.classList.remove('hide');
   beep(90,0.35,'sawtooth',0.07);
 }
 function start(){
+  S.daily = !S.dailyUsed;
   S.running=true; S.over=false; S.served=0; S.time=25; S.sum=0; S.speed=120; S.level=0; S.flash=0;
   S.coins.forEach(function(c){ c.el.remove(); });
   S.coins=[];
   elServed.textContent='0';
+  showLvl();
+  var hb=document.getElementById('hint'); if(hb && S.daily) hb.textContent='عميل النهاردة — مكافأة ×٢ على أول جولة';
   overEl.classList.add('hide');
   hintEl.style.opacity='1';
   setTimeout(function(){ hintEl.style.opacity='0'; },4000);
