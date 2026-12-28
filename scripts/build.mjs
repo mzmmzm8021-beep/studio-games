@@ -359,12 +359,15 @@ for (const m of manifest) {
   try {
     let html = await fsp.readFile(m.file, 'utf8');
     // نشيل أي زرار مشاركة قديم ونسيبه يتحقن من جديد (عشان التحديثات توصل)
-    if (html.indexOf('__shareBtn') >= 0) {
-      html = html.replace(/<button id="__shareBtn"[\s\S]*?<\/script>/, '');
-    }
+    html = html.replace(/<div id="__navPill"[\s\S]*?<\/script>/, '');
+    html = html.replace(/<button id="__shareBtn"[\s\S]*?<\/script>/, '');
     const url = SHARE_BASE + m.slug + '.html';
-    const snippet = '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:10px 16px;min-height:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button>' +
-      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById(\"__shareBtn\");if(!bb)return;bb.style.visibility=\"hidden\";for(var i=0;i<4;i++){var r=bb.getBoundingClientRect();var el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!el)break;var tg=el.closest?el.closest(\"button,a,input\"):null;if(!tg)break;__off+=56;bb.style.bottom=(10+__off)+\"px\";}bb.style.visibility=\"\";};setTimeout(__lift,700);var __n=0,__iv=setInterval(function(){__lift();if(++__n>=10)clearInterval(__iv);},1300);<\/script>';
+    const homeHref = m.file.indexOf('games/') === 0 ? '../index.html' : 'index.html';
+    const pillCss = 'display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+    const snippet = '<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px">' +
+      '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">\u2302</a>' +
+      '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px">شارك \ud83d\udd17</button></div>' +
+      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك \u2705";setTimeout(function(){b.textContent="شارك \ud83d\udd17";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb)return;bb.style.visibility="hidden";for(var i=0;i<4;i++){var r=bb.getBoundingClientRect();var el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!el)break;var tg=el.closest?el.closest("button,a,input"):null;if(!tg)break;__off+=56;bb.style.bottom=(10+__off)+"px";}bb.style.visibility="";};setTimeout(__lift,700);var __n=0,__iv=setInterval(function(){__lift();if(++__n>=10)clearInterval(__iv);},1300);<\/script>';
     if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
   } catch (e) { console.log('share skip', m.file, e.message); }
 }
