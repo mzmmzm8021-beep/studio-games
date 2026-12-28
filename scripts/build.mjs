@@ -120,12 +120,13 @@ const DESC = {
   puzzle: 'حرّك القطع لحد ما ترتّبها',
   words: 'كوّن كلمات من الحروف'
 };
-const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر', 'games/tower.html': 'دوس في الوقت الصح وكبّر البرج', 'games/baqi.html': 'احسب الباقي وكوّنه من أزرار الفلوس', 'games/noor.html': 'النور بيهرب من صباعك — نوّر ٣ فوانيس', 'games/mady.html': 'مسارك القديم بيبقى جدار في الجولة اللي بعدها', 'games/hams.html': 'اتحرك على قد ما تسمع — الجري بيفضحك', 'games/watar.html': 'اسحب من المركز — كل ما الشد يزيد النقاط أسرع' };
+const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر', 'games/tower.html': 'دوس في الوقت الصح وكبّر البرج', 'games/baqi.html': 'احسب الباقي وكوّنه من أزرار الفلوس', 'games/noor.html': 'النور بيهرب من صباعك — نوّر ٣ فوانيس', 'games/mady.html': 'مسارك القديم بيبقى جدار في الجولة اللي بعدها', 'games/hams.html': 'اتحرك على قد ما تسمع — الجري بيفضحك', 'games/watar.html': 'اسحب من المركز — كل ما الشد يزيد النقاط أسرع', 'games/gen-game-my792avp.html': 'اضغط الدايرة فور ما تظهر — ٣٠ ثانية' };
 const EXTRA_BEST = { 'games/star-catch.html': ['star_best'], 'games/ink-color.html': ['stroop_best'], 'games/big-fish.html': ['fish_best'], 'games/tower.html': ['tower_best'], 'games/baqi.html': ['baqi_best'], 'games/noor.html': ['noor_best'], 'games/mady.html': ['madi_best'], 'games/hams.html': ['hams_best'], 'games/watar.html': ['watar_best'] };
 const GEN_DESC = {
   my5whszl1ilkes: 'لمّ الباقي الصح قبل ما العميل يزهق',
   my5vb8e0l1ilx0: 'خليك جوّه الحلقة حوالين الكورة واجمع وقت',
-  my5v6ykg4lqoqr: 'لفّ صباعك في دايره عشان تنوّر'
+  my5v6ykg4lqoqr: 'لفّ صباعك في دايره عشان تنوّر',
+  my792avp: 'اضغط الدايرة فور ما تظهر — ٣٠ ثانية'
 };
 
 const genTitles = {};
