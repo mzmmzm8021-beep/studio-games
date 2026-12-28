@@ -363,7 +363,7 @@ for (const m of manifest) {
     html = html.replace(/<button id="__shareBtn"[\s\S]*?<\/script>/, '');
     const url = SHARE_BASE + m.slug + '.html';
     const homeHref = m.file.indexOf('games/') === 0 ? '../index.html' : 'index.html';
-    const pillCss = 'display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+    const pillCss = 'display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';
     const snippet = '<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px">' +
       '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">\u2302</a>' +
       '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px">شارك \ud83d\udd17</button></div>' +
