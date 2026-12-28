@@ -116,7 +116,8 @@ const DESC = {
   puzzle: 'حرّك القطع لحد ما ترتّبها',
   words: 'كوّن كلمات من الحروف'
 };
-const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية' };
+const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر' };
+const EXTRA_BEST = { 'games/star-catch.html': ['star_best'], 'games/ink-color.html': ['stroop_best'], 'games/big-fish.html': ['fish_best'] };
 const GEN_DESC = {
   my5whszl1ilkes: 'لمّ الباقي الصح قبل ما العميل يزهق',
   my5vb8e0l1ilx0: 'خليك جوّه الحلقة حوالين الكورة واجمع وقت',
@@ -182,7 +183,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="desc">' + x.title + '</div>\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
