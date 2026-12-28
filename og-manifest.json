@@ -66,6 +66,12 @@
   "key": null
  },
  {
+  "file": "games/tower.html",
+  "title": "برج",
+  "slug": "games_tower_html",
+  "key": null
+ },
+ {
   "file": "speed.html",
   "title": "تحدي السرعة",
   "slug": "speed_html",

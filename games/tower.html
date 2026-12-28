@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>برج</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#08101f;color:#e8eefc;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none}
+  #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:6px;
+    padding:10px 12px;font-size:14px;font-weight:700;z-index:3}
+  #hud span{background:rgba(255,255,255,.08);padding:6px 11px;border-radius:999px}
+  canvas{display:block;width:100%;height:100%}
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(6,12,24,.94);z-index:6;text-align:center;padding:24px}
+  #intro.hide{display:none}
+  #intro h1{font-size:28px;margin:0}
+  #intro p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.8;max-width:330px}
+  #startBtn{background:#22c55e;color:#04170c;border:0;border-radius:16px;padding:16px 46px;
+    font-size:19px;font-weight:900;font-family:inherit;min-height:56px}
+  #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(6,12,24,.92);z-index:5;text-align:center;padding:24px}
+  #over.hide{display:none}
+  #over h1{font-size:26px;margin:0}
+  #over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7}
+  #again{background:#2f6bff;color:#fff;border:0;border-radius:14px;padding:15px 38px;
+    font-size:17px;font-weight:800;font-family:inherit;min-height:52px}
+</style>
+<meta property="og:title" content="برج">
+<meta property="og:description" content="العب برج على طول من غير تحميل.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="برج"><meta property="og:description" content="العب برج على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_tower_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div id="hud">
+  <span>دور: <b id="sc">0</b></span>
+  <span>قلوب: <b id="lf">3</b></span>
+  <span>أحسن: <b id="bs">0</b></span>
+  <span>الوقت: <b id="tm">45</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="intro">
+  <h1>برج</h1>
+  <p>القطعة بتتحرك فوق البرج.<br>دوس في الوقت الصح — الجزء اللي فوق الجزء اللي تحته بس هو اللي يفضل.<br>٤٥ ثانية أو ٣ قلوب.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+<div id="over" class="hide">
+  <h1 id="ovT">خلص الوقت</h1>
+  <p id="msg"></p>
+  <button id="again">العب تاني</button>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var scEl=document.getElementById('sc'), lfEl=document.getElementById('lf'),
+      bsEl=document.getElementById('bs'), tmEl=document.getElementById('tm');
+  var intro=document.getElementById('intro'), over=document.getElementById('over'),
+      msg=document.getElementById('msg'), ovT=document.getElementById('ovT');
+  var W=0,H=0,dpr=1;
+  var best=0; try{ best=parseInt(localStorage.getItem('tower_best')||'0',10)||0; }catch(e){}
+  bsEl.textContent=best;
+
+  var TOTAL=45, BLOCK_H=26;
+  var blocks=[], moving=null, dir=1, speed=140, score=0, lives=3, left=TOTAL,
+      running=false, last=0, secAcc=0, camY=0, camTarget=0, shake=0;
+
+  function size(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize', size);
+
+  function baseY(){ return H-70; }
+
+  function reset(){
+    blocks=[];
+    var w=Math.min(150, W*0.42);
+    blocks.push({x:(W-w)/2, w:w, y:0});
+    spawnMoving();
+  }
+
+  function spawnMoving(){
+    var top=blocks[blocks.length-1];
+    var w=Math.max(34, top.w);
+    moving={ x:(Math.random()<0.5? -w : W), w:w, y:blocks.length*BLOCK_H };
+    dir = moving.x < 0 ? 1 : -1;
+    speed = 140 + blocks.length*7;
+  }
+
+  function place(){
+    if(!running || !moving) return;
+    var top=blocks[blocks.length-1];
+    var a1=top.x, a2=top.x+top.w, b1=moving.x, b2=moving.x+moving.w;
+    var lo=Math.max(a1,b1), hi=Math.min(a2,b2);
+    var overlap=hi-lo;
+    if(overlap<=4){
+      lives--; lfEl.textContent=Math.max(0,lives); shake=1;
+      if(lives<=0){ finish('البرج وقع'); return; }
+      moving=null;
+      setTimeout(function(){ if(running){ spawnMoving(); } }, 420);
+      return;
+    }
+    var nb={ x:lo, w:overlap, y:top.y+BLOCK_H };
+    blocks.push(nb);
+    score++; scEl.textContent=score;
+    camTarget = Math.max(0, blocks.length*BLOCK_H - (H*0.55));
+    moving=null;
+    spawnMoving();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0d1a30'); g.addColorStop(1,'#08101f');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    var sx = shake>0 ? (Math.random()-0.5)*6 : 0;
+    ctx.save();
+    ctx.translate(sx,0);
+
+    for(var i=0;i<blocks.length;i++){
+      var b=blocks[i];
+      var y=baseY() - (i*BLOCK_H) + camY;
+      if(y < -40 || y > H+40) continue;
+      var hue = 200 + (i*7)%120;
+      ctx.fillStyle='hsl('+hue+',60%,'+(52 - (i%3)*4)+'%)';
+      ctx.fillRect(b.x, y-BLOCK_H, b.w, BLOCK_H-2);
+      ctx.fillStyle='rgba(255,255,255,.10)';
+      ctx.fillRect(b.x, y-BLOCK_H, b.w, 4);
+    }
+    if(moving){
+      var my=baseY() - (blocks.length*BLOCK_H) + camY;
+      ctx.fillStyle='#facc15';
+      ctx.fillRect(moving.x, my-BLOCK_H, moving.w, BLOCK_H-2);
+      ctx.strokeStyle='rgba(250,204,21,.35)';
+      ctx.beginPath(); ctx.moveTo(moving.x, my-BLOCK_H); ctx.lineTo(moving.x, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(moving.x+moving.w, my-BLOCK_H); ctx.lineTo(moving.x+moving.w, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function loop(t){
+    if(!running) return;
+    if(!last) last=t;
+    var dt=Math.min(0.05,(t-last)/1000); last=t;
+    secAcc+=dt;
+    if(secAcc>=1){ secAcc=0; left--; tmEl.textContent=left; if(left<=0){ finish('خلص الوقت'); return; } }
+    if(shake>0) shake=Math.max(0, shake-dt*3);
+    if(camY < camTarget) camY = Math.min(camTarget, camY + 220*dt);
+
+    if(moving){
+      moving.x += dir*speed*dt;
+      if(moving.x < 6){ moving.x=6; dir=1; }
+      if(moving.x+moving.w > W-6){ moving.x=W-6-moving.w; dir=-1; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function start(){
+    score=0; lives=3; left=TOTAL; camY=0; camTarget=0; shake=0; running=true; last=0; secAcc=0;
+    scEl.textContent='0'; lfEl.textContent='3'; tmEl.textContent=TOTAL;
+    intro.classList.add('hide'); over.classList.add('hide');
+    reset();
+    requestAnimationFrame(loop);
+  }
+
+  function finish(why){
+    running=false; moving=null;
+    if(score>best){ best=score; try{ localStorage.setItem('tower_best',String(best)); }catch(e){} }
+    bsEl.textContent=best;
+    ovT.textContent=why;
+    msg.textContent='أدوارك: '+score+' · أحسن نتيجة: '+best;
+    over.classList.remove('hide');
+  }
+
+  cv.addEventListener('pointerdown', place);
+  document.getElementById('startBtn').addEventListener('click', start);
+  document.getElementById('again').addEventListener('click', start);
+  size();
+})();
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_tower_html.html",t="برج";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

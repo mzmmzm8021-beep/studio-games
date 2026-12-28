@@ -116,8 +116,8 @@ const DESC = {
   puzzle: 'حرّك القطع لحد ما ترتّبها',
   words: 'كوّن كلمات من الحروف'
 };
-const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر' };
-const EXTRA_BEST = { 'games/star-catch.html': ['star_best'], 'games/ink-color.html': ['stroop_best'], 'games/big-fish.html': ['fish_best'] };
+const EXTRA_DESC = { 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر', 'games/tower.html': 'دوس في الوقت الصح وكبّر البرج' };
+const EXTRA_BEST = { 'games/star-catch.html': ['star_best'], 'games/ink-color.html': ['stroop_best'], 'games/big-fish.html': ['fish_best'], 'games/tower.html': ['tower_best'] };
 const GEN_DESC = {
   my5whszl1ilkes: 'لمّ الباقي الصح قبل ما العميل يزهق',
   my5vb8e0l1ilx0: 'خليك جوّه الحلقة حوالين الكورة واجمع وقت',
@@ -271,6 +271,12 @@ console.log('quality', scored.length, 'avg', avg);
 const slugOf = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
 const manifest = scored.map((g) => ({ file: g.file, title: g.title, slug: slugOf(g.file), key: g.key }));
 await writeFile('og-manifest.json', JSON.stringify(manifest, null, 1));
+// أي لعبة جديدة مالها صورة معاينة → تاخد الصورة الافتراضية بدل 404
+for (const m of manifest) {
+  const img = 'og/' + m.slug + '.png';
+  try { await fsp.access(img); }
+  catch (e) { try { await fsp.copyFile('og/_default.png', img); console.log('og fallback', m.slug); } catch (e2) {} }
+}
 const OG_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/og/';
 for (const m of manifest) {
   try {
