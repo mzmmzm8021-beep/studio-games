@@ -340,10 +340,13 @@ const SHARE_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/p/';
 for (const m of manifest) {
   try {
     let html = await fsp.readFile(m.file, 'utf8');
-    if (html.indexOf('__shareBtn') >= 0) continue;
+    // نشيل أي زرار مشاركة قديم ونسيبه يتحقن من جديد (عشان التحديثات توصل)
+    if (html.indexOf('__shareBtn') >= 0) {
+      html = html.replace(/<button id="__shareBtn"[\s\S]*?<\/script>/, '');
+    }
     const url = SHARE_BASE + m.slug + '.html';
     const snippet = '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button>' +
-      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();<\/script>';
+      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();setTimeout(function(){var bb=document.getElementById(\"__shareBtn\");if(!bb)return;bb.style.visibility=\"hidden\";for(var i=0;i<3;i++){var r=bb.getBoundingClientRect();var el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);if(!el||el===bb||el===document.body||el===document.documentElement)break;var tg=el.tagName;if(tg!==\"BUTTON\"&&tg!==\"A\"&&tg!==\"INPUT\")break;bb.style.bottom=(parseFloat(getComputedStyle(bb).bottom)+56)+\"px\";}bb.style.visibility=\"\";},600);})();<\/script>';
     if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
   } catch (e) { console.log('share skip', m.file, e.message); }
 }
