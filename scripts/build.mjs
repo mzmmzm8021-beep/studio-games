@@ -104,6 +104,10 @@ try {
   console.log('no games dir');
 }
 
+const genTitles = {};
+for (const g of generated) genTitles[String(g.title || '').trim()] = 1;
+extra = extra.filter((x) => !genTitles[String(x.title || '').trim()]);
+
 const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html">
   <img class="thumb" src="./og/${slug(t + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
@@ -242,7 +246,7 @@ console.log('quality', scored.length, 'avg', avg);
 
 // 5) صور المعاينة (OG) + وسوم المشاركة لكل لعبة
 const slugOf = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
-const manifest = scored.map((g) => ({ file: g.file, title: g.title, slug: slugOf(g.file) }));
+const manifest = scored.map((g) => ({ file: g.file, title: g.title, slug: slugOf(g.file), key: g.key }));
 await writeFile('og-manifest.json', JSON.stringify(manifest, null, 1));
 const OG_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/og/';
 for (const m of manifest) {
@@ -279,6 +283,7 @@ body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-syst
 .body{padding:18px}
 h1{font-size:23px;margin:0 0 6px}
 p{color:#8fa3c8;font-size:14px;line-height:1.7;margin:0 0 16px}
+.sc{color:#9fb6ff;font-weight:800;font-size:15px}
 a.play{display:block;text-align:center;background:#2f6bff;color:#fff;text-decoration:none;padding:14px;border-radius:14px;font-weight:800;font-size:17px}
 a.more{display:block;text-align:center;color:#8fa3c8;font-size:13px;margin-top:12px;text-decoration:none}
 </style></head>
@@ -288,6 +293,7 @@ a.more{display:block;text-align:center;color:#8fa3c8;font-size:13px;margin-top:1
   <div class="body">
     <h1>${m.title}</h1>
     <p>لعبة عربية تشتغل على الموبايل والكمبيوتر من غير تحميل ومن غير تسجيل.</p>
+    ${mgrScore(m.key) != null ? '<p class="sc">درجة اللعبة: ' + mgrScore(m.key) + ' من ١٠٠</p>' : ''}
     <a class="play" href="../${m.file}">العب ▶</a>
     <a class="more" href="../index.html">كل الألعاب</a>
   </div>
