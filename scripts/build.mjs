@@ -205,16 +205,21 @@ const fsp = await import('node:fs/promises');
 function mechScore(html) {
   const s = String(html || '');
   const items = [];
-  const add = (name, pts, ok) => items.push({ name, pts: ok ? pts : 0, max: pts });
+  const add = (name, pts, ok) => items.push({ name: name, pts: ok ? pts : 0, max: pts });
   const cdn = /jsdelivr|three\.min|three\.js|unpkg|cdn\./i.test(s);
   const gateOk = !cdn && /<title>/.test(s) && /name="viewport"/.test(s);
   add('بوابة القواعد (من غير CDN + عنوان + viewport)', 40, gateOk);
-  add('شريط #hud', 10, /id\s*=\s*["\']hud["\']/i.test(s));
-  add('زرار بداية', 10, /ابدأ|start/i.test(s));
-  add('عرض نتيجة (نقاط/مجموع/مللي/أحسن)', 10, /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s));
-  add('أحسن نتيجة محفوظة', 10, /localStorage/i.test(s));
-  add('حلقة لعب', 10, /requestAnimationFrame|setInterval/i.test(s));
-  add('نهاية/وقت', 10, /setTimeout|الوقت|timeLeft|timer/i.test(s));
+  // عشر بنود × ٦ = ٦٠ — بنود بتختلف من لعبة للعبة عشان الدرجة تفرّق فعلًا
+  add('شريط #hud', 6, /id\s*=\s*["\']hud["\']/i.test(s));
+  add('زرار بداية', 6, /ابدأ|start/i.test(s));
+  add('عرض نتيجة (نقاط/مجموع/مللي/أحسن)', 6, /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s));
+  add('أحسن نتيجة محفوظة', 6, /localStorage/i.test(s));
+  add('حلقة لعب', 6, /requestAnimationFrame|setInterval/i.test(s));
+  add('نهاية/وقت', 6, /setTimeout|الوقت|timeLeft|timer/i.test(s));
+  add('أهداف لمس ≥٤٤px', 6, /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s));
+  add('مساحة آمنة للموبايل (safe-area)', 6, /safe-area-inset/i.test(s));
+  add('احترام تقليل الحركة (reduced-motion)', 6, /prefers-reduced-motion/i.test(s));
+  add('حجم ≤ ١٥ كيلو', 6, s.length <= 15360);
   return { score: items.reduce((a, b) => a + b.pts, 0), items };
 }
 const scored = [];
@@ -262,7 +267,7 @@ td a{display:flex;align-items:center;min-height:44px}
 <body>
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
-<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${arNum(avg)}</b>المتوسط من ١٠٠ · ${arNum(scored.length)} لعبة</p>
+<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و٦ لكل بند من عشرة: شريط #hud، زرار بداية، عرض نتيجة، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت، أهداف لمس ≥٤٤px، مساحة آمنة للموبايل، احترام تقليل الحركة، حجم ≤ ١٥ كيلو. <b class="big">${arNum(avg)}</b>المتوسط من ١٠٠ · ${arNum(scored.length)} لعبة</p>
 <table><thead><tr><th>#</th><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>

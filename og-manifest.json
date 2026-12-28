@@ -1,53 +1,5 @@
 [
  {
-  "file": "race.html",
-  "title": "سباق سيارات",
-  "slug": "race_html",
-  "key": "tpl-race"
- },
- {
-  "file": "coach.html",
-  "title": "كرة قدم - مدرب",
-  "slug": "coach_html",
-  "key": "tpl-coach"
- },
- {
-  "file": "memory.html",
-  "title": "لعبة الذاكرة",
-  "slug": "memory_html",
-  "key": "tpl-memory"
- },
- {
-  "file": "puzzle.html",
-  "title": "بازل ترتيب",
-  "slug": "puzzle_html",
-  "key": "tpl-puzzle"
- },
- {
-  "file": "game-my5v6ykg4lqoqr.html",
-  "title": "دينامو",
-  "slug": "game_my5v6ykg4lqoqr_html",
-  "key": "my5v6ykg4lqoqr"
- },
- {
-  "file": "game-my5vb8e0l1ilx0.html",
-  "title": "قرب تاخد",
-  "slug": "game_my5vb8e0l1ilx0_html",
-  "key": "my5vb8e0l1ilx0"
- },
- {
-  "file": "game-my5whszl1ilkes.html",
-  "title": "فكة",
-  "slug": "game_my5whszl1ilkes_html",
-  "key": "my5whszl1ilkes"
- },
- {
-  "file": "games/baqi.html",
-  "title": "باقي — احسب الفكة بإيدك",
-  "slug": "games_baqi_html",
-  "key": "games/baqi.html"
- },
- {
   "file": "games/big-fish.html",
   "title": "سمكة كبيرة",
   "slug": "games_big_fish_html",
@@ -102,6 +54,42 @@
   "key": "games/watar.html"
  },
  {
+  "file": "race.html",
+  "title": "سباق سيارات",
+  "slug": "race_html",
+  "key": "tpl-race"
+ },
+ {
+  "file": "memory.html",
+  "title": "لعبة الذاكرة",
+  "slug": "memory_html",
+  "key": "tpl-memory"
+ },
+ {
+  "file": "puzzle.html",
+  "title": "بازل ترتيب",
+  "slug": "puzzle_html",
+  "key": "tpl-puzzle"
+ },
+ {
+  "file": "game-my5whszl1ilkes.html",
+  "title": "فكة",
+  "slug": "game_my5whszl1ilkes_html",
+  "key": "my5whszl1ilkes"
+ },
+ {
+  "file": "games/baqi.html",
+  "title": "باقي — احسب الفكة بإيدك",
+  "slug": "games_baqi_html",
+  "key": "games/baqi.html"
+ },
+ {
+  "file": "coach.html",
+  "title": "كرة قدم - مدرب",
+  "slug": "coach_html",
+  "key": "tpl-coach"
+ },
+ {
   "file": "speed.html",
   "title": "تحدي السرعة",
   "slug": "speed_html",
@@ -118,5 +106,17 @@
   "title": "كلمات عربية",
   "slug": "words_html",
   "key": "tpl-words"
+ },
+ {
+  "file": "game-my5vb8e0l1ilx0.html",
+  "title": "قرب تاخد",
+  "slug": "game_my5vb8e0l1ilx0_html",
+  "key": "my5vb8e0l1ilx0"
+ },
+ {
+  "file": "game-my5v6ykg4lqoqr.html",
+  "title": "دينامو",
+  "slug": "game_my5v6ykg4lqoqr_html",
+  "key": "my5v6ykg4lqoqr"
  }
 ]
