@@ -23,6 +23,14 @@ add('نهاية أو وقت', /(setTimeout|الوقت|timeLeft|timer|id="over"|�
 add('عربي RTL', /lang="ar"/.test(s) && /dir="rtl"/.test(s));
 add('أهداف لمس ≥٤٤px', /min-height:4[4-9]px|padding:1[4-9]px/.test(s), 'فحص نصي مبدئي');
 add('الحجم أقل من ٦٠KB', size < 60000, Math.round(size / 1024) + 'KB');
+// كل <script> لازم يتحلل من غير أخطاء — سكريبت مشاركة مكسور كان بيموت بصمت
+const inline = [...s.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+let badScript = '';
+for (const code of inline) {
+  if (!code.trim()) continue;
+  try { new Function(code); } catch (e) { badScript = e.message; break; }
+}
+add('كل سكريبت داخلي سليم', !badScript, badScript);
 const okN = checks.filter((c) => c.ok).length;
 const score = Math.round((okN / checks.length) * 100);
 for (const c of checks) console.log((c.ok ? '✓' : '✗') + ' ' + c.name + (c.detail ? '  (' + c.detail + ')' : ''));
