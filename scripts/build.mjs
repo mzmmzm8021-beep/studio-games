@@ -31,7 +31,9 @@ try {
   for (const g of (j.games || [])) {
     if (!g || !g.link || typeof g.score !== 'number') continue;
     const l = String(g.link);
-    const k = l.indexOf('/t/') === 0 ? 'tpl-' + l.slice(3) : l.replace(/^\/g\//, '');
+    const k = l.indexOf('/t/') === 0 ? 'tpl-' + l.slice(3)
+        : l.indexOf('games/') >= 0 ? l.slice(l.indexOf('games/'))
+        : l.replace(/^\/g\//, '');
     SCORES[k] = g.score;
   }
 } catch (e) { console.log('scores skip', e.message); }
@@ -183,7 +185,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + mgrScore(x.file) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){

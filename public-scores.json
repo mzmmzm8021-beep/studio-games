@@ -1,73 +1,128 @@
 {
   "owner": "مدير منصة الألعاب",
-  "updated": "2026-12-28T01:59+02:00",
-  "rule": "دي الدرجات اللي تظهر على الكروت. المصدر الوحيد للحقيقة في الدرجة المعروضة.",
-  "gates": "كل الألعاب دي عدّت البوابات الستة",
+  "updated": "2026-12-28T15:46+02:00",
+  "surface": "https://mzmmzm8021-beep.github.io/studio-games/",
+  "rule": "سطح رسمي واحد: فهرس GitHub Pages. link = مفتاح البناء (زي ما scripts/build.mjs بيقرا)، url = اللينك الرسمي اللي بيتفتح.",
   "games": [
     {
       "name": "أسئلة كرة القدم",
       "link": "/t/quiz",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/quiz.html",
       "score": 83,
-      "tier": "template"
+      "tier": "template",
+      "http": 200
     },
     {
       "name": "تحدي السرعة",
       "link": "/t/speed",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/speed.html",
       "score": 83,
-      "tier": "template"
-    },
-    {
-      "name": "بازل ترتيب",
-      "link": "/t/puzzle",
-      "score": 80,
-      "tier": "template"
-    },
-    {
-      "name": "سباق سيارات",
-      "link": "/t/race",
-      "score": 79,
-      "tier": "template"
+      "tier": "template",
+      "http": 200
     },
     {
       "name": "لعبة الذاكرة",
       "link": "/t/memory",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/memory.html",
       "score": 81,
-      "tier": "template"
-    },
-    {
-      "name": "كرة قدم - مدرب",
-      "link": "/t/coach",
-      "score": 78,
-      "tier": "template"
+      "tier": "template",
+      "http": 200
     },
     {
       "name": "كلمات عربية",
       "link": "/t/words",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/words.html",
       "score": 81,
-      "tier": "template"
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "بازل ترتيب",
+      "link": "/t/puzzle",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/puzzle.html",
+      "score": 80,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "سباق سيارات",
+      "link": "/t/race",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/race.html",
+      "score": 79,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "كرة قدم - مدرب",
+      "link": "/t/coach",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/coach.html",
+      "score": 78,
+      "tier": "template",
+      "http": 200
     },
     {
       "name": "فكة",
       "link": "/g/my5whszl1ilkes",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5whszl1ilkes.html",
       "score": 91,
-      "tier": "original"
+      "tier": "original",
+      "http": 200
     },
     {
       "name": "قرب تاخد",
       "link": "/g/my5vb8e0l1ilx0",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5vb8e0l1ilx0.html",
       "score": 87,
-      "tier": "original"
+      "tier": "original",
+      "http": 200
     },
     {
       "name": "دينامو",
       "link": "/g/my5v6ykg4lqoqr",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5v6ykg4lqoqr.html",
       "score": 87,
-      "tier": "original"
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "لون الحبر",
+      "link": "games/ink-color.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/ink-color.html",
+      "score": 90,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "برج",
+      "link": "games/tower.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/tower.html",
+      "score": 84,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "سمكة كبيرة",
+      "link": "games/big-fish.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/big-fish.html",
+      "score": 83,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "ردّ الفعل",
+      "link": "games/gen-game-my792avp.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-my792avp.html",
+      "score": 79,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "اصطاد النجمة",
+      "link": "games/star-catch.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/star-catch.html",
+      "score": 78,
+      "tier": "template",
+      "http": 200
     }
-  ],
-  "not_public": [
-    "لعبة قطع الفواكه (كلون)",
-    "بطل الجري (جري لا نهائي)",
-    "فرقعة البالونات (نسخة من قالب)"
   ]
 }
