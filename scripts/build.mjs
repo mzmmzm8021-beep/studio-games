@@ -246,6 +246,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:right;color:#8fa3c8;font-size:12px;font-weight:600;padding:6px 8px;border-bottom:1px solid #24304d}
 td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
 a{color:#cfe0f2;text-decoration:none}
+td a{display:flex;align-items:center;min-height:44px}
 .k{font-size:11.5px;color:#7d8fb0;margin-top:3px}
 .sc{font-weight:800;font-size:17px}
 .sc2{font-weight:800;font-size:17px;color:#9fb6ff}
@@ -306,7 +307,7 @@ h1{font-size:23px;margin:0 0 6px}
 p{color:#8fa3c8;font-size:14px;line-height:1.7;margin:0 0 16px}
 .sc{color:#9fb6ff;font-weight:800;font-size:15px}
 a.play{display:block;text-align:center;background:#2f6bff;color:#fff;text-decoration:none;padding:14px;border-radius:14px;font-weight:800;font-size:17px}
-a.more{display:block;text-align:center;color:#8fa3c8;font-size:13px;margin-top:12px;text-decoration:none}
+a.more{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;color:#8fa3c8;font-size:14px;margin-top:6px;text-decoration:none}
 </style></head>
 <body>
 <div class="card">
