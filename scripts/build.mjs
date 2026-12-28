@@ -35,6 +35,8 @@ try {
     SCORES[k] = g.score;
   }
 } catch (e) { console.log('scores skip', e.message); }
+// مفاتيح أحسن نتيجة لكل لعبة متولّدة (زي ما اللعبة نفسها بتكتبها)
+const GEN_BEST = { my5whszl1ilkes: ['fakka_best'], my5vb8e0l1ilx0: ['qareb_best'], my5v6ykg4lqoqr: ['dynamo_best'] };
 const mgrScore = (k) => (SCORES[k] != null ? SCORES[k] : null);
 
 const slug = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
@@ -110,19 +112,20 @@ extra = extra.filter((x) => !genTitles[String(x.title || '').trim()]);
 
 const cards = TYPES.map(([t, label, icon]) => `<a class="card" href="./${t}.html">
   <img class="thumb" src="./og/${slug(t + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
-  <div class="top"><span class="icon">${icon}</span><span class="type">قالب جاهز</span></div>
+  <div class="top"><span class="icon">${icon}</span><span class="type">قالب</span></div>
   <div class="title">${label}</div>
   <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + mgrScore('tpl-' + t) + ' من ١٠٠' : ''}</div>
-  <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}'>أحسن نتيجة: —</div>
+  <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة: —</div>
   <div class="play">العب ▶</div></a>`).join('\n');
 
 const gcards = generated.map((g) => {
   const meta = stById[g.id] || {};
   return `<a class="card" href="./game-${g.id}.html">
   <img class="thumb" src="./og/${slug('game-' + g.id + '.html')}.png" alt="" loading="lazy" width="1200" height="630">
-  <div class="top"><span class="icon">🎮</span><span class="type">لعبة متولّدة</span></div>
+  <div class="top"><span class="icon">🎮</span><span class="type">متولّدة</span></div>
   <div class="title">${g.title}</div>
   <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
+  ${GEN_BEST[g.id] ? `<div class="best" data-keys='${JSON.stringify(GEN_BEST[g.id])}' style="display:none">أحسن نتيجة على الجهاز: —</div>` : ''}
   <div class="play">العب ▶</div></a>`;
 }).join('\n');
 
@@ -166,7 +169,7 @@ ${gcards ? '<h2>ألعاب متولّدة</h2>\n<div class="grid">\n' + gcards +
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
   var ks=[]; try{ ks=JSON.parse(e.getAttribute("data-keys")); }catch(x){}
-  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; break; } }catch(x){} }
+  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; e.style.display=""; break; } }catch(x){} }
 });
 </script>
 </body></html>
