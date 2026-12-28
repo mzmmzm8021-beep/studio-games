@@ -202,26 +202,34 @@ await writeFile('index.html', index);
 
 // 4) صفحة الجودة — مقياس آلي
 const fsp = await import('node:fs/promises');
+// مواصفة الدرجة في مكان واحد — الفحص والنص اللي على الصفحة الاتنين بيتولدوا منها
+const SIZE_LIMIT_KB = 15;
+const MECH_SPEC = [
+  { name: 'بوابة القواعد (من غير CDN + عنوان + viewport)', max: 40, test: (s) => !/jsdelivr|three\.min|three\.js|unpkg|cdn\./i.test(s) && /<title>/.test(s) && /name="viewport"/.test(s) },
+  { name: 'شريط #hud', max: 6, test: (s) => /id\s*=\s*["\']hud["\']/i.test(s) },
+  { name: 'زرار بداية', max: 6, test: (s) => /ابدأ|start/i.test(s) },
+  { name: 'عرض نتيجة (نقاط/مجموع/مللي/أحسن)', max: 6, test: (s) => /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s) },
+  { name: 'أحسن نتيجة محفوظة', max: 6, test: (s) => /localStorage/i.test(s) },
+  { name: 'حلقة لعب', max: 6, test: (s) => /requestAnimationFrame|setInterval/i.test(s) },
+  { name: 'نهاية/وقت', max: 6, test: (s) => /setTimeout|الوقت|timeLeft|timer/i.test(s) },
+  { name: 'أهداف لمس ≥٤٤px', max: 6, test: (s) => /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s) },
+  { name: 'مساحة آمنة للموبايل (safe-area)', max: 6, test: (s) => /safe-area-inset/i.test(s) },
+  { name: 'احترام تقليل الحركة (reduced-motion)', max: 6, test: (s) => /prefers-reduced-motion/i.test(s) },
+  { name: 'حجم ≤ ' + SIZE_LIMIT_KB + ' كيلو', max: 6, test: (s) => s.length <= SIZE_LIMIT_KB * 1024 },
+];
+
 function mechScore(html) {
   const s = String(html || '');
-  const items = [];
-  const add = (name, pts, ok) => items.push({ name: name, pts: ok ? pts : 0, max: pts });
-  const cdn = /jsdelivr|three\.min|three\.js|unpkg|cdn\./i.test(s);
-  const gateOk = !cdn && /<title>/.test(s) && /name="viewport"/.test(s);
-  add('بوابة القواعد (من غير CDN + عنوان + viewport)', 40, gateOk);
-  // عشر بنود × ٦ = ٦٠ — بنود بتختلف من لعبة للعبة عشان الدرجة تفرّق فعلًا
-  add('شريط #hud', 6, /id\s*=\s*["\']hud["\']/i.test(s));
-  add('زرار بداية', 6, /ابدأ|start/i.test(s));
-  add('عرض نتيجة (نقاط/مجموع/مللي/أحسن)', 6, /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s));
-  add('أحسن نتيجة محفوظة', 6, /localStorage/i.test(s));
-  add('حلقة لعب', 6, /requestAnimationFrame|setInterval/i.test(s));
-  add('نهاية/وقت', 6, /setTimeout|الوقت|timeLeft|timer/i.test(s));
-  add('أهداف لمس ≥٤٤px', 6, /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s));
-  add('مساحة آمنة للموبايل (safe-area)', 6, /safe-area-inset/i.test(s));
-  add('احترام تقليل الحركة (reduced-motion)', 6, /prefers-reduced-motion/i.test(s));
-  add('حجم ≤ ١٥ كيلو', 6, s.length <= 15360);
+  const items = MECH_SPEC.map((it) => ({ name: it.name, pts: it.test(s) ? it.max : 0, max: it.max }));
   return { score: items.reduce((a, b) => a + b.pts, 0), items };
 }
+
+// وصف المقياس على صفحة الجودة — متولّد من نفس المواصفة مش مكتوب بإيد
+const MECH_TEXT = (function () {
+  const gate = MECH_SPEC[0];
+  const rest = MECH_SPEC.slice(1);
+  return arNum(gate.max) + ' ' + gate.name + '، و' + arNum(rest[0].max) + ' لكل بند من ' + arNum(rest.length) + ': ' + rest.map((r) => r.name).join('، ') + '.';
+})();
 const scored = [];
 for (const [t, label] of TYPES) {
   try { const h = await fsp.readFile(t + '.html', 'utf8'); scored.push({ file: t + '.html', title: label, kind: 'قالب', key: 'tpl-' + t, ...mechScore(h) }); } catch (e) {}
@@ -267,7 +275,7 @@ td a{display:flex;align-items:center;min-height:44px}
 <body>
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
-<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و٦ لكل بند من عشرة: شريط #hud، زرار بداية، عرض نتيجة، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت، أهداف لمس ≥٤٤px، مساحة آمنة للموبايل، احترام تقليل الحركة، حجم ≤ ١٥ كيلو. <b class="big">${arNum(avg)}</b>المتوسط من ١٠٠ · ${arNum(scored.length)} لعبة</p>
+<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ${MECH_TEXT}</p>
 <table><thead><tr><th>#</th><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
