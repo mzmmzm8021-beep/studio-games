@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لون الحبر</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:#0a0f1e;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  body{display:flex;flex-direction:column;min-height:100vh;overflow:hidden;touch-action:manipulation}
+  #hud{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;font-size:15px;font-weight:700;direction:rtl}
+  #hud span{background:rgba(255,255,255,.08);padding:7px 13px;border-radius:999px}
+  #bar{height:6px;background:#16203a;margin:0 14px;border-radius:999px;overflow:hidden}
+  #barIn{height:100%;width:100%;background:#22c55e;transition:width .2s linear}
+  #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 16px}
+  #ask{font-size:15px;color:#9fb2d4}
+  #ask b{color:#e8eefc}
+  #word{font-size:64px;font-weight:900;line-height:1.1;letter-spacing:0;transition:transform .08s}
+  #word.pop{transform:scale(1.08)}
+  #opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 26px}
+  #opts button{min-height:58px;border-radius:16px;border:1px solid #24304d;background:#131c31;color:#e8eefc;
+    font-family:inherit;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px}
+  #opts button:active{background:#1b2740}
+  .chip{width:18px;height:18px;border-radius:5px;display:inline-block}
+  #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(6,10,20,.92);z-index:5;text-align:center;padding:24px}
+  #over.hide{display:none}
+  #over h1{font-size:26px;margin:0}
+  #over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7}
+  #again{background:#2f6bff;color:#fff;border:0;border-radius:14px;padding:15px 38px;font-size:17px;font-weight:800;font-family:inherit;min-height:52px}
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(6,10,20,.94);z-index:6;text-align:center;padding:24px}
+  #intro.hide{display:none}
+  #intro h1{font-size:28px;margin:0}
+  #intro p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.8;max-width:330px}
+  #startBtn{background:#22c55e;color:#04170c;border:0;border-radius:16px;padding:16px 46px;font-size:19px;font-weight:900;font-family:inherit;min-height:56px}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .15s}
+</style>
+<meta property="og:title" content="لون الحبر">
+<meta property="og:description" content="العب لون الحبر على طول من غير تحميل.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="لون الحبر"><meta property="og:description" content="العب لون الحبر على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_ink_color_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div id="hud">
+  <span>نقاط: <b id="sc">0</b></span>
+  <span>أحسن: <b id="bs">0</b></span>
+  <span>الوقت: <b id="tm">30</b></span>
+</div>
+<div id="bar"><div id="barIn"></div></div>
+<div id="stage">
+  <div id="ask">دوس على <b id="askWhat">لون الحبر</b></div>
+  <div id="word">أحمر</div>
+</div>
+<div id="opts"></div>
+<div id="flash"></div>
+
+<div id="intro">
+  <h1>لون الحبر</h1>
+  <p>الكلمة مكتوبة بلون غير معناها.<br>دوس على <b>لون الحبر</b> مش على الكلمة.<br>بعد ١٠ ثواني اللعبة تقلب: تطلب منك <b>الكلمة نفسها</b>.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+
+<div id="over" class="hide">
+  <h1>خلص الوقت</h1>
+  <p id="msg"></p>
+  <button id="again">العب تاني</button>
+</div>
+
+<script>
+(function(){
+  var COLORS=[
+    {name:'أحمر', hex:'#ef4444'},
+    {name:'أخضر', hex:'#22c55e'},
+    {name:'أزرق', hex:'#3b82f6'},
+    {name:'أصفر', hex:'#facc15'}
+  ];
+  var TOTAL=30, FLIP_AT=10;
+  var scEl=document.getElementById('sc'), bsEl=document.getElementById('bs'), tmEl=document.getElementById('tm');
+  var barIn=document.getElementById('barIn'), wordEl=document.getElementById('word'), askWhat=document.getElementById('askWhat');
+  var opts=document.getElementById('opts'), intro=document.getElementById('intro'), over=document.getElementById('over');
+  var msg=document.getElementById('msg'), flash=document.getElementById('flash');
+  var best=0; try{ best=parseInt(localStorage.getItem('stroop_best')||'0',10)||0; }catch(e){}
+  bsEl.textContent=best;
+
+  var score=0, left=TOTAL, running=false, timer=null, ink=null, text=null, mode='ink';
+
+  opts.innerHTML=COLORS.map(function(c,i){
+    return '<button data-i="'+i+'"><span class="chip" style="background:'+c.hex+'"></span>'+c.name+'</button>';
+  }).join('');
+
+  function pick(){
+    var a=Math.floor(Math.random()*COLORS.length), b=Math.floor(Math.random()*COLORS.length);
+    if(a===b) b=(b+1)%COLORS.length;
+    ink=COLORS[a]; text=COLORS[b];
+    wordEl.textContent=text.name;
+    wordEl.style.color=ink.hex;
+    mode = (TOTAL-left) >= FLIP_AT ? 'word' : 'ink';
+    askWhat.textContent = mode==='ink' ? 'لون الحبر' : 'الكلمة نفسها';
+    wordEl.classList.add('pop');
+    setTimeout(function(){ wordEl.classList.remove('pop'); },90);
+  }
+
+  function target(){ return mode==='ink' ? ink : text; }
+
+  function flashIt(ok){
+    flash.style.background = ok ? 'rgba(34,197,94,.18)' : 'rgba(239,68,68,.22)';
+    flash.style.opacity='1';
+    setTimeout(function(){ flash.style.opacity='0'; },120);
+  }
+
+  opts.addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b || !running) return;
+    var c=COLORS[parseInt(b.getAttribute('data-i'),10)];
+    if(c.name===target().name){ score++; flashIt(true); } else { score=Math.max(0,score-1); flashIt(false); }
+    scEl.textContent=score;
+    pick();
+  });
+
+  function tick(){
+    left--;
+    tmEl.textContent=left;
+    barIn.style.width=(left/TOTAL*100)+'%';
+    if(left<=0) finish();
+  }
+
+  function start(){
+    score=0; left=TOTAL; running=true;
+    scEl.textContent='0'; tmEl.textContent=TOTAL; barIn.style.width='100%';
+    intro.classList.add('hide'); over.classList.add('hide');
+    pick();
+    clearInterval(timer);
+    timer=setInterval(tick,1000);
+  }
+
+  function finish(){
+    running=false; clearInterval(timer);
+    if(score>best){ best=score; try{ localStorage.setItem('stroop_best',String(best)); }catch(e){} }
+    bsEl.textContent=best;
+    msg.textContent='نتيجتك: '+score+' · أحسن نتيجة: '+best;
+    over.classList.remove('hide');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', start);
+  document.getElementById('again').addEventListener('click', start);
+})();
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_ink_color_html.html",t="لون الحبر";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

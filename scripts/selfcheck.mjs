@@ -1,0 +1,31 @@
+// بوابة المنصة: بيفحص ملف لعبة واحد ويطلع PASS/FAIL + درجة، بنفس الشروط اللي الاستوديو بيفرضها
+// الاستخدام: node scripts/selfcheck.mjs games/star-catch.html
+import { readFile } from 'node:fs/promises';
+const f = process.argv[2];
+if (!f) { console.error('محتاج مسار ملف اللعبة'); process.exit(2); }
+const s = await readFile(f, 'utf8');
+const size = Buffer.byteLength(s);
+const checks = [];
+const add = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: detail || '' });
+// وسوم المشاركة (meta) فيها لينكات صور معاينة مش مورد بيتحمّل في اللعبة — بتتشال قبل الفحص
+const body = s.replace(/<meta[^>]*>/gi, '');
+const ext = body.match(/(jsdelivr|unpkg|cdnjs|three\.min|three\.js|<script[^>]+src=|<link[^>]+href=|<img[^>]+src=["']https?:)/i);
+add('مفيش ملفات خارجية', !ext, ext ? 'لقيت: ' + ext[0] : '');
+add('عنوان <title>', /<title>[^<]{3,}<\/title>/.test(s));
+add('viewport للموبايل', /name="viewport"[^>]*width=device-width/.test(s));
+add('شريط نتيجة #hud', /id="hud"/.test(s));
+add('زرار بداية', /(ابدأ|العب|يلا)/.test(s) && /<button/.test(s));
+add('عرض نتيجة', /(نقاط|مجموع|نتيجة|مسافة|كم\/س|حركة|صح)/.test(s));
+add('حفظ أحسن نتيجة', /localStorage\.setItem/.test(s));
+// حلقة اللعب: يا إطار متحرك/مؤقت، يا لعبة دورية بتتفاعل مع الدوس
+add('حلقة لعب', /requestAnimationFrame|setInterval|addEventListener\(['"]click/.test(s));
+add('نهاية أو وقت', /(setTimeout|الوقت|timeLeft|timer)/i.test(s));
+add('عربي RTL', /lang="ar"/.test(s) && /dir="rtl"/.test(s));
+add('أهداف لمس ≥٤٤px', /min-height:4[4-9]px|padding:1[4-9]px/.test(s), 'فحص نصي مبدئي');
+add('الحجم أقل من ٦٠KB', size < 60000, Math.round(size / 1024) + 'KB');
+const okN = checks.filter((c) => c.ok).length;
+const score = Math.round((okN / checks.length) * 100);
+for (const c of checks) console.log((c.ok ? '✓' : '✗') + ' ' + c.name + (c.detail ? '  (' + c.detail + ')' : ''));
+console.log('---');
+console.log(f + ' → ' + okN + '/' + checks.length + ' · درجة ' + score + ' · ' + (score === 100 ? 'PASS' : 'FAIL'));
+process.exit(score === 100 ? 0 : 1);

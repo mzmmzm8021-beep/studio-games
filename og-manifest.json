@@ -42,6 +42,18 @@
   "key": "my5whszl1ilkes"
  },
  {
+  "file": "games/big-fish.html",
+  "title": "سمكة كبيرة",
+  "slug": "games_big_fish_html",
+  "key": null
+ },
+ {
+  "file": "games/ink-color.html",
+  "title": "لون الحبر",
+  "slug": "games_ink_color_html",
+  "key": null
+ },
+ {
   "file": "games/star-catch.html",
   "title": "اصطاد النجمة",
   "slug": "games_star_catch_html",

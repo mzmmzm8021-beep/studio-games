@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سمكة كبيرة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#04121f;color:#e8eefc;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none}
+  #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:6px;
+    padding:10px 12px;font-size:14px;font-weight:700;z-index:3}
+  #hud span{background:rgba(255,255,255,.08);padding:6px 11px;border-radius:999px}
+  canvas{display:block;width:100%;height:100%}
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(3,12,22,.94);z-index:6;text-align:center;padding:24px}
+  #intro.hide{display:none}
+  #intro h1{font-size:27px;margin:0}
+  #intro p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.8;max-width:330px}
+  #startBtn{background:#22c55e;color:#04170c;border:0;border-radius:16px;padding:16px 46px;
+    font-size:19px;font-weight:900;font-family:inherit;min-height:56px}
+  #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:rgba(3,12,22,.92);z-index:5;text-align:center;padding:24px}
+  #over.hide{display:none}
+  #over h1{font-size:26px;margin:0}
+  #over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7}
+  #again{background:#2f6bff;color:#fff;border:0;border-radius:14px;padding:15px 38px;
+    font-size:17px;font-weight:800;font-family:inherit;min-height:52px}
+</style>
+<meta property="og:title" content="سمكة كبيرة">
+<meta property="og:description" content="العب سمكة كبيرة على طول من غير تحميل.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="سمكة كبيرة"><meta property="og:description" content="العب سمكة كبيرة على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_big_fish_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div id="hud">
+  <span>نقاط: <b id="sc">0</b></span>
+  <span>حجم: <b id="sz">1</b></span>
+  <span>قلوب: <b id="lf">3</b></span>
+  <span>أحسن: <b id="bs">0</b></span>
+  <span>الوقت: <b id="tm">60</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="intro">
+  <h1>سمكة كبيرة</h1>
+  <p>حرّك صباعك والسمكة بتيجي وراه.<br>كل السمك الأصغر منك — كله واكبر.<br>السمك الأكبر منك بياخد قلب. عندك ٣ قلوب و٦٠ ثانية.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+<div id="over" class="hide">
+  <h1 id="ovT">خلص الوقت</h1>
+  <p id="msg"></p>
+  <button id="again">العب تاني</button>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var scEl=document.getElementById('sc'), szEl=document.getElementById('sz'), lfEl=document.getElementById('lf'),
+      bsEl=document.getElementById('bs'), tmEl=document.getElementById('tm');
+  var intro=document.getElementById('intro'), over=document.getElementById('over'),
+      msg=document.getElementById('msg'), ovT=document.getElementById('ovT');
+  var W=0,H=0,dpr=1;
+  var best=0; try{ best=parseInt(localStorage.getItem('fish_best')||'0',10)||0; }catch(e){}
+  bsEl.textContent=best;
+
+  var TOTAL=60;
+  var player={x:0,y:0,r:16,vx:0,vy:0};
+  var fishes=[], score=0, lives=3, left=TOTAL, running=false, last=0, spawnAcc=0, secAcc=0, inv=0;
+
+  function size(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(!player.x){ player.x=W/2; player.y=H/2; }
+  }
+  window.addEventListener('resize', size);
+
+  function move(e){
+    if(!running) return;
+    var t=e.touches?e.touches[0]:e;
+    var r=cv.getBoundingClientRect();
+    player.x=Math.max(14,Math.min(W-14, t.clientX-r.left));
+    player.y=Math.max(14,Math.min(H-14, t.clientY-r.top));
+  }
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerdown', move);
+
+  function spawn(){
+    var big=Math.random()<0.34;
+    var r= big ? player.r+8+Math.random()*26 : Math.max(6, player.r*(0.35+Math.random()*0.5));
+    var side=Math.floor(Math.random()*4), x=0, y=0, sp=40+Math.random()*55;
+    if(side===0){ x=-20; y=Math.random()*H; }
+    else if(side===1){ x=W+20; y=Math.random()*H; }
+    else if(side===2){ x=Math.random()*W; y=-20; }
+    else { x=Math.random()*W; y=H+20; }
+    var dx=player.x-x, dy=player.y-y, d=Math.hypot(dx,dy)||1;
+    fishes.push({x:x,y:y,r:r,vx:dx/d*sp,vy:dy/d*sp,big:big,hue:big?(Math.random()*30+340):(Math.random()*80+170)});
+  }
+
+  function drawFish(f, col){
+    ctx.save();
+    ctx.translate(f.x,f.y);
+    ctx.scale(f.vx<0?-1:1,1);
+    ctx.fillStyle=col;
+    ctx.beginPath(); ctx.ellipse(0,0,f.r,f.r*0.68,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-f.r*0.9,0); ctx.lineTo(-f.r*1.55,-f.r*0.5); ctx.lineTo(-f.r*1.55,f.r*0.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.arc(f.r*0.45,-f.r*0.18,f.r*0.16,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function loop(t){
+    if(!running) return;
+    if(!last) last=t;
+    var dt=Math.min(0.05,(t-last)/1000); last=t;
+    secAcc+=dt;
+    if(secAcc>=1){ secAcc=0; left--; tmEl.textContent=left; if(left<=0){ finish('خلص الوقت'); return; } }
+    if(inv>0) inv-=dt;
+
+    spawnAcc+=dt;
+    var every=Math.max(0.35, 0.95-score*0.02);
+    if(spawnAcc>every){ spawnAcc=0; spawn(); }
+
+    for(var i=fishes.length-1;i>=0;i--){
+      var f=fishes[i];
+      f.x+=f.vx*dt; f.y+=f.vy*dt;
+      if(f.x<-70||f.x>W+70||f.y<-70||f.y>H+70){ fishes.splice(i,1); continue; }
+      var d=Math.hypot(f.x-player.x,f.y-player.y);
+      if(d < f.r*0.75+player.r*0.75){
+        if(f.r < player.r*0.95){
+          score++; player.r=Math.min(46, player.r+1.1);
+          scEl.textContent=score; szEl.textContent=(player.r/16).toFixed(1);
+          fishes.splice(i,1);
+        } else if(inv<=0){
+          lives--; inv=1.2; lfEl.textContent=Math.max(0,lives);
+          fishes.splice(i,1);
+          if(lives<=0){ finish('خلصت القلوب'); return; }
+        }
+      }
+    }
+
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#062033'); g.addColorStop(1,'#04121f');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(120,190,255,.05)';
+    for(var y=0;y<H;y+=42){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    for(var j=0;j<fishes.length;j++){
+      var ff=fishes[j];
+      drawFish(ff, ff.big? 'hsl('+ff.hue+',72%,55%)' : 'hsl('+ff.hue+',68%,58%)');
+    }
+    if(inv>0 && Math.floor(inv*10)%2===0){} else drawFish({x:player.x,y:player.y,r:player.r,vx:1}, '#facc15');
+    requestAnimationFrame(loop);
+  }
+
+  function start(){
+    score=0; lives=3; left=TOTAL; fishes=[]; running=true; last=0; spawnAcc=0; secAcc=0; inv=0;
+    player.r=16; player.x=W/2; player.y=H/2;
+    scEl.textContent='0'; szEl.textContent='1'; lfEl.textContent='3'; tmEl.textContent=TOTAL;
+    intro.classList.add('hide'); over.classList.add('hide');
+    requestAnimationFrame(loop);
+  }
+
+  function finish(why){
+    running=false;
+    if(score>best){ best=score; try{ localStorage.setItem('fish_best',String(best)); }catch(e){} }
+    bsEl.textContent=best;
+    ovT.textContent=why;
+    msg.textContent='نقاطك: '+score+' · الحجم: '+(player.r/16).toFixed(1)+' · أحسن نتيجة: '+best;
+    over.classList.remove('hide');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', start);
+  document.getElementById('again').addEventListener('click', start);
+  size();
+})();
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_big_fish_html.html",t="سمكة كبيرة";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>
