@@ -16,7 +16,7 @@ const cards = [...html.matchAll(/<a class="card" data-name="([^"]+)"[\s\S]{0,900
   .map((m) => ({
     title: m[1].trim(),
     href: ((m[0].match(/href="\.\/([^"]+)"/) || [])[1] || '').replace(/^\.\//, ''),
-    score: (m[0].match(/درجة (\d+)/) || [])[1]
+    score: (m[0].match(/درجة ([٠-٩\d]+)/) || [])[1] && (m[0].match(/درجة ([٠-٩\d]+)/) || [])[1].replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   }));
 let ok = 0; const bad = [];
 for (const g of file.games || []) {

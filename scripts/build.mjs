@@ -39,6 +39,8 @@ try {
 } catch (e) { console.log('scores skip', e.message); }
 // مفاتيح أحسن نتيجة لكل لعبة متولّدة (زي ما اللعبة نفسها بتكتبها)
 const GEN_BEST = { my5whszl1ilkes: ['fakka_best'], my5vb8e0l1ilx0: ['qareb_best'], my5v6ykg4lqoqr: ['dynamo_best'] };
+// أرقام الدرجات بنفس شكل باقي الموقع (٠-٩) بدل ما تختلط في نفس السطر
+const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const mgrScore = (k) => (SCORES[k] != null ? SCORES[k] : null);
 
 const slug = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
@@ -134,7 +136,7 @@ const cards = TYPES.map(([t, label, icon]) => `<a class="card" data-name="${labe
   <img class="thumb" src="./og/${slug(t + '.html')}.png" alt="${label}" loading="lazy" width="1200" height="630">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب</span></div>
   <div class="desc">${DESC[t] || 'العب على طول'}</div>
-  <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + mgrScore('tpl-' + t) + ' من ١٠٠' : ''}</div>
+  <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + arNum(mgrScore('tpl-' + t)) + ' من ١٠٠' : ''}</div>
   <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة: —</div>
   <div class="play">العب ▶</div></a>`).join('\n');
 
@@ -185,7 +187,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + mgrScore(x.file) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./og/' + slug(x.file) + '.png" alt="' + x.title + '" loading="lazy" width="1200" height="630">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + arNum(mgrScore(x.file)) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
@@ -324,7 +326,7 @@ a.more{display:flex;align-items:center;justify-content:center;min-height:44px;te
   <div class="body">
     <h1>${m.title}</h1>
     <p>لعبة عربية تشتغل على الموبايل والكمبيوتر من غير تحميل ومن غير تسجيل.</p>
-    ${mgrScore(m.key) != null ? '<p class="sc">درجة اللعبة: ' + mgrScore(m.key) + ' من ١٠٠</p>' : ''}
+    ${mgrScore(m.key) != null ? '<p class="sc">درجة اللعبة: ' + arNum(mgrScore(m.key)) + ' من ١٠٠</p>' : ''}
     <a class="play" href="../${m.file}">العب ▶</a>
     <a class="more" href="../index.html">كل الألعاب</a>
   </div>
