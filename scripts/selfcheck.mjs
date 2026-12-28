@@ -31,6 +31,9 @@ for (const code of inline) {
   try { new Function(code); } catch (e) { badScript = e.message; break; }
 }
 add('كل سكريبت داخلي سليم', !badScript, badScript);
+// صفحة اللعبة لازم يبقى فيها طريق رجوع للفهرس + حبّة بتتحرك لو غطّت زر
+add('طريق رجوع للفهرس', /id="__homeBtn"[^>]*href="[^"]*index\.html"/.test(s));
+add('حبّة ثابتة بتتجنّب الأزرار', /__navPill/.test(s) && /Math\.min\(r\.right/.test(s), 'فحص نصي');
 const okN = checks.filter((c) => c.ok).length;
 const score = Math.round((okN / checks.length) * 100);
 for (const c of checks) console.log((c.ok ? '✓' : '✗') + ' ' + c.name + (c.detail ? '  (' + c.detail + ')' : ''));
