@@ -342,6 +342,17 @@ a.more{display:flex;align-items:center;justify-content:center;min-height:44px;te
   await fsp.writeFile('p/' + m.slug + '.html', page);
 }
 console.log('landing pages', manifest.length);
+// نسخ الألعاب القديمة (اتشالت من الاستوديو) ما تفضلش على المرآة كصفحات ميتة
+try {
+  const live = new Set(generated.map((g) => 'game-' + g.id + '.html'));
+  if (live.size >= 3) {
+    for (const f of await fsp.readdir('.')) {
+      if (!/^game-[a-z0-9]+\.html$/.test(f) || live.has(f)) continue;
+      await fsp.unlink(f);
+      console.log('pruned stale game page', f);
+    }
+  }
+} catch (e) { console.log('game prune skip', e.message); }
 // صفحات الهبوط القديمة (اسم اتغيّر) تتشال عشان ما تفضلش لينكات مكسورة
 try {
   const keep = new Set(manifest.map((m) => m.slug + '.html'));
