@@ -188,13 +188,13 @@ function mechScore(html) {
 }
 const scored = [];
 for (const [t, label] of TYPES) {
-  try { const h = await fsp.readFile(t + '.html', 'utf8'); scored.push({ file: t + '.html', title: label, kind: 'قالب', ...mechScore(h) }); } catch (e) {}
+  try { const h = await fsp.readFile(t + '.html', 'utf8'); scored.push({ file: t + '.html', title: label, kind: 'قالب', key: 'tpl-' + t, ...mechScore(h) }); } catch (e) {}
 }
 for (const g of generated) {
-  try { const h = await fsp.readFile('game-' + g.id + '.html', 'utf8'); scored.push({ file: 'game-' + g.id + '.html', title: g.title, kind: 'لعبة', ...mechScore(h) }); } catch (e) {}
+  try { const h = await fsp.readFile('game-' + g.id + '.html', 'utf8'); scored.push({ file: 'game-' + g.id + '.html', title: g.title, kind: 'لعبة', key: g.id, ...mechScore(h) }); } catch (e) {}
 }
 for (const x of extra) {
-  try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', ...mechScore(h) }); } catch (e) {}
+  try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', key: null, ...mechScore(h) }); } catch (e) {}
 }
 scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
@@ -203,6 +203,7 @@ const rowsHtml = scored.map((g, i) => {
   return '<tr><td>' + (i + 1) + '</td>' +
     '<td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + g.score + '</td>' +
+    '<td class="sc2">' + (mgrScore(g.key) != null ? mgrScore(g.key) : '—') + '</td>' +
     '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td></tr>';
 }).join('\n');
 const quality = `<!doctype html>
@@ -222,13 +223,15 @@ td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
 a{color:#cfe0f2;text-decoration:none}
 .k{font-size:11.5px;color:#7d8fb0;margin-top:3px}
 .sc{font-weight:800;font-size:17px}
+.sc2{font-weight:800;font-size:17px;color:#9fb6ff}
 .good{color:#7fd1a8}.mid{color:#ffd166}.bad{color:#ff7b7b}
 .back{display:inline-block;margin-top:18px;background:#2f6bff;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
 </style></head>
 <body>
 <h1>درجات الألعاب</h1>
-<p class="sub">الدرجة محسوبة آليًا من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${avg}</b>المتوسط من ١٠٠ · ${scored.length} لعبة</p>
-<table><thead><tr><th>#</th><th>اللعبة</th><th>الدرجة</th><th>الناقص</th></tr></thead><tbody>
+<p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
+<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${avg}</b>المتوسط من ١٠٠ · ${scored.length} لعبة</p>
+<table><thead><tr><th>#</th><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
 <a class="back" href="./index.html">كل الألعاب</a>
