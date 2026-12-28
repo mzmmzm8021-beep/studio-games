@@ -86,15 +86,17 @@
   cv.addEventListener('pointerdown', move);
 
   function spawn(){
-    var big=Math.random()<0.34;
+    var big=Math.random()<0.3;
     var r= big ? player.r+8+Math.random()*26 : Math.max(6, player.r*(0.35+Math.random()*0.5));
-    var side=Math.floor(Math.random()*4), x=0, y=0, sp=40+Math.random()*55;
+    var side=Math.floor(Math.random()*4), x=0, y=0, sp= big ? (26+Math.random()*14) : (46+Math.random()*40);
     if(side===0){ x=-20; y=Math.random()*H; }
     else if(side===1){ x=W+20; y=Math.random()*H; }
     else if(side===2){ x=Math.random()*W; y=-20; }
     else { x=Math.random()*W; y=H+20; }
+    // السمكة الكبيرة بتتجه ناحية اللاعب بزاوية مش مضبوطة، عشان تبقى قابلة للتفادي
     var dx=player.x-x, dy=player.y-y, d=Math.hypot(dx,dy)||1;
-    fishes.push({x:x,y:y,r:r,vx:dx/d*sp,vy:dy/d*sp,big:big,hue:big?(Math.random()*30+340):(Math.random()*80+170)});
+    var ang=Math.atan2(dy,dx) + (big ? (Math.random()-0.5)*0.8 : (Math.random()-0.5)*0.2);
+    fishes.push({x:x,y:y,r:r,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,big:big,hue:big?(Math.random()*30+340):(Math.random()*80+170)});
   }
 
   function drawFish(f, col){
@@ -157,7 +159,7 @@
   }
 
   function start(){
-    score=0; lives=3; left=TOTAL; fishes=[]; running=true; last=0; spawnAcc=0; secAcc=0; inv=0;
+    score=0; lives=3; left=TOTAL; fishes=[]; running=true; last=0; spawnAcc=0; secAcc=0; inv=1.5;
     player.r=16; player.x=W/2; player.y=H/2;
     scEl.textContent='0'; szEl.textContent='1'; lfEl.textContent='3'; tmEl.textContent=TOTAL;
     intro.classList.add('hide'); over.classList.add('hide');
