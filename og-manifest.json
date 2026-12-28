@@ -42,6 +42,12 @@
   "key": "my5whszl1ilkes"
  },
  {
+  "file": "games/baqi.html",
+  "title": "باقي — احسب الفكة بإيدك",
+  "slug": "games_baqi_html",
+  "key": null
+ },
+ {
   "file": "games/big-fish.html",
   "title": "سمكة كبيرة",
   "slug": "games_big_fish_html",
@@ -54,9 +60,27 @@
   "key": null
  },
  {
+  "file": "games/hams.html",
+  "title": "الصباع بيهمس",
+  "slug": "games_hams_html",
+  "key": null
+ },
+ {
   "file": "games/ink-color.html",
   "title": "لون الحبر",
   "slug": "games_ink_color_html",
+  "key": null
+ },
+ {
+  "file": "games/madi.html",
+  "title": "ماضيك هو المستوى",
+  "slug": "games_madi_html",
+  "key": null
+ },
+ {
+  "file": "games/noor.html",
+  "title": "النور بيهرب من صباعك",
+  "slug": "games_noor_html",
   "key": null
  },
  {
@@ -69,6 +93,12 @@
   "file": "games/tower.html",
   "title": "برج",
   "slug": "games_tower_html",
+  "key": null
+ },
+ {
+  "file": "games/watar.html",
+  "title": "الوتر",
+  "slug": "games_watar_html",
   "key": null
  },
  {

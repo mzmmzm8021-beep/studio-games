@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ماضيك هو المستوى</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070e;color:#eaf1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;
+  padding:10px 12px;z-index:3;pointer-events:none;font-size:13px;font-weight:700}
+.hud span{background:rgba(8,12,22,.86);border:1px solid rgba(160,190,255,.3);border-radius:999px;padding:6px 12px}
+.hud b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff}
+#over{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;background:rgba(3,5,10,.93);padding:26px;text-align:center}
+#over.hide{display:none}
+#over h1{margin:0;font-size:27px}
+#over p{margin:0;color:#b9c9e6;font-size:14px;line-height:1.9;max-width:320px}
+#over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
+</style>
+<meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_madi_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div class="hud" id="hud">
+  <span>نجوم: <b id="stars">0/3</b></span>
+  <span>جولات: <b id="runs">0</b></span>
+  <span>أحسن: <b id="best">0</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="over">
+  <h1>ماضيك هو المستوى</h1>
+  <p>لمّ ٣ نجوم في كل جولة. المسار اللي بتمشيه بيتسجّل — وفي الجولة اللي بعدها بيبقى **جدار**.</p>
+  <p style="font-size:13px;color:#8fa3c8">كل ما تلعب أحسن، بتقفل على نفسك أسرع.</p>
+  <button id="btn">ابدأ</button>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), g=cv.getContext('2d');
+var elS=document.getElementById('stars'), elR=document.getElementById('runs'),
+    elB=document.getElementById('best'), over=document.getElementById('over'), btn=document.getElementById('btn');
+var W=390,H=844,DPR=1;
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=Math.floor(cv.clientWidth||window.innerWidth);
+  H=Math.floor(cv.clientHeight||window.innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize); resize();
+
+var S={run:false,runs:0,best:0,stars:[],got:0,walls:[],path:[],p:{x:0,y:0},
+       tx:0,ty:0,finger:false,dead:0,flash:0,best:0,stuck:0};
+
+var PAD=26, TOP=62, BOT=24;
+function bounds(){ return {l:PAD,r:W-PAD,t:TOP,b:H-BOT}; }
+function dotR(){ return 10; }
+function wallHalf(){ return 7; }
+
+function segDist(px,py,x1,y1,x2,y2){
+  var dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
+  var t=l2?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l2)):0;
+  var qx=x1+t*dx, qy=y1+t*dy;
+  return Math.hypot(px-qx,py-qy);
+}
+function hitsWalls(x,y){
+  var lim=dotR()+wallHalf();
+  for(var i=0;i<S.walls.length;i++){
+    var w=S.walls[i];
+    for(var j=1;j<w.length;j++){
+      if(segDist(x,y,w[j-1][0],w[j-1][1],w[j][0],w[j][1])<lim) return true;
+    }
+  }
+  return false;
+}
+function pushOut(x,y){
+  var lim=dotR()+wallHalf()+0.6, best=null, bd=1e9;
+  for(var i=0;i<S.walls.length;i++){
+    var w=S.walls[i];
+    for(var j=1;j<w.length;j++){
+      var x1=w[j-1][0], y1=w[j-1][1], x2=w[j][0], y2=w[j][1];
+      var dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
+      var t=l2?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l2)):0;
+      var qx=x1+t*dx, qy=y1+t*dy;
+      var d=Math.hypot(x-qx,y-qy);
+      if(d<bd){ bd=d; best={qx:qx,qy:qy}; }
+    }
+  }
+  if(best && bd<lim){
+    var nx=x-best.qx, ny=y-best.qy, nd=Math.hypot(nx,ny)||0.001;
+    return {x:best.qx+nx/nd*lim, y:best.qy+ny/nd*lim};
+  }
+  return null;
+}
+function inBounds(x,y){
+  var b=bounds();
+  return x>b.l+dotR() && x<b.r-dotR() && y>b.t+dotR() && y<b.b-dotR();
+}
+function freeSpot(){
+  var b=bounds(), tries=0;
+  while(tries<300){
+    var x=b.l+30+Math.random()*(b.r-b.l-60);
+    var y=b.t+30+Math.random()*(b.b-b.t-60);
+    if(!hitsWalls(x,y) && Math.hypot(x-S.p.x,y-S.p.y)>90) return {x:x,y:y};
+    tries++;
+  }
+  return {x:(b.l+b.r)/2,y:(b.t+b.b)/2};
+}
+function newRun(){
+  S.path=[]; S.got=0; S.stars=[];
+  var b=bounds();
+  var sp=null, tr=0;
+  while(tr<200){
+    var cx=b.l+30+Math.random()*(b.r-b.l-60);
+    var cy=b.b-30-Math.random()*Math.min(140,b.b-b.t-40);
+    if(!hitsWalls(cx,cy)){ sp={x:cx,y:cy}; break; }
+    tr++;
+  }
+  if(!sp) sp={x:(b.l+b.r)/2,y:b.b-60};
+  S.p={x:sp.x,y:sp.y}; S.tx=S.p.x; S.ty=S.p.y;
+  for(var i=0;i<3;i++) S.stars.push(freeSpot());
+  elS.textContent='0/3';
+}
+function commitRun(){
+  if(S.path.length>2) S.walls.push(S.path.slice());
+  S.runs++; elR.textContent=String(S.runs);
+  if(S.runs>S.best){ S.best=S.runs; try{localStorage.setItem('madi_best',String(S.best));}catch(e){} }
+  S.flash=1;
+  newRun();
+}
+function reachable(from,to){
+  var step=14, b=bounds();
+  var cols=Math.floor((b.r-b.l)/step), rows=Math.floor((b.b-b.t)/step);
+  var sx=Math.floor((from.x-b.l)/step), sy=Math.floor((from.y-b.t)/step);
+  var gx=Math.floor((to.x-b.l)/step), gy=Math.floor((to.y-b.t)/step);
+  if(sx<0||sy<0||sx>=cols||sy>=rows) return true;
+  var seen={}, q=[[sx,sy]], lim=dotR()+wallHalf();
+  seen[sx+','+sy]=1;
+  while(q.length){
+    var c=q.shift();
+    if(c[0]===gx && c[1]===gy) return true;
+    var nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var i=0;i<4;i++){
+      var nx=c[0]+nb[i][0], ny=c[1]+nb[i][1];
+      if(nx<0||ny<0||nx>=cols||ny>=rows) continue;
+      var k=nx+','+ny;
+      if(seen[k]) continue;
+      seen[k]=1;
+      var wx=b.l+nx*step+step/2, wy=b.t+ny*step+step/2;
+      if(!hitsWalls(wx,wy)) q.push([nx,ny]);
+    }
+  }
+  return false;
+}
+try{ S.best=parseInt(localStorage.getItem('madi_best')||'0',10)||0; }catch(e){}
+elB.textContent=S.best;
+
+var SPD=460;
+function update(dt){
+  if(S.dead>0) return;
+  var dx=S.tx-S.p.x, dy=S.ty-S.p.y, d=Math.hypot(dx,dy);
+  if(d>0.5){
+    var step=Math.min(d, SPD*dt);
+    var nx=S.p.x+dx/d*step, ny=S.p.y+dy/d*step;
+    var po=pushOut(nx,ny);
+    if(po){ nx=po.x; ny=po.y; }
+    if(inBounds(nx,ny)){ S.p.x=nx; S.p.y=ny; }
+    else {
+      if(inBounds(nx,S.p.y) && !hitsWalls(nx,S.p.y)) S.p.x=nx;
+      else if(inBounds(S.p.x,ny) && !hitsWalls(S.p.x,ny)) S.p.y=ny;
+    }
+  }
+  // تسجيل المسار
+  var last=S.path[S.path.length-1];
+  if(!last || Math.hypot(S.p.x-last[0],S.p.y-last[1])>6) S.path.push([S.p.x,S.p.y]);
+
+  // النجوم
+  for(var i=0;i<S.stars.length;i++){
+    var st=S.stars[i];
+    if(st.got) continue;
+    if(Math.hypot(S.p.x-st.x,S.p.y-st.y)<dotR()+16){
+      st.got=true; S.got++; S.flash=0.6;
+      elS.textContent=S.got+'/3';
+    }
+  }
+  if(S.got>=3){ commitRun(); return; }
+
+  // لو نجمة بقت مستحيلة الوصول
+  S.stuck+=dt;
+  if(S.stuck>1.2){
+    S.stuck=0;
+    for(var j=0;j<S.stars.length;j++){
+      var s2=S.stars[j];
+      if(s2.got) continue;
+      if(!reachable(S.p,s2)){ end(); return; }
+    }
+  }
+  if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2);
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#05070e'; g.fillRect(0,0,W,H);
+  var b=bounds();
+  g.fillStyle='#0b1120'; g.fillRect(b.l,b.t,b.r-b.l,b.b-b.t);
+  g.strokeStyle='#1d2a44'; g.lineWidth=2; g.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
+
+  // الجدران = ماضيك
+  for(var i=0;i<S.walls.length;i++){
+    var w=S.walls[i];
+    g.beginPath(); g.moveTo(w[0][0],w[0][1]);
+    for(var j=1;j<w.length;j++) g.lineTo(w[j][0],w[j][1]);
+    g.strokeStyle='rgba(255,92,61,.75)'; g.lineWidth=wallHalf()*2; g.lineCap='round'; g.lineJoin='round'; g.stroke();
+    g.strokeStyle='rgba(255,160,120,.5)'; g.lineWidth=2; g.stroke();
+  }
+  // المسار الحالي
+  if(S.path.length>1){
+    g.beginPath(); g.moveTo(S.path[0][0],S.path[0][1]);
+    for(var k=1;k<S.path.length;k++) g.lineTo(S.path[k][0],S.path[k][1]);
+    g.strokeStyle='rgba(120,200,255,.55)'; g.lineWidth=3; g.setLineDash([6,6]); g.stroke(); g.setLineDash([]);
+  }
+  // النجوم
+  for(var m=0;m<S.stars.length;m++){
+    var st=S.stars[m];
+    if(st.got) continue;
+    g.beginPath(); g.arc(st.x,st.y,13,0,7);
+    g.fillStyle='#ffd166'; g.fill();
+    g.beginPath(); g.arc(st.x,st.y,20,0,7);
+    g.strokeStyle='rgba(255,209,102,.35)'; g.lineWidth=2; g.stroke();
+  }
+  // اللاعب
+  g.beginPath(); g.arc(S.p.x,S.p.y,dotR(),0,7);
+  g.fillStyle='#eaf1ff'; g.fill();
+  g.beginPath(); g.arc(S.p.x,S.p.y,dotR()+5,0,7);
+  g.strokeStyle='rgba(150,200,255,.5)'; g.lineWidth=2; g.stroke();
+
+  if(S.flash>0){ g.fillStyle='rgba(255,209,102,'+(S.flash*0.10)+')'; g.fillRect(0,0,W,H); }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.run) update(dt);
+  draw();
+}
+function start(){
+  S.run=true; S.runs=0; S.walls=[]; S.path=[]; S.dead=0; S.stuck=0;
+  elR.textContent='0'; newRun();
+  over.classList.add('hide'); last=0;
+}
+function end(){
+  S.run=false;
+  over.innerHTML='<h1>قفلت على نفسك</h1><div class="big">'+S.runs+'</div>'+
+    '<p>جولة قبل ما المستوى يتقفل · أحسن: '+S.best+'</p><button id="btn">تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+}
+btn.addEventListener('click',start);
+
+cv.addEventListener('pointerdown',function(e){
+  S.finger=true; var r=cv.getBoundingClientRect(); S.tx=e.clientX-r.left; S.ty=e.clientY-r.top;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+});
+cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect(); S.tx=e.clientX-r.left; S.ty=e.clientY-r.top;
+});
+cv.addEventListener('pointerup',function(){ S.finger=false; });
+
+requestAnimationFrame(loop);
+window.__madi={S:S,start:start,get walls(){return S.walls.length;},hitsWalls:hitsWalls};
+})();
+
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_madi_html.html",t="ماضيك هو المستوى";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

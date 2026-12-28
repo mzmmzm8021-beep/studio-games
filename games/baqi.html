@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>باقي — احسب الفكة بإيدك</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-user-select:none;user-select:none}
+#app{display:flex;flex-direction:column;height:100%;padding:8px 10px 10px;gap:8px}
+.hud{display:flex;gap:8px;justify-content:space-between}
+.hud .c{flex:1;background:rgba(10,16,30,.9);border:1px solid rgba(150,180,255,.3);border-radius:14px;
+  padding:6px 8px;text-align:center;font-size:12px;color:#9fb2d4}
+.hud b{display:block;font-size:20px;color:#fff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#cust{background:#101a2e;border:1px solid #24304d;border-radius:18px;padding:12px;text-align:center}
+#cust .lbl{font-size:12px;color:#8fa3c8}
+#cust .big{font-size:34px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:#fff;font-variant-numeric:tabular-nums}
+#cust .row{display:flex;gap:10px;justify-content:center;margin-top:8px}
+#cust .box{background:#0b1220;border:1px solid #24304d;border-radius:12px;padding:6px 14px;min-width:96px}
+#cust .box span{display:block;font-size:11px;color:#8fa3c8}
+#cust .box i{font-style:normal;font-size:22px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:#ffd166}
+#counter{flex:0 0 auto;background:#0d1526;border:1px dashed #2c3a5c;border-radius:18px;padding:30px 10px 10px;
+  display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:112px;position:relative}
+#gap{flex:1;display:flex;align-items:center;justify-content:center;color:#5d7096;font-size:14px;font-weight:600;letter-spacing:.2px}
+#counter .tot{position:absolute;top:8px;right:12px;font-size:13px;color:#8fa3c8}
+#clr{position:absolute;top:6px;left:10px;background:#1b2a45;border:1px solid #35507e;color:#cfe0ff;
+  border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;font-weight:700}
+#counter .tot b{direction:ltr;unicode-bidi:isolate;color:#2ee6a8;font-size:17px}
+#till{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.money{border:0;border-radius:12px;padding:10px 0;font-family:inherit;font-weight:800;font-size:17px;
+  direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#08111f}
+.money:active{transform:translateY(1px)}
+.m200{background:#c084fc}.m100{background:#60a5fa}.m50{background:#34d399}
+.m20{background:#fbbf24}.m10{background:#f472b6}.m5{background:#a3e635}
+.m1{background:#e2e8f0}.m05{background:#cbd5e1}
+.chip{background:#1b2a45;border:1px solid #35507e;border-radius:10px;padding:6px 10px;
+  font-weight:800;direction:ltr;unicode-bidi:isolate;color:#eaf1ff;font-size:15px}
+#over{position:fixed;inset:0;background:rgba(4,7,14,.94);z-index:9;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#over.hide{display:none}
+#menuBox,#endBox{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+#endBox.hide,#menuBox.hide{display:none}
+#over h1{margin:0;font-size:28px}
+#over p{margin:0;color:#b8c8e4;font-size:14px;line-height:1.8;max-width:320px}
+#items{display:flex;flex-direction:column;gap:2px;margin:2px 0}
+#items div{font-size:13px;color:#9fb2d4;direction:ltr;unicode-bidi:isolate}
+#levels{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
+.lv{background:#16233d;border:1px solid #2f4a78;color:#eaf1ff;border-radius:14px;padding:12px;
+  font-family:inherit;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.lv:disabled{opacity:.4}
+.lv.on{background:#2f6bff;border-color:#2f6bff;color:#fff}
+.lv small{font-weight:600;font-size:11px;opacity:.8;direction:ltr}
+#daily{background:linear-gradient(180deg,#ffd166,#f0a500);color:#241a00;border:0;border-radius:14px;
+  padding:12px;font-family:inherit;font-size:15px;font-weight:800;width:100%;max-width:300px}
+#daily:disabled{opacity:.45}
+#over .big{font-size:46px;font-weight:800;color:#ffd166;direction:ltr}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .12s}
+</style>
+<meta property="og:title" content="باقي — احسب الفكة بإيدك"><meta property="og:description" content="العب باقي — احسب الفكة بإيدك على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_baqi_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div id="app">
+  <div class="hud" id="hud">
+    <div class="c">الوقت<b id="time">60</b></div>
+    <div class="c">خدمت<b id="served">0</b></div>
+    <div class="c">أحسن<b id="best">0</b></div>
+  </div>
+  <div id="cust">
+    <div class="lbl" id="clbl">الفاتورة</div>
+    <div id="items"></div>
+    <div class="big" id="price">0.00</div>
+    <div class="row">
+      <div class="box"><span>دفع</span><i id="paid">0</i></div>
+      <div class="box"><span>على الكاونتر</span><i id="onCounter">0.00</i></div>
+    </div>
+  </div>
+  <div id="counter"><div class="tot">مجموع اللي حطيته: <b id="ctot">0.00</b></div><button id="clr">امسح</button></div>
+  <div id="gap">الباقي = اللي دفعه − الفاتورة</div>
+  <div id="till"></div>
+</div>
+<div id="flash"></div>
+<div id="over">
+  <div id="menuBox">
+    <h1>باقي</h1>
+    <p>العميل بيدفع ورقة كبيرة، وإنت لازم تحسب الباقي بنفسك (مش مكتوب لك) وتكوّنه بالمليم من غير ما تزوّد.</p>
+    <div id="levels"></div>
+    <p id="goalTxt" style="font-size:13px;color:#8fa3c8"></p>
+  </div>
+  <div id="endBox" class="hide"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var DEN=[20000,10000,5000,2000,1000,500,100,50];
+var LBL={20000:'200',10000:'100',5000:'50',2000:'20',1000:'10',500:'5',100:'1',50:'0.50'};
+var CLS={20000:'m200',10000:'m100',5000:'m50',2000:'m20',1000:'m10',500:'m5',100:'m1',50:'m05'};
+var elT=document.getElementById('time'), elS=document.getElementById('served'),
+    elB=document.getElementById('best'), elP=document.getElementById('price'),
+    elPaid=document.getElementById('paid'), elCt=document.getElementById('ctot'),
+    elOn=document.getElementById('onCounter'), elCounter=document.getElementById('counter'),
+    elTill=document.getElementById('till'), over=document.getElementById('over'),
+    flash=document.getElementById('flash'), elItems=document.getElementById('items'),
+    elClbl=document.getElementById('clbl'), clr=document.getElementById('clr');
+
+var S={running:false,served:0,best:0,time:60,price:0,paid:0,total:0,items:[],miss:0,
+       level:1,daily:false,maxLv:1,goal:6};
+try{
+  S.best=parseInt(localStorage.getItem('baqi_best')||'0',10)||0;
+  S.maxLv=parseInt(localStorage.getItem('baqi_maxlv')||'1',10)||1;
+}catch(e){}
+elB.textContent=S.best;
+
+function fmt(p){ var g=Math.floor(p/100), c=p%100; return g+'.'+(c<10?'0':'')+c; }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function minNotes(p){ var n=0; for(var i=0;i<DEN.length;i++){ while(p>=DEN[i]){ p-=DEN[i]; n++; } } return n; }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+function genItem(maxCents){ return Math.floor((rnd(maxCents)+1500)/100)*100 + (Math.random()<0.55?50:0); }
+
+function newCustomer(){
+  var lv=S.level, items=[], price=0, paid=0;
+  if(S.daily && S.served===0){
+    var seed=today().split('-').reduce(function(a,b){return a+parseInt(b,10);},0);
+    price=Math.floor((2000+(seed*137)%9000)/50)*50+50;      // ٥٠ قرش — أصغر عملة في الدرج ٠٫٥٠
+    items=[price]; lv=3;
+  } else if(lv===1){
+    price=genItem(12000); items=[price];
+  } else {
+    var a=genItem(9000), b=genItem(6000); items=[a,b]; price=a+b;
+  }
+  var notes=[20000,10000,5000,2000];
+  for(var i=0;i<notes.length;i++){ if(notes[i]>=price+1200){ paid=notes[i]; break; } }
+  if(!paid) paid=20000;
+  if(lv>=2 && !S.daily && Math.random()<0.4 && paid>=10000){ paid=paid+5000; }  // دفع مختلط
+  S.price=price; S.paid=paid; S.total=0; S.items=[]; S.needNotes=(lv>=3)?minNotes(paid-price):0;
+  elClbl.textContent=(S.daily&&S.served===0)?'عميل النهاردة (×٢)':(items.length>1?'الفاتورة ('+items.length+' أصناف)':'الفاتورة');
+  elItems.innerHTML=items.length>1?items.map(function(v){return '<div>'+fmt(v)+'</div>';}).join(''):'';
+  elP.textContent=fmt(price); elPaid.textContent=fmt(paid);
+  render();
+}
+function render(){
+  elCt.textContent=fmt(S.total); elOn.textContent=fmt(S.total);
+  var chips=elCounter.querySelectorAll('.chip');
+  for(var i=0;i<chips.length;i++) chips[i].remove();
+  for(var j=0;j<S.items.length;j++){
+    var b=document.createElement('button');
+    b.className='chip'; b.textContent=LBL[S.items[j]]; b.dataset.i=j;
+    elCounter.appendChild(b);
+  }
+}
+function add(v){ if(!S.running) return; S.items.push(v); S.total+=v; render(); check(); }
+function removeAt(i){ if(!S.running) return; var v=S.items.splice(i,1)[0]; S.total-=v; render(); }
+
+function check(){
+  var change=S.paid-S.price;
+  if(S.total===change){
+    var reward=(S.daily&&S.served===0)?2:1;
+    S.served+=reward; elS.textContent=S.served;
+    flashIt('#2ee6a8'); beep(880,0.08,0.05);
+    if(S.served>=S.goal){ if(window.__fakkaWin) window.__fakkaWin(true); return; }
+    S.total=0; S.items=[];
+    setTimeout(newCustomer,240);
+  } else if(S.total>change){
+    flashIt('#ff5c3d'); beep(160,0.12,0.06); S.miss++;
+  } else if(S.level>=3 && S.needNotes && S.items.length>=S.needNotes){
+    var last=S.items.pop(); S.total-=last; render();
+    flashIt('#fbbf24'); beep(220,0.1,0.05); S.miss++;
+  }
+}
+function flashIt(col){
+  flash.style.background='radial-gradient(circle at 50% 45%, '+col+'33, transparent 65%)';
+  flash.style.opacity='1';
+  setTimeout(function(){ flash.style.opacity='0'; },120);
+}
+var AC=null;
+function beep(f,d,v){
+  try{ if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.frequency.value=f; g.gain.value=v||0.05; o.connect(g); g.connect(AC.destination);
+    var t=AC.currentTime; g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.start(t); o.stop(t+d+0.02);
+  }catch(e){}
+}
+window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTill,elCounter:elCounter,clr:clr,over:over,fmt:fmt,minNotes:minNotes,newCustomer:newCustomer,render:render,add:add,removeAt:removeAt,flashIt:flashIt,beep:beep,today:today};
+})();
+// توصيل الأزرار + المستويات + التقدّم
+(function(){
+  var F=window.__fakka, S=F.S;
+  var DEN=F.DEN, CLS=F.CLS, LBL=F.LBL, elTill=F.elTill, elCounter=F.elCounter, clr=F.clr,
+      elT=F.elT, elS=F.elS, elB=F.elB, over=F.over;
+  for(var i=0;i<DEN.length;i++){
+    var b=document.createElement('button');
+    b.className='money '+CLS[DEN[i]]; b.textContent=LBL[DEN[i]]; b.dataset.v=DEN[i];
+    elTill.appendChild(b);
+  }
+  elTill.addEventListener('click',function(e){
+    var t=e.target.closest('.money'); if(!t) return;
+    F.add(parseInt(t.dataset.v,10));
+  });
+  elCounter.addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c) return;
+    F.removeAt(parseInt(c.dataset.i,10));
+  });
+  clr.addEventListener('click',function(){ if(!S.running) return; S.items=[]; S.total=0; F.render(); });
+
+  var GOAL={1:6,2:5,3:4};
+  var NAME={1:'مستوى ١ — فاتورة واحدة',2:'مستوى ٢ — صنفين ودفع مختلط',3:'مستوى ٣ — فكة بأقل ورق'};
+  var elLevels=document.getElementById('levels'), elGoal=document.getElementById('goalTxt'),
+      menuBox=document.getElementById('menuBox'), endBox=document.getElementById('endBox');
+
+  function dailyDone(){ try{ return localStorage.getItem('baqi_daily')===F.today(); }catch(e){ return false; } }
+
+  function menu(){
+    S.running=false;
+    endBox.classList.add('hide'); menuBox.classList.remove('hide');
+    elLevels.innerHTML='';
+    for(var lv=1;lv<=3;lv++){
+      var b=document.createElement('button');
+      b.className='lv'; b.dataset.lv=lv;
+      var locked=lv>S.maxLv;
+      b.disabled=locked;
+      b.innerHTML='<span>'+(locked?'🔒 ':'')+NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
+      elLevels.appendChild(b);
+    }
+    var d=document.createElement('button');
+    d.id='daily';
+    d.textContent=dailyDone()?'عميل النهاردة ✓ (اتعمل)':'عميل النهاردة (مكافأة ×٢)';
+    d.disabled=dailyDone();
+    elLevels.appendChild(d);
+    elGoal.textContent='أعلى مستوى: '+S.maxLv+' · أحسن نتيجة: '+S.best;
+    over.classList.remove('hide');
+  }
+  elLevels.addEventListener('click',function(e){
+    var lv=e.target.closest('.lv');
+    if(lv && !lv.disabled){ startLevel(parseInt(lv.dataset.lv,10),false); return; }
+    if(e.target.id==='daily' && !e.target.disabled){ startLevel(3,true); }
+  });
+
+  var lastTick=0;
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(!lastTick) lastTick=ts;
+    var dt=Math.min(0.1,(ts-lastTick)/1000); lastTick=ts;
+    if(S.running){
+      S.time-=dt;
+      if(S.time<=0){ S.time=0; end(); }
+      elT.textContent=Math.ceil(S.time);
+      elT.style.color=S.time<10?'#ff7a59':'';
+    }
+  }
+  function startLevel(lv,daily){
+    S.level=lv; S.daily=!!daily; S.goal=GOAL[lv];
+    S.running=true; S.served=0; S.time=60; S.miss=0; S.items=[]; S.total=0;
+    elS.textContent='0'; elT.textContent='60';
+    over.classList.add('hide');
+    F.newCustomer(); lastTick=0;
+  }
+  function end(won){
+    S.running=false;
+    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('baqi_best',String(S.best));}catch(e){} }
+    var unlocked=false;
+    if(won && S.served>=S.goal && S.level>=S.maxLv && S.maxLv<3){
+      S.maxLv=S.level+1; unlocked=true;
+      try{localStorage.setItem('baqi_maxlv',String(S.maxLv));}catch(e){}
+    }
+    if(S.daily && S.served>=2){ try{localStorage.setItem('baqi_daily',F.today());}catch(e){} }
+    elB.textContent=S.best;
+    endBox.innerHTML='<h1>'+(won?'خلصت المستوى':'خلص الوقت')+'</h1><div class="big">'+S.served+'</div>'+
+      '<p>عميل خدمته · الهدف '+S.goal+' · أحسن نتيجة: '+S.best+'</p>'+
+      '<p style="font-size:13px;color:#8fa3c8">'+(unlocked?'🔓 فتحت '+NAME[S.maxLv]:(won?'':'غلطات الزيادة: '+S.miss))+'</p>'+
+      '<button id="again">تاني</button> <button id="tomenu" style="background:#16233d;color:#eaf1ff">المستويات</button>';
+    menuBox.classList.add('hide'); endBox.classList.remove('hide');
+    document.getElementById('again').addEventListener('click',function(){ startLevel(S.level,S.daily); });
+    document.getElementById('tomenu').addEventListener('click',menu);
+  }
+  menu();
+  requestAnimationFrame(loop);
+  window.__fakkaWin=end;
+  window.__fakka.startLevel=startLevel; window.__fakka.menu=menu; window.__fakka.end=end;
+})();
+
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_baqi_html.html",t="باقي — احسب الفكة بإيدك";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

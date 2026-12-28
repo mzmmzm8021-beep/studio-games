@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>الوتر</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#eaf1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;
+  padding:10px 12px;z-index:3;pointer-events:none;font-size:13px;font-weight:700}
+.hud span{background:rgba(8,12,22,.86);border:1px solid rgba(160,190,255,.3);border-radius:999px;padding:6px 12px}
+.hud b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff}
+#over{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;background:rgba(3,5,10,.94);padding:26px;text-align:center}
+#over.hide{display:none}
+#over h1{margin:0;font-size:27px}
+#over p{margin:0;color:#b9c9e6;font-size:14px;line-height:1.9;max-width:320px}
+#over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
+</style>
+<meta property="og:title" content="الوتر"><meta property="og:description" content="العب الوتر على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_watar_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div class="hud" id="hud">
+  <span>نقاط: <b id="score">0</b></span>
+  <span>الوقت: <b id="time">45</b></span>
+  <span>أحسن: <b id="best">0</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="over">
+  <h1>الوتر</h1>
+  <p>اسحب صباعك بعيد عن المركز. كل ما الشد يزيد، النقاط تزيد أسرع — بس لو عدّيت الدايرة، الوتر بيقطع.</p>
+  <p style="font-size:13px;color:#8fa3c8">والدايرة بتصغر لوحدها. السقف بينزل وإنت بتلعب.</p>
+  <button id="btn">ابدأ</button>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), g=cv.getContext('2d');
+var elS=document.getElementById('score'), elT=document.getElementById('time'),
+    elB=document.getElementById('best'), over=document.getElementById('over'), btn=document.getElementById('btn');
+var W=390,H=844,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=Math.floor(cv.clientWidth||window.innerWidth);
+  H=Math.floor(cv.clientHeight||window.innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize); resize();
+
+var DUR=45, LIM0=320, LIM1=118;
+var S={run:false,t:0,score:0,best:0,limit:LIM0,dist:0,finger:false,fx:0,fy:0,
+       anchor:{x:0,y:0},snapped:0,flash:0,tension:0};
+try{ S.best=parseFloat(localStorage.getItem('watar_best')||'0')||0; }catch(e){}
+elB.textContent=Math.round(S.best);
+
+function reset(){
+  S.t=0; S.score=0; S.limit=LIM0; S.dist=0; S.snapped=0; S.tension=0; S.finger=false;
+  S.anchor={x:W/2, y:H*0.70};
+  S.fx=S.anchor.x; S.fy=S.anchor.y-100;
+  elS.textContent='0'; elT.textContent=String(DUR);
+}
+function limitAt(t){ return LIM0-(LIM0-LIM1)*Math.min(1,t/DUR); }
+
+function update(dt){
+  S.t+=dt;
+  S.limit=limitAt(S.t);
+  var dx=S.fx-S.anchor.x, dy=S.fy-S.anchor.y;
+  S.dist=S.finger?Math.hypot(dx,dy):0;   // مفيش لمس = مفيش شد
+  S.tension=S.limit>0?S.dist/S.limit:0;
+  if(S.tension>1){ snap(); return; }
+  S.score += S.tension*14*dt;
+  elS.textContent=String(Math.floor(S.score));
+  elT.textContent=String(Math.max(0,Math.ceil(DUR-S.t)));
+  if(S.t>=DUR){ finish(); return; }
+  if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2);
+}
+function snap(){
+  S.run=false; S.snapped=1; S.flash=1;
+  save();
+  over.innerHTML='<h1>الوتر قطع</h1><div class="big">'+Math.floor(S.score)+'</div>'+
+    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+}
+function finish(){
+  S.run=false;
+  save();
+  over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+Math.floor(S.score)+'</div>'+
+    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+}
+function save(){
+  if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('watar_best',String(Math.floor(S.best)));}catch(e){} }
+  elB.textContent=Math.round(S.best);
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#05070d'; g.fillRect(0,0,W,H);
+  var A=S.anchor, L=S.limit;
+  // الدايرة (السقف)
+  var hot=Math.min(1,Math.max(0,S.tension));
+  var cg=g.createRadialGradient(A.x,A.y,L*0.5,A.x,A.y,L*1.15);
+  cg.addColorStop(0,'rgba(47,107,255,0)');
+  cg.addColorStop(1,'rgba('+Math.round(47+208*hot)+','+Math.round(107-40*hot)+','+Math.round(255-180*hot)+','+(0.10+0.18*hot)+')');
+  g.fillStyle=cg; g.beginPath(); g.arc(A.x,A.y,L*1.15,0,7); g.fill();
+  g.beginPath(); g.arc(A.x,A.y,L,0,7);
+  g.strokeStyle='rgba('+Math.round(120+135*hot)+','+Math.round(180-100*hot)+',255,'+(0.5+0.45*hot)+')';
+  g.lineWidth=3+2*hot; g.stroke();
+  // المركز
+  g.beginPath(); g.arc(A.x,A.y,10,0,7); g.fillStyle='#eaf1ff'; g.fill();
+  // الوتر
+  if(S.finger){
+    g.beginPath(); g.moveTo(A.x,A.y); g.lineTo(S.fx,S.fy);
+    g.strokeStyle='rgba('+Math.round(120+135*hot)+','+Math.round(200-120*hot)+',255,'+(0.6+0.35*hot)+')';
+    g.lineWidth=2+3*hot; g.stroke();
+    g.beginPath(); g.arc(S.fx,S.fy,14,0,7);
+    g.fillStyle='rgba(234,241,255,.9)'; g.fill();
+    // مؤشر الشد
+    var bw=140, bx=A.x-bw/2, by=H-38;
+    g.fillStyle='rgba(255,255,255,.12)'; g.fillRect(bx,by,bw,8);
+    g.fillStyle=hot>0.9?'#ff5c3d':(hot>0.7?'#ffd166':'#2ee6a8');
+    g.fillRect(bx,by,bw*Math.min(1,hot),8);
+  }
+  if(S.flash>0){ g.fillStyle='rgba(255,120,80,'+(S.flash*0.2)+')'; g.fillRect(0,0,W,H); }
+}
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.run) update(dt);
+  draw();
+}
+function start(){ reset(); S.run=true; over.classList.add('hide'); last=0; }
+btn.addEventListener('click',start);
+cv.addEventListener('pointerdown',function(e){
+  S.finger=true; var r=cv.getBoundingClientRect(); S.fx=e.clientX-r.left; S.fy=e.clientY-r.top;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+});
+cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect(); S.fx=e.clientX-r.left; S.fy=e.clientY-r.top;
+});
+cv.addEventListener('pointerup',function(){ S.finger=false; });
+requestAnimationFrame(loop);
+window.__watar={S:S,start:start,get score(){return Math.floor(S.score);},get tension(){return +S.tension.toFixed(3);}};
+})();
+
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_watar_html.html",t="الوتر";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

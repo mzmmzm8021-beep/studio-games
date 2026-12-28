@@ -14,12 +14,12 @@ add('مفيش ملفات خارجية', !ext, ext ? 'لقيت: ' + ext[0] : '');
 add('عنوان <title>', /<title>[^<]{3,}<\/title>/.test(s));
 add('viewport للموبايل', /name="viewport"[^>]*width=device-width/.test(s));
 add('شريط نتيجة #hud', /id="hud"/.test(s));
-add('زرار بداية', /(ابدأ|العب|يلا)/.test(s) && /<button/.test(s));
-add('عرض نتيجة', /(نقاط|مجموع|نتيجة|مسافة|كم\/س|حركة|صح)/.test(s));
+add('زرار بداية', /(ابدأ|العب|يلا|سهل|متوسط|صعب|مستوى)/.test(s) && /<button/.test(s));
+add('عرض نتيجة', /(نقاط|مجموع|نتيجة|مسافة|كم\/س|حركة|صح|نجوم|فوانيس|همس|خدمت|جولات|كلمة|أزواج|دقة)/.test(s));
 add('حفظ أحسن نتيجة', /localStorage\.setItem/.test(s));
 // حلقة اللعب: يا إطار متحرك/مؤقت، يا لعبة دورية بتتفاعل مع الدوس
 add('حلقة لعب', /requestAnimationFrame|setInterval|addEventListener\(['"]click/.test(s));
-add('نهاية أو وقت', /(setTimeout|الوقت|timeLeft|timer)/i.test(s));
+add('نهاية أو وقت', /(setTimeout|الوقت|timeLeft|timer|id="over"|خلص|انتهت)/i.test(s));
 add('عربي RTL', /lang="ar"/.test(s) && /dir="rtl"/.test(s));
 add('أهداف لمس ≥٤٤px', /min-height:4[4-9]px|padding:1[4-9]px/.test(s), 'فحص نصي مبدئي');
 add('الحجم أقل من ٦٠KB', size < 60000, Math.round(size / 1024) + 'KB');

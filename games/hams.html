@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>الصباع بيهمس</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#eaf1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;
+  padding:10px 12px;z-index:3;pointer-events:none;font-size:13px;font-weight:700}
+.hud span{background:rgba(8,12,22,.86);border:1px solid rgba(160,190,255,.3);border-radius:999px;padding:6px 12px}
+.hud b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff}
+#over{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;background:rgba(3,5,10,.94);padding:26px;text-align:center}
+#over.hide{display:none}
+#over h1{margin:0;font-size:27px}
+#over p{margin:0;color:#b9c9e6;font-size:14px;line-height:1.9;max-width:320px}
+#over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
+</style>
+<meta property="og:title" content="الصباع بيهمس"><meta property="og:description" content="العب الصباع بيهمس على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_hams_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div class="hud" id="hud">
+  <span>همس: <b id="noise">0</b></span>
+  <span>مستوى: <b id="lvl">1</b></span>
+  <span>أحسن: <b id="best">0</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="over">
+  <h1>الصباع بيهمس</h1>
+  <p>إنت مش بتجري — إنت بتتحرك على قد ما تسمع. كل حركة سريعة بتعمل صوت، والوحش بيسمع الصوت.</p>
+  <p style="font-size:13px;color:#8fa3c8">وصّل النقطة للباب من غير ما الوحش يحسّ بيك.</p>
+  <button id="btn">ابدأ</button>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), g=cv.getContext('2d');
+var elN=document.getElementById('noise'), elL=document.getElementById('lvl'),
+    elB=document.getElementById('best'), over=document.getElementById('over'), btn=document.getElementById('btn');
+var W=390,H=844,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=Math.floor(cv.clientWidth||window.innerWidth);
+  H=Math.floor(cv.clientHeight||window.innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize); resize();
+
+var PAD=24, TOP=64, BOT=26;
+var S={run:false,lvl:1,best:0,p:{x:0,y:0},tx:0,ty:0,vel:0,noise:0,finger:false,
+       mon:[],door:{x:0,y:0,r:26},t:0,caught:0,flash:0,hint:0};
+
+function bounds(){ return {l:PAD,r:W-PAD,t:TOP,b:H-BOT}; }
+try{ S.best=parseInt(localStorage.getItem('hams_best')||'0',10)||0; }catch(e){}
+elB.textContent=S.best;
+
+function spawnMonsters(n){
+  var b=bounds(); S.mon=[];
+  for(var i=0;i<n;i++){
+    var mx=0,my=0,tr=0;
+    do{ mx=b.l+40+Math.random()*(b.r-b.l-80); my=b.t+80+Math.random()*(b.b-b.t-160); tr++; }
+    while(tr<60 && Math.hypot(mx-S.p.x,my-S.p.y)<190);
+    S.mon.push({x:mx,y:my,tx:0,ty:0,wait:0,hear:0});
+  }
+}
+function startLevel(lv){
+  var b=bounds();
+  S.lvl=lv; elL.textContent=String(lv);
+  S.p={x:b.l+40,y:b.b-70}; S.tx=S.p.x; S.ty=S.p.y; S.vel=0; S.noise=0;
+  S.door={x:b.r-46,y:b.t+56,r:26};
+  spawnMonsters(Math.min(3,1+Math.floor(lv/2)));
+  S.hint=5; S.caught=0;
+}
+function start(){
+  S.run=true; S.t=0; startLevel(1);
+  over.classList.add('hide');
+}
+function end(caught){
+  S.run=false;
+  if(S.lvl-1>S.best){ S.best=S.lvl-1; try{localStorage.setItem('hams_best',String(S.best));}catch(e){} }
+  over.innerHTML='<h1>'+(caught?'سمعك':'خلصت المستويات')+'</h1>'+
+    '<div class="big">'+(S.lvl-1)+'</div>'+
+    '<p>مستويات عديتها · أحسن: '+S.best+'</p><button id="btn">تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+}
+
+var MAXSPD=300, HEAR_MAX=240, HEAR_MIN=40;
+function update(dt){
+  var p=S.p;
+  var dx=S.tx-p.x, dy=S.ty-p.y, d=Math.hypot(dx,dy);
+  var moved=0;
+  if(d>0.6){
+    var step=Math.min(d, MAXSPD*dt);
+    p.x+=dx/d*step; p.y+=dy/d*step; moved=step/Math.max(dt,0.001);
+  }
+  var b=bounds();
+  p.x=Math.max(b.l+10,Math.min(b.r-10,p.x));
+  p.y=Math.max(b.t+10,Math.min(b.b-10,p.y));
+
+  // الهمس = سرعة الحركة
+  S.vel += (moved-S.vel)*Math.min(1,dt*8);
+  var targetNoise=Math.max(0,Math.min(1,(S.vel-60)/240));
+  S.noise += (targetNoise-S.noise)*Math.min(1,dt*5);
+
+  // الوحوش بتسمع
+  for(var i=0;i<S.mon.length;i++){
+    var m=S.mon[i];
+    m.hear=HEAR_MIN+HEAR_MAX*S.noise;
+    var dm=Math.hypot(p.x-m.x,p.y-m.y);
+    if(dm<m.hear){
+      m.tx=p.x; m.ty=p.y; m.wait=0;
+      var spd=70+70*S.noise;
+      var ddx=m.tx-m.x, ddy=m.ty-m.y, dd=Math.hypot(ddx,ddy)||1;
+      if(dd>4){ m.x+=ddx/dd*spd*dt; m.y+=ddy/dd*spd*dt; }
+    } else {
+      m.wait-=dt;
+      if(m.wait<=0){
+        m.wait=1.2+Math.random()*1.6;
+        m.tx=b.l+30+Math.random()*(b.r-b.l-60);
+        m.ty=b.t+40+Math.random()*(b.b-b.t-80);
+      }
+      var ddx2=m.tx-m.x, ddy2=m.ty-m.y, dd2=Math.hypot(ddx2,ddy2)||1;
+      if(dd2>4){ m.x+=ddx2/dd2*46*dt; m.y+=ddy2/dd2*46*dt; }
+    }
+    m.x=Math.max(b.l+8,Math.min(b.r-8,m.x));
+    m.y=Math.max(b.t+8,Math.min(b.b-8,m.y));
+    if(Math.hypot(p.x-m.x,p.y-m.y)<17 && S.noise>0.28){ S.flash=1; end(true); return; }
+  }
+
+  // الباب
+  if(Math.hypot(p.x-S.door.x,p.y-S.door.y)<S.door.r-6){
+    S.flash=1;
+    if(S.lvl>=5){ end(false); return; }
+    startLevel(S.lvl+1);
+  }
+  if(S.hint>0) S.hint-=dt;
+  if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2);
+  elN.textContent=String(Math.round(S.noise*10));
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#05070d'; g.fillRect(0,0,W,H);
+  var b=bounds();
+  g.fillStyle='#0a1020'; g.fillRect(b.l,b.t,b.r-b.l,b.b-b.t);
+  g.strokeStyle='#1b2740'; g.lineWidth=2; g.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
+
+  // الباب
+  g.beginPath(); g.arc(S.door.x,S.door.y,S.door.r,0,7);
+  g.fillStyle='#123024'; g.fill(); g.strokeStyle='#2ee6a8'; g.lineWidth=3; g.stroke();
+  g.fillStyle='#2ee6a8'; g.font='bold 12px system-ui'; g.textAlign='center';
+  g.fillText('باب', S.door.x, S.door.y+4); g.textAlign='start';
+
+  // الوحوش + مدى السمع
+  for(var i=0;i<S.mon.length;i++){
+    var m=S.mon[i];
+    var hg=g.createRadialGradient(m.x,m.y,4,m.x,m.y,m.hear);
+    hg.addColorStop(0,'rgba(255,92,61,.20)'); hg.addColorStop(1,'rgba(255,92,61,0)');
+    g.fillStyle=hg; g.beginPath(); g.arc(m.x,m.y,m.hear,0,7); g.fill();
+    g.beginPath(); g.arc(m.x,m.y,m.hear,0,7); g.strokeStyle='rgba(255,92,61,.35)'; g.lineWidth=1.5; g.stroke();
+    g.beginPath(); g.arc(m.x,m.y,13,0,7); g.fillStyle='#ff5c3d'; g.fill();
+    g.beginPath(); g.arc(m.x-4,m.y-3,2.6,0,7); g.fillStyle='#1a0a06'; g.fill();
+    g.beginPath(); g.arc(m.x+4,m.y-3,2.6,0,7); g.fill();
+  }
+
+  // اللاعب + موجات الهمس
+  var p=S.p;
+  for(var k=0;k<3;k++){
+    var rr=16+k*22*(0.4+S.noise);
+    g.beginPath(); g.arc(p.x,p.y,rr,0,7);
+    g.strokeStyle='rgba(120,200,255,'+(0.22*(1-k/3)*(0.35+S.noise))+')'; g.lineWidth=2; g.stroke();
+  }
+  g.beginPath(); g.arc(p.x,p.y,10,0,7); g.fillStyle='#eaf1ff'; g.fill();
+
+  if(S.hint>0){
+    g.globalAlpha=Math.min(1,S.hint/1.2);
+    g.fillStyle='#8fa3c8'; g.font='600 13px system-ui'; g.textAlign='center';
+    g.fillText('كل ما تتحرك أسرع، الوحش يسمع أبعد', W/2, b.b-14); g.textAlign='start'; g.globalAlpha=1;
+  }
+  if(S.flash>0){ g.fillStyle='rgba(255,120,80,'+(S.flash*0.12)+')'; g.fillRect(0,0,W,H); }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.run) update(dt);
+  draw();
+}
+btn.addEventListener('click',start);
+cv.addEventListener('pointerdown',function(e){
+  S.finger=true; var r=cv.getBoundingClientRect(); S.tx=e.clientX-r.left; S.ty=e.clientY-r.top;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+});
+cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect(); S.tx=e.clientX-r.left; S.ty=e.clientY-r.top;
+});
+cv.addEventListener('pointerup',function(){ S.finger=false; });
+requestAnimationFrame(loop);
+window.__hams={S:S,start:start,end:end,get noise(){return S.noise;}};
+})();
+
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_hams_html.html",t="الصباع بيهمس";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>

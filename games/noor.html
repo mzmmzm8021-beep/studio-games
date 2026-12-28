@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>النور بيهرب من صباعك</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#04060c;color:#eaf1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;
+  padding:10px 12px;z-index:3;pointer-events:none;font-size:13px;font-weight:700}
+.hud span{background:rgba(8,12,22,.86);border:1px solid rgba(160,190,255,.3);border-radius:999px;padding:6px 12px}
+.hud b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff}
+#over{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;background:rgba(3,5,10,.93);padding:26px;text-align:center}
+#over.hide{display:none}
+#over h1{margin:0;font-size:28px}
+#over p{margin:0;color:#b9c9e6;font-size:14px;line-height:1.9;max-width:320px}
+#over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
+#btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
+</style>
+<meta property="og:title" content="النور بيهرب من صباعك"><meta property="og:description" content="العب النور بيهرب من صباعك على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_noor_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<div class="hud" id="hud">
+  <span>الوقت: <b id="time">45</b></span>
+  <span>فوانيس: <b id="jars">0/3</b></span>
+  <span>مستوى: <b id="lvl">1</b></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="over">
+  <h1>النور بيهرب من صباعك</h1>
+  <p>مش هتمسك النور — هتزقّه. حرّك صباعك حواليه وهو يهرب، ووصّله للفوانيس المطفية.</p>
+  <p style="font-size:13px;color:#8fa3c8">لو لمسته، بيتفرّق والوقت بيقل.</p>
+  <button id="btn">ابدأ</button>
+</div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), g=cv.getContext('2d');
+var elT=document.getElementById('time'), elJ=document.getElementById('jars'),
+    elL=document.getElementById('lvl'), over=document.getElementById('over'),
+    btn=document.getElementById('btn');
+var W=390,H=844,DPR=1;
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=Math.floor(cv.clientWidth||window.innerWidth);
+  H=Math.floor(cv.clientHeight||window.innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize); resize();
+
+var S={run:false,lvl:0,time:45,jars:[],walls:[],light:null,finger:{x:-999,y:-999,on:false},
+       parts:[],scatter:0,done:0,best:0,flash:0,shake:0};
+
+var LEVELS=[
+  { walls:[], jars:[[W*0.22,H*0.30],[W*0.78,H*0.30],[W*0.5,H*0.14]], spawn:[W*0.5,H*0.62] },
+  { walls:[[W*0.30,H*0.40,26,150],[W*0.62,H*0.22,26,150]],
+    jars:[[W*0.18,H*0.16],[W*0.82,H*0.16],[W*0.5,H*0.80]], spawn:[W*0.5,H*0.52] },
+  { walls:[[W*0.20,H*0.30,W*0.28,26],[W*0.52,H*0.52,W*0.28,26],[W*0.40,H*0.70,26,110]],
+    jars:[[W*0.16,H*0.14],[W*0.84,H*0.14],[W*0.5,H*0.90]], spawn:[W*0.5,H*0.40] }
+];
+
+function loadLevel(i){
+  var L=LEVELS[i%LEVELS.length];
+  S.walls=L.walls.map(function(w){ return {x:w[0],y:w[1],w:w[2],h:w[3]}; });
+  S.jars=L.jars.map(function(p){ return {x:p[0],y:p[1],r:26,lit:false}; });
+  S.light={x:L.spawn[0],y:L.spawn[1],vx:0,vy:0,r:17};
+  S.scatter=0; S.parts=[];
+  S.finger.x=-999; S.finger.y=-999; S.finger.on=false;
+  elJ.textContent='0/'+S.jars.length;
+}
+
+function scatterLight(){
+  S.scatter=1.3;
+  S.shake=1;
+  for(var i=0;i<26;i++){
+    var a=Math.random()*6.283, v=60+Math.random()*220;
+    S.parts.push({x:S.light.x,y:S.light.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.5+Math.random()*0.5,max:1,r:1.5+Math.random()*2.5});
+  }
+  S.light.vx=0; S.light.vy=0;
+  S.time=Math.max(0,S.time-4);
+}
+
+var R_FIELD=110, K=2400, DAMP=1.15, MAXV=620;
+
+function physics(dt){
+  var L=S.light, F=S.finger;
+  if(S.scatter>0){
+    S.scatter-=dt;
+    if(S.scatter<=0){ var lv=LEVELS[S.lvl%LEVELS.length]; L.x=lv.spawn[0]; L.y=lv.spawn[1]; L.vx=0; L.vy=0; }
+  } else if(F.on){
+    var dx=L.x-F.x, dy=L.y-F.y, d=Math.hypot(dx,dy)||1;
+    if(d<R_FIELD){
+      var f=K*(1-d/R_FIELD)/d;
+      L.vx+=dx*f*dt; L.vy+=dy*f*dt;
+    }
+    if(d < L.r+13){ scatterLight(); }
+  }
+  var damp=Math.exp(-DAMP*dt);
+  L.vx*=damp; L.vy*=damp;
+  var sp=Math.hypot(L.vx,L.vy);
+  if(sp>MAXV){ L.vx*=MAXV/sp; L.vy*=MAXV/sp; }
+  L.x+=L.vx*dt; L.y+=L.vy*dt;
+
+  // الحواف
+  if(L.x<L.r){ L.x=L.r; L.vx=Math.abs(L.vx)*0.8; }
+  if(L.x>W-L.r){ L.x=W-L.r; L.vx=-Math.abs(L.vx)*0.8; }
+  if(L.y<L.r+52){ L.y=L.r+52; L.vy=Math.abs(L.vy)*0.8; }
+  if(L.y>H-L.r-14){ L.y=H-L.r-14; L.vy=-Math.abs(L.vy)*0.8; }
+
+  // الجدران
+  for(var i=0;i<S.walls.length;i++){
+    var w=S.walls[i];
+    var nx=Math.max(w.x,Math.min(w.x+w.w,L.x)), ny=Math.max(w.y,Math.min(w.y+w.h,L.y));
+    var ddx=L.x-nx, ddy=L.y-ny, dd=Math.hypot(ddx,ddy);
+    if(dd<L.r){
+      if(dd<0.001){ L.y=w.y-L.r; L.vy=-Math.abs(L.vy)*0.75; continue; }
+      var ux=ddx/dd, uy=ddy/dd;
+      L.x=nx+ux*L.r; L.y=ny+uy*L.r;
+      var vn=L.vx*ux+L.vy*uy;
+      if(vn<0){ L.vx-=1.7*vn*ux; L.vy-=1.7*vn*uy; }
+    }
+  }
+
+  // الفوانيس
+  if(S.scatter<=0){
+    for(var j=0;j<S.jars.length;j++){
+      var jar=S.jars[j];
+      if(jar.lit) continue;
+      if(Math.hypot(L.x-jar.x,L.y-jar.y) < jar.r*0.85){
+        jar.lit=true; S.flash=1;
+        var lit=S.jars.filter(function(q){return q.lit;}).length;
+        elJ.textContent=lit+'/'+S.jars.length;
+        if(lit===S.jars.length){
+          S.lvl++; S.done++; S.time=Math.min(99,S.time+10);
+          elL.textContent=String(S.lvl+1);
+          loadLevel(S.lvl);
+        }
+        break;
+      }
+    }
+  }
+
+  for(var k=S.parts.length-1;k>=0;k--){
+    var p=S.parts[k];
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.96; p.vy*=0.96; p.life-=dt;
+    if(p.life<=0) S.parts.splice(k,1);
+  }
+  if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2.2);
+  if(S.shake>0) S.shake=Math.max(0,S.shake-dt*2.4);
+}
+
+function draw(now){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  var bg=g.createRadialGradient(W/2,H*0.45,60,W/2,H*0.45,Math.max(W,H)*0.8);
+  bg.addColorStop(0,'#0a1222'); bg.addColorStop(1,'#04060c');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  if(S.shake>0){ g.translate((Math.random()-0.5)*S.shake*9,(Math.random()-0.5)*S.shake*9); }
+
+  // الجدران
+  for(var i=0;i<S.walls.length;i++){
+    var w=S.walls[i];
+    g.fillStyle='#141d31'; g.strokeStyle='#2b3b5c'; g.lineWidth=2;
+    g.beginPath(); g.roundRect(w.x,w.y,w.w,w.h,8); g.fill(); g.stroke();
+  }
+
+  // حقل الصباع
+  if(S.finger.on){
+    g.beginPath(); g.arc(S.finger.x,S.finger.y,R_FIELD,0,7);
+    g.strokeStyle='rgba(120,160,255,.18)'; g.lineWidth=2; g.setLineDash([5,8]); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(S.finger.x,S.finger.y,15,0,7);
+    g.strokeStyle='rgba(150,190,255,.75)'; g.lineWidth=3; g.stroke();
+  }
+
+  // النور
+  if(S.scatter<=0 && S.light){
+    var L=S.light;
+    var lg=g.createRadialGradient(L.x,L.y,1,L.x,L.y,L.r*3.4);
+    lg.addColorStop(0,'rgba(255,255,235,.9)');
+    lg.addColorStop(0.22,'rgba(255,228,160,.5)');
+    lg.addColorStop(1,'rgba(255,200,110,0)');
+    g.fillStyle=lg; g.beginPath(); g.arc(L.x,L.y,L.r*3.4,0,7); g.fill();
+    g.beginPath(); g.arc(L.x,L.y,L.r,0,7); g.fillStyle='#fffdf2'; g.fill();
+    g.beginPath(); g.arc(L.x,L.y,L.r+5,0,7); g.strokeStyle='rgba(255,240,190,.5)'; g.lineWidth=1.5; g.stroke();
+  }
+
+  // الفوانيس
+  for(var j=0;j<S.jars.length;j++){
+    var jar=S.jars[j];
+    if(jar.lit){
+      var gl=g.createRadialGradient(jar.x,jar.y,2,jar.x,jar.y,jar.r*3.2);
+      gl.addColorStop(0,'rgba(255,214,140,.55)'); gl.addColorStop(1,'rgba(255,190,90,0)');
+      g.fillStyle=gl; g.beginPath(); g.arc(jar.x,jar.y,jar.r*3.2,0,7); g.fill();
+    }
+    g.beginPath(); g.arc(jar.x,jar.y,jar.r,0,7);
+    g.fillStyle=jar.lit?'#ffe9a8':'#0d1424';
+    g.strokeStyle=jar.lit?'#ffcf6b':'#33456b'; g.lineWidth=3; g.fill(); g.stroke();
+    if(!jar.lit){
+      g.beginPath(); g.arc(jar.x,jar.y,jar.r*0.45,0,7); g.fillStyle='#0a1120'; g.fill();
+    } else {
+      g.beginPath(); g.arc(jar.x,jar.y,jar.r-4,0,7);
+      var jg=g.createRadialGradient(jar.x,jar.y-4,1,jar.x,jar.y,jar.r);
+      jg.addColorStop(0,'rgba(255,236,190,.95)'); jg.addColorStop(1,'rgba(255,170,70,.15)');
+      g.fillStyle='#241605'; g.fill(); g.fillStyle=jg; g.fill();
+      g.beginPath(); g.arc(jar.x,jar.y,jar.r,0,7); g.strokeStyle='#ffcf6b'; g.lineWidth=4; g.stroke();
+    }
+  }
+
+  // شظايا
+  for(var k=0;k<S.parts.length;k++){
+    var p=S.parts[k];
+    g.globalAlpha=Math.max(0,p.life/p.max);
+    g.fillStyle='#ffd88a'; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill();
+  }
+  g.globalAlpha=1;
+
+  if(S.flash>0){ g.fillStyle='rgba(255,214,140,'+(S.flash*0.12)+')'; g.fillRect(0,0,W,H); }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.run){
+    S.time-=dt;
+    if(S.time<=0){ S.time=0; end(); }
+    elT.textContent=String(Math.ceil(S.time));
+    physics(dt);
+  }
+  draw(ts);
+}
+
+function start(){
+  S.run=true; S.lvl=0; S.done=0; S.time=45; S.parts=[]; S.flash=0; S.shake=0;
+  elT.textContent='45'; elL.textContent='1';
+  loadLevel(0);
+  over.classList.add('hide');
+  last=0;
+}
+function end(){
+  S.run=false;
+  if(S.done>S.best){ S.best=S.done; try{localStorage.setItem('noor_best',String(S.best));}catch(e){} }
+  over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+S.done+'</div>'+
+    '<p>فوانيس نوّرتها · أحسن: '+S.best+'</p><button id="btn">تاني</button>';
+  over.classList.remove('hide');
+  document.getElementById('btn').addEventListener('click',start);
+}
+btn.addEventListener('click',start);
+
+cv.addEventListener('pointerdown',function(e){
+  S.finger.on=true; var r=cv.getBoundingClientRect(); S.finger.x=e.clientX-r.left; S.finger.y=e.clientY-r.top;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+});
+cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect();
+  S.finger.x=e.clientX-r.left; S.finger.y=e.clientY-r.top;
+  if(e.buttons===0 && e.pointerType==='mouse') S.finger.on=true;
+});
+cv.addEventListener('pointerup',function(){ S.finger.on=false; });
+cv.addEventListener('pointercancel',function(){ S.finger.on=false; });
+
+try{ S.best=parseInt(localStorage.getItem('noor_best')||'0',10)||0; }catch(e){}
+requestAnimationFrame(loop);
+window.__noor={S:S,start:start,loadLevel:loadLevel,get lvl(){return S.lvl;}};
+})();
+
+</script>
+<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)">شارك 🔗</button><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_noor_html.html",t="النور بيهرب من صباعك";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك ✅";setTimeout(function(){b.textContent="شارك 🔗";},1800);}catch(e){b.textContent=u;}});})();</script></body>
+</html>
