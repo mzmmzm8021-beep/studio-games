@@ -225,16 +225,16 @@ for (const g of generated) {
   try { const h = await fsp.readFile('game-' + g.id + '.html', 'utf8'); scored.push({ file: 'game-' + g.id + '.html', title: g.title, kind: 'لعبة', key: g.id, ...mechScore(h) }); } catch (e) {}
 }
 for (const x of extra) {
-  try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', key: null, ...mechScore(h) }); } catch (e) {}
+  try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', key: x.file, ...mechScore(h) }); } catch (e) {}
 }
 scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
 const rowsHtml = scored.map((g, i) => {
   const weak = g.items.filter((it) => it.pts === 0).map((it) => it.name);
-  return '<tr><td>' + (i + 1) + '</td>' +
+  return '<tr><td>' + arNum(i + 1) + '</td>' +
     '<td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
-    '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + g.score + '</td>' +
-    '<td class="sc2">' + (mgrScore(g.key) != null ? mgrScore(g.key) : '—') + '</td>' +
+    '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
+    '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
     '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td></tr>';
 }).join('\n');
 const quality = `<!doctype html>
@@ -262,7 +262,7 @@ td a{display:flex;align-items:center;min-height:44px}
 <body>
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
-<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${avg}</b>المتوسط من ١٠٠ · ${scored.length} لعبة</p>
+<p class="sub">الفحص الآلي محسوب من كود كل لعبة: ٤٠ بوابة القواعد (من غير CDN + عنوان + viewport)، و١٠ لكل بند: شريط #hud، زرار بداية، عرض نتيجة (نقاط/مجموع/مللي/أحسن)، حفظ أحسن نتيجة، حلقة لعب، نهاية/وقت. <b class="big">${arNum(avg)}</b>المتوسط من ١٠٠ · ${arNum(scored.length)} لعبة</p>
 <table><thead><tr><th>#</th><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
