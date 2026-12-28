@@ -180,6 +180,22 @@ function reachable(from,to){
 try{ S.best=parseInt(localStorage.getItem('madi_best')||'0',10)||0; }catch(e){}
 elB.textContent=S.best;
 
+function moveStep(vx,vy){
+  var px0=S.p.x, py0=S.p.y;
+  var nx=px0+vx, ny=py0+vy;
+  if(!blockedAt(nx,ny)){ S.p.x=nx; S.p.y=ny; return; }
+  // انزلاق على الحيطة: نشيل الجزء العمودي ونسيب المماس
+  var nrm=wallNormal(px0+vx*2, py0+vy*2) || wallNormal(px0,py0);
+  if(nrm){
+    var dp=vx*nrm.x+vy*nrm.y;
+    var sx=vx-nrm.x*dp, sy=vy-nrm.y*dp;
+    if(!blockedAt(px0+sx,py0+sy)){ S.p.x=px0+sx; S.p.y=py0+sy; return; }
+    if(!blockedAt(px0+sx*0.4,py0+sy*0.4)){ S.p.x=px0+sx*0.4; S.p.y=py0+sy*0.4; return; }
+  }
+  // احتياطي: محور واحد
+  if(!blockedAt(nx,py0)) S.p.x=nx;
+  else if(!blockedAt(px0,ny)) S.p.y=ny;
+}
 var SPD=460;
 function update(dt){
   if(S.dead>0) return;
@@ -187,24 +203,9 @@ function update(dt){
   if(d>0.5){
     var step=Math.min(d, SPD*dt);
     var vx=dx/d*step, vy=dy/d*step;
-    var px0=S.p.x, py0=S.p.y;
-    var nx=px0+vx, ny=py0+vy;
-    if(!blockedAt(nx,ny)){ S.p.x=nx; S.p.y=ny; }
-    else {
-      // انزلاق على الحيطة: نشيل الجزء العمودي ونسيب المماس
-      var nrm=wallNormal(px0+vx*2, py0+vy*2) || wallNormal(px0,py0);
-      if(nrm){
-        var dp=vx*nrm.x+vy*nrm.y;
-        var sx=vx-nrm.x*dp, sy=vy-nrm.y*dp;
-        if(!blockedAt(px0+sx,py0+sy)){ S.p.x=px0+sx; S.p.y=py0+sy; }
-        else if(!blockedAt(px0+sx*0.4,py0+sy*0.4)){ S.p.x=px0+sx*0.4; S.p.y=py0+sy*0.4; }
-      }
-      // احتياطي: محور واحد
-      if(S.p.x===px0 && S.p.y===py0){
-        if(!blockedAt(nx,py0)) S.p.x=nx;
-        else if(!blockedAt(px0,ny)) S.p.y=ny;
-      }
-    }
+    // خطوات صغيرة: على الأجهزة البطيئة الخطوة الكبيرة بتعدّي الحيطة
+    var n=Math.max(1,Math.ceil(step/8));
+    for(var sub=0;sub<n;sub++) moveStep(vx/n,vy/n);
     var po=pushOut(S.p.x,S.p.y);
     if(po && !blockedAt(po.x,po.y)){ S.p.x=po.x; S.p.y=po.y; }
   }
