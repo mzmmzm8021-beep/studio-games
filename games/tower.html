@@ -63,7 +63,7 @@
 
   var TOTAL=45, BLOCK_H=26;
   var blocks=[], moving=null, dir=1, speed=140, score=0, lives=3, left=TOTAL,
-      running=false, last=0, secAcc=0, camY=0, camTarget=0, shake=0;
+      running=false, last=0, secAcc=0, camY=0, camTarget=0, shake=0, grace=0;
 
   function size(){
     dpr=Math.min(window.devicePixelRatio||1,2);
@@ -85,13 +85,14 @@
   function spawnMoving(){
     var top=blocks[blocks.length-1];
     var w=Math.max(34, top.w);
-    moving={ x:(Math.random()<0.5? -w : W), w:w, y:blocks.length*BLOCK_H };
+    moving={ x:(Math.random()<0.5? 0 : W-w), w:w, y:blocks.length*BLOCK_H };
+    grace=0.55;
     dir = moving.x < 0 ? 1 : -1;
     speed = 140 + blocks.length*7;
   }
 
   function place(){
-    if(!running || !moving) return;
+    if(!running || !moving || grace>0) return;
     var top=blocks[blocks.length-1];
     var a1=top.x, a2=top.x+top.w, b1=moving.x, b2=moving.x+moving.w;
     var lo=Math.max(a1,b1), hi=Math.min(a2,b2);
@@ -148,6 +149,7 @@
     secAcc+=dt;
     if(secAcc>=1){ secAcc=0; left--; tmEl.textContent=left; if(left<=0){ finish('خلص الوقت'); return; } }
     if(shake>0) shake=Math.max(0, shake-dt*3);
+    if(grace>0) grace=Math.max(0, grace-dt);
     if(camY < camTarget) camY = Math.min(camTarget, camY + 220*dt);
 
     if(moving){
