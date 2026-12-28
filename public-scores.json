@@ -1,6 +1,6 @@
 {
   "owner": "مدير منصة الألعاب",
-  "updated": "2026-12-28T15:46+02:00",
+  "updated": "2026-12-28T16:26+02:00",
   "surface": "https://mzmmzm8021-beep.github.io/studio-games/",
   "rule": "سطح رسمي واحد: فهرس GitHub Pages. link = مفتاح البناء (زي ما scripts/build.mjs بيقرا)، url = اللينك الرسمي اللي بيتفتح.",
   "games": [
@@ -123,6 +123,54 @@
       "score": 78,
       "tier": "template",
       "http": 200
+    },
+    {
+      "name": "الوتر",
+      "link": "games/watar.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/watar.html",
+      "score": 89,
+      "tier": "original",
+      "idea": "اسحب من المركز: كل ما الشد يزيد النقاط أسرع، ولو عدّيت الدايرة الوتر بيقطع",
+      "http": 200,
+      "evidence": "اتلعبت كاملة: ٢٤٨ نقطة قبل ما يقطع، «الوتر قطع · أحسن: 248»، watar_best=248"
+    },
+    {
+      "name": "باقي",
+      "link": "games/baqi.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/baqi.html",
+      "score": 88,
+      "tier": "original",
+      "idea": "احسب الباقي بنفسك (مش مكتوب) وكوّنه من أزرار الفلوس — ٣ مستويات + عميل يومي",
+      "http": 200,
+      "evidence": "اتلعبت: ٦ عملاء في ٧ ثواني → المستوى ١ خلص وفتح ٢، baqi_best=6 وbaqi_maxlv=2"
+    },
+    {
+      "name": "النور بيهرب من صباعك",
+      "link": "games/noor.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/noor.html",
+      "score": 84,
+      "tier": "original",
+      "idea": "النور بيهرب من صباعك؛ لمسه بيفرّقه والوقت بيقل — نوّر ٣ فوانيس",
+      "http": 200,
+      "evidence": "اتلعبت كاملة: ٤٥ ثانية، ٠ من ٣ فوانيس، «خلص الوقت» — قاسية"
+    },
+    {
+      "name": "الصباع بيهمس",
+      "link": "games/hams.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/hams.html",
+      "score": 84,
+      "tier": "original",
+      "idea": "إنت بتتحرك على قد ما تسمع: الحركة السريعة بتعمل صوت والوحوش بتسمعه",
+      "http": 200,
+      "evidence": "جرّبتين: سريعة → اتقبض عليا في ٢ ثانية؛ بطيئة ٣ بكسل كل ٠.٨ ث → عشت ٦٠ ثانية"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "ماضيك هو المستوى",
+      "link": "games/mady.html",
+      "reason": "اللينك ٤٠٤ — بيرجع صفحة شاعر مش لعبة (٣٣٤٩ بايت)",
+      "http": 404
     }
   ]
 }

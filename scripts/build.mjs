@@ -334,6 +334,16 @@ a.more{display:flex;align-items:center;justify-content:center;min-height:44px;te
   await fsp.writeFile('p/' + m.slug + '.html', page);
 }
 console.log('landing pages', manifest.length);
+// صفحات الهبوط القديمة (اسم اتغيّر) تتشال عشان ما تفضلش لينكات مكسورة
+try {
+  const keep = new Set(manifest.map((m) => m.slug + '.html'));
+  if (keep.size < 15) throw new Error('مانيفست صغير — مش هشيل حاجة');
+  for (const f of await fsp.readdir('p')) {
+    if (!f.endsWith('.html') || keep.has(f)) continue;
+    await fsp.unlink('p/' + f);
+    console.log('pruned stale landing', f);
+  }
+} catch (e) { console.log('prune skip', e.message); }
 
 // 7) زرار «شارك» في كل صفحة لعبة (بيشارك لينك الصفحة العامة اللي فيها صورة)
 const SHARE_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/p/';

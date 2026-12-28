@@ -13,10 +13,16 @@ const getText = async (p) => {
 const file = JSON.parse(await getText('./public-scores.json'));
 const html = await getText('./index.html');
 const cards = [...html.matchAll(/<a class="card" data-name="([^"]+)"[\s\S]{0,900}?<div class="play">/g)]
-  .map((m) => ({ title: m[1].trim(), score: (m[0].match(/درجة (\d+)/) || [])[1] }));
+  .map((m) => ({
+    title: m[1].trim(),
+    href: ((m[0].match(/href="\.\/([^"]+)"/) || [])[1] || '').replace(/^\.\//, ''),
+    score: (m[0].match(/درجة (\d+)/) || [])[1]
+  }));
 let ok = 0; const bad = [];
 for (const g of file.games || []) {
-  const c = cards.find((x) => x.title === g.name && x.score != null) || cards.find((x) => x.title === g.name);
+  const path = String(g.link || '').replace(/^\.\//, '');
+  const byLink = cards.find((x) => path && x.href === path) || cards.find((x) => path && g.url && String(g.url).endsWith(x.href));
+  const c = byLink || cards.find((x) => x.title === g.name && x.score != null) || cards.find((x) => x.title === g.name);
   if (!c) { bad.push(g.name + ': مفيش كارت'); continue; }
   if (Number(c.score) !== g.score) { bad.push(g.name + ': الكارت ' + c.score + ' والملف ' + g.score); continue; }
   ok++;
