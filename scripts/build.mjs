@@ -251,7 +251,7 @@ td a{display:flex;align-items:center;min-height:44px}
 .sc{font-weight:800;font-size:17px}
 .sc2{font-weight:800;font-size:17px;color:#9fb6ff}
 .good{color:#7fd1a8}.mid{color:#ffd166}.bad{color:#ff7b7b}
-.back{display:inline-block;margin-top:18px;background:#2f6bff;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:18px;background:#2f6bff;color:#fff;padding:10px 20px;border-radius:10px;font-weight:700;text-decoration:none}
 </style></head>
 <body>
 <h1>درجات الألعاب</h1>
