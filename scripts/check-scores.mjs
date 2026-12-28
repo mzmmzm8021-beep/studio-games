@@ -12,8 +12,8 @@ const getText = async (p) => {
 };
 const file = JSON.parse(await getText('./public-scores.json'));
 const html = await getText('./index.html');
-const cards = [...html.matchAll(/<div class="title">([^<]+)<\/div>([\s\S]{0,260}?)<div class="play">/g)]
-  .map((m) => ({ title: m[1].trim(), score: (m[2].match(/درجة (\d+)/) || [])[1] }));
+const cards = [...html.matchAll(/<a class="card" data-name="([^"]+)"[\s\S]{0,900}?<div class="play">/g)]
+  .map((m) => ({ title: m[1].trim(), score: (m[0].match(/درجة (\d+)/) || [])[1] }));
 let ok = 0; const bad = [];
 for (const g of file.games || []) {
   const c = cards.find((x) => x.title === g.name && x.score != null) || cards.find((x) => x.title === g.name);
