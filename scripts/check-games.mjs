@@ -8,6 +8,13 @@ const pages = [...new Set([...html.matchAll(/href="\.\/([^"]+\.html)"/g)].map((m
   .filter((p) => p !== 'quality.html' && p !== 'index.html');
 if (!pages.length) { console.log('مفيش صفحات ألعاب في الفهرس'); process.exit(1); }
 let ok = 0; const bad = [];
+// القاعدة #١٧: كل صفحة لازم يكون فيها دالة تنسيق الأرقام (مصدرها scripts/numfmt.js) مرة واحدة بالظبط
+const shimBad = [];
+for (const p of pages) {
+  const page = await readFile(p, 'utf8');
+  const n = (page.match(/data-numfmt/g) || []).length;
+  if (n !== 1) shimBad.push(p + ' (' + n + ')');
+}
 for (const p of pages) {
   try {
     const out = execFileSync(process.execPath, ['scripts/selfcheck.mjs', p], { encoding: 'utf8' });
@@ -20,4 +27,5 @@ for (const p of pages) {
   }
 }
 console.log(ok + '/' + pages.length + ' لعبة عدّت الفحص الذاتي ١٥/١٥' + (bad.length ? ' · مشاكل: ' + bad.join(' | ') : ' · صفر مشاكل'));
-if (bad.length) process.exit(1);
+if (shimBad.length) console.log('مشاكل في دالة الأرقام: ' + shimBad.join(' | '));
+if (bad.length || shimBad.length) process.exit(1);
