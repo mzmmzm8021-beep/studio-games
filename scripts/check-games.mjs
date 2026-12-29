@@ -1,0 +1,23 @@
+// يشغّل الفحص الذاتي (١٥ بند) على كل صفحة لعبة متلينكة من الفهرس — ويفشل لو أي لعبة ناقصة
+// الاستخدام: node scripts/check-games.mjs
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+
+const html = await readFile('index.html', 'utf8');
+const pages = [...new Set([...html.matchAll(/href="\.\/([^"]+\.html)"/g)].map((m) => m[1]))]
+  .filter((p) => p !== 'quality.html' && p !== 'index.html');
+if (!pages.length) { console.log('مفيش صفحات ألعاب في الفهرس'); process.exit(1); }
+let ok = 0; const bad = [];
+for (const p of pages) {
+  try {
+    const out = execFileSync(process.execPath, ['scripts/selfcheck.mjs', p], { encoding: 'utf8' });
+    const line = out.trim().split('\n').pop() || '';
+    if (/\b15\/15\b/.test(line)) ok++;
+    else bad.push(line || p);
+  } catch (e) {
+    const out = (e.stdout || '').trim().split('\n');
+    bad.push(out.pop() || p);
+  }
+}
+console.log(ok + '/' + pages.length + ' لعبة عدّت الفحص الذاتي ١٥/١٥' + (bad.length ? ' · مشاكل: ' + bad.join(' | ') : ' · صفر مشاكل'));
+if (bad.length) process.exit(1);

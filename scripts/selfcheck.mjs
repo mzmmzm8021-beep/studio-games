@@ -8,8 +8,10 @@ const size = Buffer.byteLength(s);
 const checks = [];
 const add = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: detail || '' });
 // وسوم المشاركة (meta) فيها لينكات صور معاينة مش مورد بيتحمّل في اللعبة — بتتشال قبل الفحص
-const body = s.replace(/<meta[^>]*>/gi, '');
-const ext = body.match(/(jsdelivr|unpkg|cdnjs|three\.min|three\.js|<script[^>]+src=|<link[^>]+href=|<img[^>]+src=["']https?:)/i);
+const body = s.replace(/<meta[^>]*>/gi, '')
+  .replace(/<link[^>]+rel=["'](?:canonical|alternate|prev|next)["'][^>]*>/gi, '');
+// المورد اللي بيتحمّل فعلاً بس هو اللي يهم: سكريبت/ستايل/صورة/خط/import — مش وسوم الميتا
+const ext = body.match(/(jsdelivr|unpkg|cdnjs|three\.min|three\.js|<script[^>]+src=|<link[^>]+href=["']https?:|<img[^>]+src=["']https?:|@import|<link[^>]+rel=["']stylesheet)/i);
 add('مفيش ملفات خارجية', !ext, ext ? 'لقيت: ' + ext[0] : '');
 add('عنوان <title>', /<title>[^<]{3,}<\/title>/.test(s));
 add('viewport للموبايل', /name="viewport"[^>]*width=device-width/.test(s));
