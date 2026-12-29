@@ -44,19 +44,26 @@ if (process.argv.includes('--pick')) {
 const src = process.argv[2] || '/tmp/play-raw.json';
 const raw = JSON.parse(await readFile(src, 'utf8'));
 const why = (x) => {
+  // لو المشغّل نفسه ماعرفش يلعب اللعبة (محتاجة سحب/إجابة صح) ده مش فشل للعبة — ده دورة مالهاش دليل
+  if (x.driver === 'cannot') return '';
   if (!x.started) return 'مااشتغلتش';
   if (!x.endScreen) return 'مفيش شاشة نهاية';
   if (!(x.score > 0)) return 'النتيجة فضلت صفر';
   if (x.errs > 0) return 'خطأ كونسول (' + x.errs + ')';
   return '';
 };
-const rows = raw.map((x) => ({ page: x.page, started: !!x.started, endScreen: !!x.endScreen, score: x.score || 0, errs: x.errs || 0, verdict: why(x) ? 'fail' : 'pass', why: why(x) }));
+const rows = raw.map((x) => {
+  const skipped = x.driver === 'cannot';
+  const reason = why(x);
+  return { page: x.page, started: !!x.started, endScreen: !!x.endScreen, score: x.score || 0, errs: x.errs || 0, verdict: skipped ? 'skip' : (reason ? 'fail' : 'pass'), why: skipped ? (x.note || 'المشغّل ماعرفش يلعبها') : reason };
+});
 const failed = rows.filter((r) => r.verdict === 'fail');
 const now = new Date().toISOString();
 for (const r of rows) if (r.verdict === 'pass') rot[r.page] = { at: now, h: await hashOf(r.page) };
 await writeFile(ROT, JSON.stringify(rot, null, 1) + '\n');
 await writeFile('play-sweep.json', JSON.stringify({ at: now, rows }, null, 1) + '\n');
 console.log('الدورات الكاملة — ' + rows.length + ' لعبة');
-for (const r of rows) console.log('  ' + (r.verdict === 'fail' ? '✗' : '·') + ' ' + r.page.padEnd(30) + ' نتيجة ' + String(r.score).padStart(3) + ' · ' + (r.verdict === 'fail' ? 'فشل: ' + r.why : 'عدّت'));
-console.log((rows.length - failed.length) + '/' + rows.length + ' عدّت' + (failed.length ? ' · فشلت: ' + failed.map((f) => f.page).join(' · ') : ' · صفر فشل'));
+for (const r of rows) console.log('  ' + (r.verdict === 'fail' ? '✗' : r.verdict === 'skip' ? '?' : '·') + ' ' + r.page.padEnd(30) + ' نتيجة ' + String(r.score).padStart(3) + ' · ' + (r.verdict === 'fail' ? 'فشل: ' + r.why : r.verdict === 'skip' ? 'اتخطّت: ' + r.why : 'عدّت'));
+const skipped = rows.filter((r) => r.verdict === 'skip');
+console.log((rows.length - failed.length - skipped.length) + '/' + rows.length + ' عدّت · ' + skipped.length + ' اتخطّت · ' + failed.length + ' فشلت' + (failed.length ? ': ' + failed.map((f) => f.page).join(' · ') : ''));
 if (failed.length) { for (const f of failed) console.log('لقطة مطلوبة: https://mzmmzm8021-beep.github.io/studio-games/' + f.page); process.exit(1); }

@@ -1,14 +1,32 @@
 {
- "at": "2026-12-29T21:58:06.187Z",
+ "at": "2026-12-29T22:55:38.240Z",
  "rows": [
   {
-   "page": "speed.html",
+   "page": "coach.html",
    "started": true,
    "endScreen": false,
    "score": 0,
-   "errs": 2,
-   "verdict": "fail",
-   "why": "مفيش شاشة نهاية"
+   "errs": 0,
+   "verdict": "skip",
+   "why": "الماتش محتاج سحب وشوت لمدة دقيقتين — المشغّل ماعرفش يسجّل"
+  },
+  {
+   "page": "game-my5v6ykg4lqoqr.html",
+   "started": true,
+   "endScreen": false,
+   "score": 2,
+   "errs": 0,
+   "verdict": "skip",
+   "why": "محتاجة سحب دايرة مستمر — ٢٤ سحب حقيقي وصلوا ٢م بس"
+  },
+  {
+   "page": "game-my5whszl1ilkes.html",
+   "started": false,
+   "endScreen": false,
+   "score": 0,
+   "errs": 0,
+   "verdict": "skip",
+   "why": "محتاجة دفع الفلوس الصح والتسليم — الضغط العشوائي خلّص الوقت"
   }
  ]
 }
