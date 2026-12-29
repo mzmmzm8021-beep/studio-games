@@ -273,7 +273,7 @@ try {
     + sw.length + ' صفحة · <b class="' + (failed.length ? 'bad' : 'good') + '">' + (sw.length - failed.length) + ' عدّت</b>'
     + (failed.length ? ' · ' + failed.length + ' فشلت: ' + failed.map((f) => nameOf(f.page)).join(' · ') : ' · صفر فشل')
     + '</p><table><thead><tr><th>اللعبة</th><th>عرض</th><th>تغطية</th><th>النتيجة</th></tr></thead><tbody>'
-    + sw.map((x) => '<tr><td style="white-space:nowrap">' + nameOf(x.page) + '</td><td class="sc2">' + x.bodyW + '</td><td class="sc2">' + Math.round(x.cover * 100) + '%</td><td class="' + (x.verdict === 'fail' ? 'bad' : 'good') + '">' + (x.verdict === 'fail' ? 'فشل' : 'عدّت') + '</td></tr>').join('')
+    + sw.map((x) => '<tr><td style="overflow-wrap:anywhere">' + nameOf(x.page) + '</td><td class="sc2" style="white-space:nowrap">' + x.bodyW + '</td><td class="sc2" style="white-space:nowrap">' + Math.round(x.cover * 100) + '%</td><td class="' + (x.verdict === 'fail' ? 'bad' : 'good') + '">' + (x.verdict === 'fail' ? 'فشل' : 'عدّت') + '</td></tr>').join('')
     + '</tbody></table>';
 } catch (e) { console.log('sweep skip', e.message); }
 
