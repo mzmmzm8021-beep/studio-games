@@ -24,18 +24,6 @@
   "key": "games/ink-color.html"
  },
  {
-  "file": "games/mady.html",
-  "title": "ماضيك هو المستوى",
-  "slug": "games_mady_html",
-  "key": "games/mady.html"
- },
- {
-  "file": "games/noor.html",
-  "title": "النور بيهرب من صباعك",
-  "slug": "games_noor_html",
-  "key": "games/noor.html"
- },
- {
   "file": "games/star-catch.html",
   "title": "اصطاد النجمة",
   "slug": "games_star_catch_html",
@@ -82,6 +70,18 @@
   "title": "باقي — احسب الفكة بإيدك",
   "slug": "games_baqi_html",
   "key": "games/baqi.html"
+ },
+ {
+  "file": "games/mady.html",
+  "title": "ماضيك هو المستوى",
+  "slug": "games_mady_html",
+  "key": "games/mady.html"
+ },
+ {
+  "file": "games/noor.html",
+  "title": "النور بيهرب من صباعك",
+  "slug": "games_noor_html",
+  "key": "games/noor.html"
  },
  {
   "file": "coach.html",

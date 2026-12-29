@@ -329,6 +329,8 @@ for (const m of manifest) {
 console.log('og tags', manifest.length);
 
 
+
+
 // 6) صفحة عامة لكل لعبة (لينك يتشارك + صورة معاينة + زرار لعب)
 await fsp.mkdir('p', { recursive: true });
 for (const m of manifest) {
@@ -453,3 +455,28 @@ for (const route of ['rank', 'account', 'write']) {
   await writeFile('shaer/' + route + '/index.html', html);
 }
 console.log('done');
+
+// 7) تنسيق الأرقام — بيتحقق آخر حاجة بعد ما كل الصفحات (بما فيها p/) بتتكتب
+// 5c) تنسيق الأرقام: نفس الدالة (scripts/numfmt.js) بتتحقن في كل صفحة — مصدر واحد، ومفيش رقم بيتكتب بإيده
+const numfmtSrc = await fsp.readFile('scripts/numfmt.js', 'utf8');
+const numfmtTag = '<script data-numfmt>' + numfmtSrc + '</script>';
+const htmlFiles = [];
+async function collectHtml(dir) {
+  for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+    if (dir === '.' && e.name === 'shaer') continue; // شاعر تطبيق مستقل — مش جزء من الألعاب
+    const p = dir === '.' ? e.name : dir + '/' + e.name;
+    if (e.isDirectory()) await collectHtml(p);
+    else if (e.name.endsWith('.html')) htmlFiles.push(p);
+  }
+}
+await collectHtml('.');
+let numInjected = 0;
+for (const f of htmlFiles) {
+  let html = await fsp.readFile(f, 'utf8');
+  const before = html;
+  html = html.replace(/<script data-numfmt>[\s\S]*?<\/script>\s*/g, '');
+  if (html.indexOf('</head>') >= 0) html = html.replace('</head>', numfmtTag + '</head>');
+  if (html !== before) { await fsp.writeFile(f, html); numInjected++; }
+}
+console.log('numfmt', numInjected, 'of', htmlFiles.length);

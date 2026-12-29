@@ -22,7 +22,61 @@ canvas{display:block;width:100%;height:100%}
 #btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mady_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"></head>
+<meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mady_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
+(function () {
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(v) {
+    if (v === null || v === undefined) return v;
+    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  window.arNum = arNum;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function allowed(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1 || SKIP[p.nodeName]) return false;
+    if (p.closest && p.closest('[data-keep-digits]')) return false;
+    return true;
+  }
+  function fixText(node) {
+    var t = node.nodeValue;
+    if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
+    node.nodeValue = arNum(t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { fixText(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    if (root.closest && root.closest('[data-keep-digits]')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) fixText(n);
+  }
+  // نص مرسوم على canvas (نتيجة/وقت جوه اللعبة) — بيتحوّل وقت الرسم نفسه
+  if (window.CanvasRenderingContext2D) {
+    var proto = CanvasRenderingContext2D.prototype;
+    ['fillText', 'strokeText'].forEach(function (k) {
+      var orig = proto[k];
+      if (!orig) return;
+      proto[k] = function (text) {
+        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+  function boot() {
+    walk(document.body || document.documentElement);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') fixText(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    });
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></head>
 <body>
 <div class="hud" id="hud">
   <span>نجوم: <b id="stars">0/3</b></span>

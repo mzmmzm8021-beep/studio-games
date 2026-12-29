@@ -19,7 +19,61 @@ td a{display:flex;align-items:center;min-height:44px}
 .sc2{font-weight:800;font-size:17px;color:#9fb6ff}
 .good{color:#7fd1a8}.mid{color:#ffd166}.bad{color:#ff7b7b}
 .back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:18px;background:#2f6bff;color:#fff;padding:10px 20px;border-radius:10px;font-weight:700;text-decoration:none}
-</style></head>
+</style><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
+(function () {
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(v) {
+    if (v === null || v === undefined) return v;
+    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  window.arNum = arNum;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function allowed(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1 || SKIP[p.nodeName]) return false;
+    if (p.closest && p.closest('[data-keep-digits]')) return false;
+    return true;
+  }
+  function fixText(node) {
+    var t = node.nodeValue;
+    if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
+    node.nodeValue = arNum(t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { fixText(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    if (root.closest && root.closest('[data-keep-digits]')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) fixText(n);
+  }
+  // نص مرسوم على canvas (نتيجة/وقت جوه اللعبة) — بيتحوّل وقت الرسم نفسه
+  if (window.CanvasRenderingContext2D) {
+    var proto = CanvasRenderingContext2D.prototype;
+    ['fillText', 'strokeText'].forEach(function (k) {
+      var orig = proto[k];
+      if (!orig) return;
+      proto[k] = function (text) {
+        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+  function boot() {
+    walk(document.body || document.documentElement);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') fixText(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    });
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></head>
 <body>
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
@@ -29,16 +83,16 @@ td a{display:flex;align-items:center;min-height:44px}
 <tr><td>٢</td><td><a href="./games/gen-game-my792avp.html">ردّ الفعل</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٧٩</td><td class="k">كامل</td></tr>
 <tr><td>٣</td><td><a href="./games/hams.html">الصباع بيهمس</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٤</td><td class="k">كامل</td></tr>
 <tr><td>٤</td><td><a href="./games/ink-color.html">لون الحبر</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٩٠</td><td class="k">كامل</td></tr>
-<tr><td>٥</td><td><a href="./games/mady.html">ماضيك هو المستوى</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٨</td><td class="k">كامل</td></tr>
-<tr><td>٦</td><td><a href="./games/noor.html">النور بيهرب من صباعك</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٤</td><td class="k">كامل</td></tr>
-<tr><td>٧</td><td><a href="./games/star-catch.html">اصطاد النجمة</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٧٨</td><td class="k">كامل</td></tr>
-<tr><td>٨</td><td><a href="./games/tower.html">برج</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٤</td><td class="k">كامل</td></tr>
-<tr><td>٩</td><td><a href="./games/watar.html">الوتر</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٩</td><td class="k">كامل</td></tr>
-<tr><td>١٠</td><td><a href="./race.html">سباق سيارات</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٧٩</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
-<tr><td>١١</td><td><a href="./memory.html">لعبة الذاكرة</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٨١</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
-<tr><td>١٢</td><td><a href="./puzzle.html">بازل ترتيب</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٨٠</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
-<tr><td>١٣</td><td><a href="./game-my5whszl1ilkes.html">فكة</a><div class="k">لعبة</div></td><td class="sc good">٩٤</td><td class="sc2">٩١</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
-<tr><td>١٤</td><td><a href="./games/baqi.html">باقي — احسب الفكة بإيدك</a><div class="k">إضافية</div></td><td class="sc good">٩٤</td><td class="sc2">٨٨</td><td class="k">ناقص: حجم ≤ 15 كيلو</td></tr>
+<tr><td>٥</td><td><a href="./games/star-catch.html">اصطاد النجمة</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٧٨</td><td class="k">كامل</td></tr>
+<tr><td>٦</td><td><a href="./games/tower.html">برج</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٤</td><td class="k">كامل</td></tr>
+<tr><td>٧</td><td><a href="./games/watar.html">الوتر</a><div class="k">إضافية</div></td><td class="sc good">١٠٠</td><td class="sc2">٨٩</td><td class="k">كامل</td></tr>
+<tr><td>٨</td><td><a href="./race.html">سباق سيارات</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٧٩</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
+<tr><td>٩</td><td><a href="./memory.html">لعبة الذاكرة</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٨١</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
+<tr><td>١٠</td><td><a href="./puzzle.html">بازل ترتيب</a><div class="k">قالب</div></td><td class="sc good">٩٤</td><td class="sc2">٨٠</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
+<tr><td>١١</td><td><a href="./game-my5whszl1ilkes.html">فكة</a><div class="k">لعبة</div></td><td class="sc good">٩٤</td><td class="sc2">٩١</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion)</td></tr>
+<tr><td>١٢</td><td><a href="./games/baqi.html">باقي — احسب الفكة بإيدك</a><div class="k">إضافية</div></td><td class="sc good">٩٤</td><td class="sc2">٨٨</td><td class="k">ناقص: حجم ≤ 15 كيلو</td></tr>
+<tr><td>١٣</td><td><a href="./games/mady.html">ماضيك هو المستوى</a><div class="k">إضافية</div></td><td class="sc good">٩٤</td><td class="sc2">٨٨</td><td class="k">ناقص: حجم ≤ 15 كيلو</td></tr>
+<tr><td>١٤</td><td><a href="./games/noor.html">النور بيهرب من صباعك</a><div class="k">إضافية</div></td><td class="sc good">٩٤</td><td class="sc2">٨٤</td><td class="k">ناقص: حجم ≤ 15 كيلو</td></tr>
 <tr><td>١٥</td><td><a href="./coach.html">كرة قدم - مدرب</a><div class="k">قالب</div></td><td class="sc mid">٨٨</td><td class="sc2">٧٨</td><td class="k">ناقص: احترام تقليل الحركة (reduced-motion) · حجم ≤ 15 كيلو</td></tr>
 <tr><td>١٦</td><td><a href="./speed.html">تحدي السرعة</a><div class="k">قالب</div></td><td class="sc mid">٨٨</td><td class="sc2">٨٣</td><td class="k">ناقص: حلقة لعب · احترام تقليل الحركة (reduced-motion)</td></tr>
 <tr><td>١٧</td><td><a href="./quiz.html">أسئلة كرة القدم</a><div class="k">قالب</div></td><td class="sc mid">٨٨</td><td class="sc2">٨٣</td><td class="k">ناقص: حلقة لعب · احترام تقليل الحركة (reduced-motion)</td></tr>
