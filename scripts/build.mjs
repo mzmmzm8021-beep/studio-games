@@ -327,7 +327,7 @@ scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
 const rowsHtml = scored.map((g, i) => {
   const weak = g.items.filter((it) => it.pts === 0).map((it) => it.name);
-  return '<tr><td>' + arNum(i + 1) + '</td>' +
+  return '<tr><td class="ix">' + arNum(i + 1) + '</td>' +
     '<td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
     '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
@@ -349,6 +349,7 @@ th{text-align:right;color:#8fa3c8;font-size:12px;font-weight:600;padding:6px 8px
 td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
 a{color:#cfe0f2;text-decoration:none}
 td a{display:flex;align-items:center;min-height:44px}
+.ix{font-size:16px;font-weight:800;color:#cbd5e1;font-variant-numeric:tabular-nums}/* ٥ في الأرقام الهندية بيتشبه بالصفر لو صغير (MISTAKES #52) */
 .k{font-size:11.5px;color:#7d8fb0;margin-top:3px}
 .sc{font-weight:800;font-size:17px}
 .sc2{font-weight:800;font-size:17px;color:#9fb6ff}
