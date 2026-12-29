@@ -60,6 +60,12 @@
   "key": "games/hams.html"
  },
  {
+  "file": "games/mohtaqeq.html",
+  "title": "المحقق — ذاكرة الشاهد",
+  "slug": "games_mohtaqeq_html",
+  "key": "games/mohtaqeq.html"
+ },
+ {
   "file": "games/watar.html",
   "title": "الوتر",
   "slug": "games_watar_html",
@@ -112,12 +118,6 @@
   "title": "ماضيك هو المستوى",
   "slug": "games_mady_html",
   "key": "games/mady.html"
- },
- {
-  "file": "games/mohtaqeq.html",
-  "title": "المحقق — ذاكرة الشاهد",
-  "slug": "games_mohtaqeq_html",
-  "key": "games/mohtaqeq.html"
  },
  {
   "file": "games/noor.html",
