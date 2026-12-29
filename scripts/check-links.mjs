@@ -16,5 +16,16 @@ for (const f of files) {
     if (!cands.some(c => existsSync(c))) { broken++; console.log('BROKEN', f.replace(root+'/',''), '->', u); }
   }
 }
+// لينك المشاركة (data-share-url) مش href ولا src — فكان بره أي فحص، ولو الـslug اتغير اللينك بيموت بصمت
+for (const f of files) {
+  const html = readFileSync(f,'utf8');
+  for (const m of html.matchAll(/data-share-url="([^"]+)"/g)) {
+    const u = m[1];
+    checked++;
+    if (!u.startsWith('https://mzmmzm8021-beep.github.io/studio-games/')) { broken++; console.log('SHARE-URL غريب', f.replace(root+'/',''), '->', u); continue; }
+    const target = join(root, u.replace('https://mzmmzm8021-beep.github.io/studio-games/',''));
+    if (!existsSync(target)) { broken++; console.log('BROKEN SHARE', f.replace(root+'/',''), '->', u); }
+  }
+}
 console.log(`checked ${checked} internal links in ${files.length} pages, broken ${broken}`);
 if (broken) process.exit(1);
