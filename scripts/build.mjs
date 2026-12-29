@@ -56,6 +56,13 @@ for (const [t] of TYPES) {
   const html = await get(STUDIO + '/t/' + t);
   await writeFile(t + '.html', html);
   console.log('tpl', t, html.length);
+  // إتاحة الكيبورد لأي منطقة لعب معمولة div (زي #tap في تحدي السرعة)
+  try {
+    let fixed = await (await import('node:fs/promises')).readFile(t + '.html', 'utf8');
+    const before = fixed;
+    fixed = fixed.replace(/<div id="(tap|area|play)"(?![^>]*tabindex)([^>]*)>/g, '<div id="$1"$2 tabindex="0" role="button">');
+    if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
+  } catch (e) { console.log('a11y skip', t, e.message); }
 }
 
 // 2) ألعاب متولّدة
@@ -386,7 +393,7 @@ for (const m of manifest) {
     const snippet = '<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px">' +
       '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">\u2302</a>' +
       '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px">شارك \ud83d\udd17</button></div>' +
-      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك \u2705";setTimeout(function(){b.textContent="شارك \ud83d\udd17";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||t.tagName!=="BUTTON")return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});<\/script>';
+      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك \u2705";setTimeout(function(){b.textContent="شارك \ud83d\udd17";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});<\/script>';
     if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
   } catch (e) { console.log('share skip', m.file, e.message); }
 }
