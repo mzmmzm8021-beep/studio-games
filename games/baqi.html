@@ -276,7 +276,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
       b.className='lv'; b.dataset.lv=lv;
       var locked=lv>S.maxLv;
       b.disabled=locked;
-      b.innerHTML='<span>'++NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
+      b.innerHTML='<span>'+NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
       elLevels.appendChild(b);
     }
     var d=document.createElement('button');
