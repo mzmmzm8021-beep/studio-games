@@ -336,7 +336,7 @@ scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
 const rowsHtml = scored.map((g, i) => {
   const weak = g.items.filter((it) => it.pts === 0).map((it) => it.name);
-  return '<tr><td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + ' · <b class="' + coverOf(g.file).cls + '">' + coverOf(g.file).txt + '</b></div></td>' +
+  return '<tr><td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div><div class="k"><b class="' + coverOf(g.file).cls + '">' + coverOf(g.file).txt + '</b></div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
     '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
     '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td>' +
