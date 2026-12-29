@@ -83,6 +83,8 @@
         if (bb.contains(c)) continue;
         var s2 = c.getBoundingClientRect();
         if (!s2.width || !s2.height) continue;
+        // ملعب بيملا الشاشة (زي «تحدي السرعة») مش زرار — تحريك الحبّة عشانه بيدخّلها نص الشاشة من غير فايدة
+        if (s2.width * s2.height > innerWidth * innerHeight * 0.55) continue;
         var ox = Math.min(r.right, s2.right) - Math.max(r.left, s2.left), oy = Math.min(r.bottom, s2.bottom) - Math.max(r.top, s2.top);
         if (ox > 4 && oy > 4) { off += 56; bb.style.bottom = (10 + off) + 'px'; return; }
       }
