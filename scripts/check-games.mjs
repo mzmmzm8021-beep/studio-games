@@ -2,6 +2,7 @@
 // الاستخدام: node scripts/check-games.mjs
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const html = await readFile('index.html', 'utf8');
 const pages = [...new Set([...html.matchAll(/href="\.\/([^"]+\.html)"/g)].map((m) => m[1]))]
@@ -28,6 +29,18 @@ for (const p of pages) {
   } catch (e) {
     const out = (e.stdout || '').trim().split('\n');
     bad.push(out.pop() || p);
+  }
+}
+// صورة معاينة افتراضية = اللعبة بلا صورة خاصة بيها
+const md5 = (buf) => createHash('md5').update(buf).digest('hex');
+let defHash = null;
+try { defHash = md5(await readFile('og/_default.png')); } catch (e) {}
+if (defHash) {
+  for (const p of pages) {
+    const slug = p.replace(/[^a-zA-Z0-9]/g, '_');
+    try {
+      if (md5(await readFile('og/' + slug + '.png')) === defHash) shimBad.push(p + ' صورة معاينة افتراضية');
+    } catch (e) { shimBad.push(p + ' مفيش صورة معاينة'); }
   }
 }
 console.log(ok + '/' + pages.length + ' لعبة عدّت الفحص الذاتي ١٥/١٥' + (bad.length ? ' · مشاكل: ' + bad.join(' | ') : ' · صفر مشاكل'));
