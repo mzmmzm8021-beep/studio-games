@@ -1,6 +1,15 @@
 {
- "at": "2026-12-29T22:55:38.240Z",
+ "at": "2026-12-29T22:58:41.699Z",
  "rows": [
+  {
+   "page": "game-my5whszl1ilkes.html",
+   "started": true,
+   "endScreen": true,
+   "score": 0,
+   "errs": 0,
+   "verdict": "fail",
+   "why": "النتيجة فضلت صفر"
+  },
   {
    "page": "coach.html",
    "started": true,
@@ -8,7 +17,7 @@
    "score": 0,
    "errs": 0,
    "verdict": "skip",
-   "why": "الماتش محتاج سحب وشوت لمدة دقيقتين — المشغّل ماعرفش يسجّل"
+   "why": "ماتش ~٢ دقيقة سحب وشوت"
   },
   {
    "page": "game-my5v6ykg4lqoqr.html",
@@ -17,16 +26,25 @@
    "score": 2,
    "errs": 0,
    "verdict": "skip",
-   "why": "محتاجة سحب دايرة مستمر — ٢٤ سحب حقيقي وصلوا ٢م بس"
+   "why": "سحب دايرة مستمر"
   },
   {
-   "page": "game-my5whszl1ilkes.html",
+   "page": "game-my5vb8e0l1ilx0.html",
    "started": false,
    "endScreen": false,
    "score": 0,
    "errs": 0,
    "verdict": "skip",
-   "why": "محتاجة دفع الفلوس الصح والتسليم — الضغط العشوائي خلّص الوقت"
+   "why": "لسه ماتجربش"
+  },
+  {
+   "page": "games/baqi.html",
+   "started": false,
+   "endScreen": false,
+   "score": 0,
+   "errs": 0,
+   "verdict": "skip",
+   "why": "لسه ماتجربش"
   }
  ]
 }

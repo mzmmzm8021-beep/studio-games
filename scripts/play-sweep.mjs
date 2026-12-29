@@ -11,6 +11,9 @@ import { createHash } from 'node:crypto';
 const ROT = 'play-rotation.json';
 let rot = {};
 try { rot = JSON.parse(await readFile(ROT, 'utf8')); } catch (e) {}
+// بروفايل الإدخال: من غير بروفايل مجرّب، الدورة بتتخطى بسبب مكتوب مش بتتحسب فشل
+let profiles = {};
+try { profiles = JSON.parse(await readFile('play-profiles.json', 'utf8')); } catch (e) {}
 
 // بصمة محتوى اللعبة نفسها: بنشيل ?v=<hex> بتاع الملفات المشتركة، لأن البناء بيعيد كتابة كل صفحة كل مرة
 // فمن غير كده كل لعبة تبان «اتغيّرت» كل ساعة والتدوير مايبقاش ليه معنى.
@@ -36,7 +39,11 @@ if (process.argv.includes('--pick')) {
     .sort((a, b) => ((rot[a] && rot[a].at) || '').localeCompare((rot[b] && rot[b].at) || '') || a.localeCompare(b));
   const pick = [...changed, ...rest.slice(0, n)];
   console.log('اللي بيتلعب الأسبوع ده (' + pick.length + '):');
-  for (const p of pick) console.log('  ' + p + (rot[p] && rot[p].at ? '  آخر دورة: ' + rot[p].at.slice(0, 10) : '  (عمرها ماتلعبتش دورة كاملة)') + (changed.includes(p) ? '  ← اتغيّر محتواها' : ''));
+  for (const p of pick) {
+    const pr = profiles[p];
+    const state = !pr ? 'مفيش بروفايل' : (pr.proven ? 'بروفايل مجرّب' : 'بروفايل مش مجرّب: ' + (pr.note || ''));
+    console.log('  ' + p + (rot[p] && rot[p].at ? '  آخر دورة: ' + rot[p].at.slice(0, 10) : '  (عمرها ماتلعبتش دورة كاملة)') + (changed.includes(p) ? '  ← اتغيّر محتواها' : '') + '  · ' + state);
+  }
   console.log('URL: https://mzmmzm8021-beep.github.io/studio-games/' + pick.join(' https://mzmmzm8021-beep.github.io/studio-games/'));
   process.exit(0);
 }

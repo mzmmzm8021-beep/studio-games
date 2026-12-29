@@ -1,0 +1,14 @@
+{
+ "game-my5whszl1ilkes.html": {
+  "kind": "coins",
+  "start": "#intro button",
+  "end": "تاني",
+  "minScore": 0,
+  "proven": true,
+  "note": "دورة كاملة حقيقية بالخسارة: الوقت خلص وظهرت شاشة «العميل زهق» (عملاء ٠ · أحسن ٧ · صفر خطأ كونسول). البروفايل بيلقط العملات ويجمع الباقي صح لحد ٠.٧٥ وبعدها بيعلق لأن أصغر عملة ١ — محتاج قاعدة «رجّع عملة من الطبق» عشان يكسب عميل."
+ },
+ "coach.html": { "kind": "match", "start": "#startBtn", "end": "العب تاني", "minScore": 1, "proven": false, "note": "ماتش ~٢ دقيقة بسحب وشوت على الكانفس — الضغط العشوائي مابيسجّلش" },
+ "game-my5v6ykg4lqoqr.html": { "kind": "spin", "start": "button", "end": "العب تاني", "minScore": 1, "proven": false, "note": "محتاج سحب دايرة مستمر: ٢٤ سحب حقيقي وصلوا ٢ متر" },
+ "game-my5vb8e0l1ilx0.html": { "kind": "canvas", "start": "#startBtn", "end": "العب تاني", "minScore": 1, "proven": false, "note": "لسه ماتجربش — كانفس بـpointerdown" },
+ "games/baqi.html": { "kind": "coins", "start": "button", "end": "العب تاني", "minScore": 1, "proven": false, "note": "أزرار عملات + تحقق — نفس فكرة فكة بس أزرار جاهزة" }
+}
