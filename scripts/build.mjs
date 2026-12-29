@@ -327,8 +327,7 @@ scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
 const rowsHtml = scored.map((g, i) => {
   const weak = g.items.filter((it) => it.pts === 0).map((it) => it.name);
-  return '<tr><td class="ix">' + arNum(i + 1) + '</td>' +
-    '<td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
+  return '<tr><td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
     '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
     '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td></tr>';
@@ -349,7 +348,6 @@ th{text-align:right;color:#8fa3c8;font-size:12px;font-weight:600;padding:6px 8px
 td{padding:10px 8px;border-bottom:1px solid #1b2440;vertical-align:top}
 a{color:#cfe0f2;text-decoration:none}
 td a{display:flex;align-items:center;min-height:44px}
-.ix{font-size:16px;font-weight:800;color:#cbd5e1;font-variant-numeric:tabular-nums}/* ٥ في الأرقام الهندية بيتشبه بالصفر لو صغير (MISTAKES #52) */
 .k{font-size:11.5px;color:#7d8fb0;margin-top:3px}
 .sc{font-weight:800;font-size:17px}
 .sc2{font-weight:800;font-size:17px;color:#9fb6ff}
@@ -360,7 +358,7 @@ td a{display:flex;align-items:center;min-height:44px}
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
 <p class="sub">الفحص الآلي محسوب من كود كل لعبة: ${MECH_TEXT}</p>
-<table><thead><tr><th>#</th><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
+<table><thead><tr><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
 <a class="back" href="./index.html">كل الألعاب</a>
