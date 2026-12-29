@@ -17,3 +17,4 @@ for (const f of files) {
   }
 }
 console.log(`checked ${checked} internal links in ${files.length} pages, broken ${broken}`);
+if (broken) process.exit(1);
