@@ -10,10 +10,14 @@ if (!pages.length) { console.log('مفيش صفحات ألعاب في الفهر
 let ok = 0; const bad = [];
 // القاعدة #١٧: كل صفحة لازم يكون فيها دالة تنسيق الأرقام (مصدرها scripts/numfmt.js) مرة واحدة بالظبط
 const shimBad = [];
+// ممنوع إيموجي كأيقونة: الخطوط اللي من غير إيموجي بترسمه مربع فاضي (MISTAKES #٣٢)
+const BANNED = ['\u{1F517}', '\u2302', '\u2705'];
 for (const p of pages) {
   const page = await readFile(p, 'utf8');
   const n = (page.match(/data-numfmt/g) || []).length;
   if (n !== 1) shimBad.push(p + ' (' + n + ')');
+  const hits = BANNED.filter((ch) => page.indexOf(ch) >= 0);
+  if (hits.length) shimBad.push(p + ' إيموجي: ' + hits.map((c) => 'U+' + c.codePointAt(0).toString(16)).join(','));
 }
 for (const p of pages) {
   try {
