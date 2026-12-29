@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>لعبة رد الفعل</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#f8fafc}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.hud{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 12px;background:#1e293b;border-bottom:1px solid #334155}
+.stats{display:flex;justify-content:space-around;align-items:baseline}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat span{font-size:12px;color:#94a3b8}
+.stat strong{font-size:26px;line-height:1;color:#38bdf8;font-variant-numeric:tabular-nums}
+.stat:first-child strong{color:#fbbf24}
+.stat:last-child strong{color:#a78bfa}
+.bar{height:6px;background:#334155;border-radius:99px;overflow:hidden;margin-top:12px}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa);border-radius:99px}
+#arena{flex:1 1 auto;position:relative;overflow:hidden}
+#target{position:absolute;display:none;border-radius:50%;background:radial-gradient(circle at 32% 30%,#7dd3fc 0%,#0ea5e9 45%,#0369a1 100%);box-shadow:0 0 0 6px rgba(56,189,248,.18),0 8px 28px rgba(14,165,233,.55)}
+#target.pop{animation:pop .18s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+#burst{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #fbbf24;border-radius:50%;pointer-events:none;opacity:0}
+#burst.go{animation:burst .35s ease-out forwards}
+@keyframes burst{from{transform:scale(.5);opacity:1}to{transform:scale(3.6);opacity:0}}
+#overlay{position:absolute;inset:0;z-index:10;background:rgba(15,23,42,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s}
+#overlay.show{opacity:1;pointer-events:auto}
+.card{width:100%;max-width:320px;background:#1e293b;border:1px solid #334155;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+h1{margin:0 0 10px;font-size:26px}
+p{margin:0 0 22px;font-size:15px;color:#94a3b8;line-height:1.7}
+#result{margin:0 0 22px;font-size:17px;color:#e2e8f0;line-height:1.9}
+#result b{color:#38bdf8;font-size:26px}
+.new{margin-top:10px;color:#fbbf24;font-weight:700;font-size:15px}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 8px 20px rgba(14,165,233,.35)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55}
+</style>
+<meta property="og:title" content="لعبة رد الفعل"><meta property="og:description" content="العب لعبة رد الفعل على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_gen_game_my8mv37t_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-my8mv37t.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-my8mv37t.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
+(function () {
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(v) {
+    if (v === null || v === undefined) return v;
+    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  window.arNum = arNum;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function allowed(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1 || SKIP[p.nodeName]) return false;
+    if (p.closest && p.closest('[data-keep-digits]')) return false;
+    return true;
+  }
+  function fixText(node) {
+    var t = node.nodeValue;
+    if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
+    node.nodeValue = arNum(t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { fixText(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    if (root.closest && root.closest('[data-keep-digits]')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) fixText(n);
+  }
+  // نص مرسوم على canvas (نتيجة/وقت جوه اللعبة) — بيتحوّل وقت الرسم نفسه
+  if (window.CanvasRenderingContext2D) {
+    var proto = CanvasRenderingContext2D.prototype;
+    ['fillText', 'strokeText'].forEach(function (k) {
+      var orig = proto[k];
+      if (!orig) return;
+      proto[k] = function (text) {
+        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+  function boot() {
+    walk(document.body || document.documentElement);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') fixText(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    });
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></head>
+<body>
+<div id="app">
+  <div class="hud" id="hud">
+    <div class="stats">
+      <div class="stat"><span>الوقت</span><strong id="time">30</strong></div>
+      <div class="stat"><span>النتيجة</span><strong id="score">0</strong></div>
+      <div class="stat"><span>الأحسن</span><strong id="best">0</strong></div>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+  </div>
+  <div id="arena">
+    <div id="target"></div>
+    <div id="burst"></div>
+  </div>
+  <div id="overlay" class="show">
+    <div class="card">
+      <h1 id="title">اختبر رد فعلك!</h1>
+      <p id="desc">اضغط الدايرة بأسرع ما يمكن قبل ما تختفي. عندك 30 ثانية.</p>
+      <div id="result" hidden></div>
+      <button id="btn">ابدأ</button>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+  const arena=document.getElementById('arena'),
+        target=document.getElementById('target'),
+        burstEl=document.getElementById('burst'),
+        elTime=document.getElementById('time'),
+        elScore=document.getElementById('score'),
+        elBest=document.getElementById('best'),
+        elFill=document.getElementById('fill'),
+        overlay=document.getElementById('overlay'),
+        title=document.getElementById('title'),
+        resultBox=document.getElementById('result'),
+        btn=document.getElementById('btn');
+
+  let best=0;
+  try{ best=parseInt(localStorage.getItem('react_best')||'0',10)||0; }catch(_){}
+  elBest.textContent=best;
+
+  let state='idle', score=0, r=36, cx=0, cy=0,
+      startT=0, raf=0, missTimer=0, activePointer=null;
+
+  function burst(x,y){
+    burstEl.style.left=x+'px'; burstEl.style.top=y+'px';
+    burstEl.classList.remove('go'); void burstEl.offsetWidth;
+    burstEl.classList.add('go');
+  }
+
+  function spawn(){
+    clearTimeout(missTimer);
+    const b=arena.getBoundingClientRect();
+    r=Math.max(26,Math.min(40,b.width*0.095));
+    const pad=r+16;
+    cx=pad+Math.random()*Math.max(1,b.width-pad*2);
+    cy=pad+Math.random()*Math.max(1,b.height-pad*2);
+    target.style.width=target.style.height=(r*2)+'px';
+    target.style.left=(cx-r)+'px';
+    target.style.top=(cy-r)+'px';
+    target.classList.remove('pop'); void target.offsetWidth;
+    target.classList.add('pop');
+    target.style.display='block';
+    missTimer=setTimeout(()=>{ if(state==='playing') spawn(); },Math.max(550,1050-score*7));
+  }
+
+  function checkHit(e){
+    if(state!=='playing') return;
+    const b=arena.getBoundingClientRect();
+    const dx=e.clientX-b.left-cx, dy=e.clientY-b.top-cy;
+    if(dx*dx+dy*dy<=(r+14)*(r+14)){
+      score++; elScore.textContent=score;
+      burst(cx,cy);
+      spawn();
+    }
+  }
+
+  arena.addEventListener('pointerdown',e=>{
+    e.preventDefault(); activePointer=e.pointerId; checkHit(e);
+  });
+  arena.addEventListener('pointermove',e=>{
+    if(activePointer===e.pointerId) checkHit(e);
+  });
+  arena.addEventListener('pointerup',e=>{
+    if(activePointer===e.pointerId) activePointer=null;
+  });
+  arena.addEventListener('pointercancel',e=>{
+    if(activePointer===e.pointerId) activePointer=null;
+  });
+
+  function loop(now){
+    if(state!=='playing') return;
+    const left=Math.max(0,30-(now-startT)/1000);
+    elTime.textContent=Math.ceil(left);
+    elFill.style.width=(left/30*100)+'%';
+    if(left<=0){ endGame(); return; }
+    raf=requestAnimationFrame(loop);
+  }
+
+  function startGame(){
+    score=0; elScore.textContent='0'; elTime.textContent='30';
+    elFill.style.width='100%'; target.style.display='none';
+    resultBox.hidden=true; overlay.classList.remove('show');
+    title.textContent='يلا!'; btn.textContent='...'; btn.disabled=true;
+    state='playing'; startT=performance.now();
+    spawn(); raf=requestAnimationFrame(loop);
+  }
+
+  function endGame(){
+    state='over'; cancelAnimationFrame(raf); clearTimeout(missTimer);
+    target.style.display='none'; btn.disabled=false; btn.textContent='العب تاني';
+    title.textContent='الوقت خلص!';
+    let isNew=false;
+    if(score>best){
+      best=score;
+      try{ localStorage.setItem('react_best',String(best)); }catch(_){}
+      elBest.textContent=best; isNew=true;
+    }
+    resultBox.hidden=false;
+    resultBox.innerHTML='نتيجتك: <b>'+score+'</b><br>أحسن نتيجة: <b>'+best+'</b>'+(isNew?'<div class="new">🌟 رقم قياسي جديد!</div>':'');
+    overlay.classList.add('show');
+  }
+
+  btn.addEventListener('click',startGame);
+})();
+</script>
+<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب" style="display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);padding:10px 14px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);padding:10px 16px;gap:6px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_gen_game_my8mv37t_html.html",t="لعبة رد الفعل";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);var L=document.getElementById("__shareLbl");if(L)L.textContent="اتنسخ";setTimeout(function(){if(L)L.textContent="شارك";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});</script></body>
+</html>
