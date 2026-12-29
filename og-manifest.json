@@ -54,6 +54,12 @@
   "key": "my5whszl1ilkes"
  },
  {
+  "file": "games/gen-game-my8mv37t.html",
+  "title": "لعبة رد الفعل",
+  "slug": "games_gen_game_my8mv37t_html",
+  "key": "games/gen-game-my8mv37t.html"
+ },
+ {
   "file": "games/hams.html",
   "title": "الصباع بيهمس",
   "slug": "games_hams_html",
@@ -108,16 +114,16 @@
   "key": "games/baqi.html"
  },
  {
-  "file": "games/gen-game-my8mv37t.html",
-  "title": "لعبة رد الفعل",
-  "slug": "games_gen_game_my8mv37t_html",
-  "key": "games/gen-game-my8mv37t.html"
- },
- {
   "file": "games/mady.html",
   "title": "ماضيك هو المستوى",
   "slug": "games_mady_html",
   "key": "games/mady.html"
+ },
+ {
+  "file": "games/mohtaqeq.html",
+  "title": "المحقق — ذاكرة الشاهد",
+  "slug": "games_mohtaqeq_html",
+  "key": "games/mohtaqeq.html"
  },
  {
   "file": "games/noor.html",

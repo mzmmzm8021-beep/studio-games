@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المحقق — ذاكرة الشاهد</title>
+<meta name="game-build" content="mohtaqeq-20261229a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{padding:10px 12px 96px;min-height:100vh}
+#hud{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;flex-wrap:wrap}
+#hud span{background:#131c31;border:1px solid #24304d;padding:7px 11px;border-radius:999px;min-height:34px;display:flex;align-items:center}
+#barWrap{margin:10px 0 12px;height:16px;background:#131c31;border:1px solid #24304d;border-radius:999px;overflow:hidden}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#60a5fa);transition:width .35s ease,background .35s ease}
+#bar.low{background:linear-gradient(90deg,#fbbf24,#f97316)}
+#bar.crit{background:linear-gradient(90deg,#f87171,#dc2626)}
+#scene{background:#0f1829;border:1px solid #24304d;border-radius:16px;padding:12px;margin-bottom:12px}
+#scene h1{font-size:17px;margin:0 0 6px}
+#scene p{margin:0 0 10px;color:#9fb2d4;font-size:13.5px;line-height:1.75}
+#facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:#16233d;border:1px solid #2b3b5c;border-radius:12px;padding:8px 11px;font-size:13px;transition:opacity .5s ease,filter .5s ease,transform .5s ease}
+.fact b{color:#ffd166;font-weight:800}
+.fact.gone{opacity:.12;filter:blur(3px) grayscale(1);transform:scale(.96)}
+.fact.gone b{color:#8fa3c8}
+#qbox{background:#0f1829;border:1px solid #24304d;border-radius:16px;padding:12px}
+#qtext{font-size:15.5px;font-weight:800;line-height:1.7;margin:0 0 10px}
+#opts{display:grid;gap:8px}
+#opts button{min-height:48px;text-align:right;background:#16233d;border:1px solid #2b3b5c;color:#e8eefc;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.5}
+#opts button:active{background:#1f2f4f}
+#opts button:disabled{opacity:.55}
+#fb{margin-top:10px;font-size:13.5px;line-height:1.7;color:#9fb2d4;min-height:20px}
+#over{position:fixed;inset:0;background:rgba(6,12,24,.96);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#over.hide{display:none}
+#over h2{font-size:24px;margin:0}
+#over p{margin:0;color:#9fb2d4;font-size:14px;line-height:1.8;max-width:330px}
+#over button{min-height:48px;border:0;border-radius:14px;padding:12px 28px;font-family:inherit;font-size:16px;font-weight:800;background:#2f6bff;color:#fff}
+#again{background:#22c55e;color:#04170c}
+#intro{position:fixed;inset:0;background:rgba(6,12,24,.97);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#intro.hide{display:none}
+#intro h1{font-size:26px;margin:0}
+#intro p{margin:0;color:#9fb2d4;font-size:14px;line-height:1.85;max-width:340px}
+#startBtn{min-height:52px;border:0;border-radius:16px;padding:14px 40px;font-family:inherit;font-size:17px;font-weight:800;background:#22c55e;color:#04170c}
+</style>
+<meta property="og:title" content="المحقق — ذاكرة الشاهد"><meta property="og:description" content="العب المحقق — ذاكرة الشاهد على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mohtaqeq_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
+(function () {
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function arNum(v) {
+    if (v === null || v === undefined) return v;
+    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  window.arNum = arNum;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function allowed(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1 || SKIP[p.nodeName]) return false;
+    if (p.closest && p.closest('[data-keep-digits]')) return false;
+    return true;
+  }
+  function fixText(node) {
+    var t = node.nodeValue;
+    if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
+    node.nodeValue = arNum(t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { fixText(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    if (root.closest && root.closest('[data-keep-digits]')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) fixText(n);
+  }
+  // نص مرسوم على canvas (نتيجة/وقت جوه اللعبة) — بيتحوّل وقت الرسم نفسه
+  if (window.CanvasRenderingContext2D) {
+    var proto = CanvasRenderingContext2D.prototype;
+    ['fillText', 'strokeText'].forEach(function (k) {
+      var orig = proto[k];
+      if (!orig) return;
+      proto[k] = function (text) {
+        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+  function boot() {
+    walk(document.body || document.documentElement);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') fixText(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    });
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></head>
+<body>
+<div id="hud">
+  <span>ذاكرة الشاهد: <b id="memTxt">١٠٠٪</b></span>
+  <span>سؤال: <b id="qno">١</b>/١٢</span>
+  <span>أحسن: <b id="best">—</b></span>
+</div>
+<div id="barWrap"><div id="bar"></div></div>
+
+<div id="scene">
+  <h1>غرفة ٣٠٦ — سليم عبد الرحمن</h1>
+  <p>الراجل لقيته مرمية أرضًا الساعة ١١:٤٠ بالليل. مفيش كسر في الباب، ومفيش حاجة اتقلبت. إنت عندك دقايق قليلة تسأله قبل ما ذاكرته تسيبك.</p>
+  <div id="facts">
+    <div class="fact" data-min="88">لون المعطف: <b>أحمر</b></div>
+    <div class="fact" data-min="72">الصوت اللي سمعه: <b>موسيقى</b></div>
+    <div class="fact" data-min="56">اللي كان معاه: <b>نبيل</b></div>
+    <div class="fact" data-min="40">الوقت: <b>١١:٤٠</b></div>
+    <div class="fact" data-min="24">الناقص: <b>ساعة الإيد</b></div>
+  </div>
+</div>
+
+<div id="qbox">
+  <p id="qtext"></p>
+  <div id="opts"></div>
+  <div id="fb"></div>
+</div>
+
+<div id="intro">
+  <h1>المحقق</h1>
+  <p>ذاكرة الشاهد هي كل حاجة عندك. كل سؤال بياخد منها، والسؤال الغلط بياخد أكتر — وكل ما تقل، تفصيلة بتضيع من قدامك للأبد.</p>
+  <p>١٢ سؤال · ٣ مشتبهين · إدانة واحدة. لو ذاكرته خلصت قبل ما تسأل، القضية بتتقفل بلا إدانة.</p>
+  <button id="startBtn">ابدأ التحقيق</button>
+</div>
+
+<div id="over" class="hide">
+  <h2 id="overTitle">خلصت</h2>
+  <p id="overText"></p>
+  <p id="overScore" style="color:#ffd166;font-weight:800"></p>
+  <div id="accuse" style="display:none">
+    <div id="suspects" style="display:grid;gap:8px;margin:8px 0 4px"></div>
+  </div>
+  <button id="again">تاني</button>
+</div>
+
+<script>
+(function(){
+  var QS = [
+    {q:'سألته: مين كان آخر واحد قعد معاك؟', o:['نبيل، أخويا','البواب فتحي','محدش، كنت لوحدي'], a:0, f:'نبيل كان آخر واحد قعد معاه — ده اللي ذاكرته لسه ماسكاه.'},
+    {q:'الساعة كام لما حسّ إن في حاجة غلط؟', o:['١١:٤٠','١٢:١٠','مش فاكر'], a:0, f:'١١:٤٠ — نفس وقت ما البواب لقاه.'},
+    {q:'إيه اللي كان لابسه؟', o:['معطف أحمر','جاكت أسود','قميص أبيض'], a:0, f:'المعطف الأحمر هو اللي خلّى البواب يشوفه من آخر السيب.'},
+    {q:'سمعت إيه قبل ما تحس بالضربة؟', o:['موسيقى عالية','صوت خناقة','باب بيتقفل'], a:0, f:'موسيقى عالية — اللي غطّت على أي صوت تاني.'},
+    {q:'كان في إيده حاجة؟', o:['ساعة الإيد','كوباية شاي','مفاتيح'], a:0, f:'كانت في إيده ساعة الإيد — ومحدش لقاها بعد كده.'},
+    {q:'إيه أول حاجة نسيتها؟', o:['صوت الموسيقى','لون المعطف','اسم البواب'], a:0, f:'الصوت كان أول حاجة راحت من ذاكرته.'},
+    {q:'الباب كان مقفول من جوه؟', o:['مقفول عادي','مفتوح','مش فاكر'], a:0, f:'مقفول عادي — يعني اللي دخل كان يعرف المكان.'},
+    {q:'حد من الجيران سمع حاجة؟', o:['هدى سمعت خطوتين','محدش سمع','سمعوا خناقة'], a:0, f:'هدى سمعت خطوتين، واحدة منهم بتجري.'},
+    {q:'الفلوس كانت في مكانها؟', o:['أيوه، مفيش حاجة اتاخدت','لأ، الدرج مفتوح','مش متأكد'], a:0, f:'الفلوس في مكانها — اللي جه كان عايز حاجة واحدة بس.'},
+    {q:'اللي جه كان بيلبس إيه في إيده؟', o:['ساعة غالية','مفيش حاجة','قفاز'], a:0, f:'مفيش حاجة في إيده — عشان كده مفيش أثر على الباب.'},
+    {q:'سألته: كان في حد بينتظرك بره؟', o:['أيوه، عربية واقفة','محدش','مش فاكر'], a:0, f:'عربية واقفة تحت — ومحدش شافها تتحرك بعد ١١:٤٠.'},
+    {q:'آخر حاجة قالها قبل ما يسكت؟', o:['«الساعة… نبيل»','«ساعدوني»','«مش هو»'], a:0, f:'آخر كلمة: «الساعة… نبيل».'}
+  ];
+  var MEM_MAX = 100, MEM_RIGHT = 6, MEM_WRONG = 15, TOTAL = QS.length;
+  var el = function(id){ return document.getElementById(id); };
+  var S = {i:0, mem:MEM_MAX, right:0, wrong:0, done:false, accused:false};
+  var facts = [].slice.call(document.querySelectorAll('#facts .fact'));
+  var ar = function(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('det_best') || '0', 10) || 0; } catch(e){ best = 0; }
+
+  function paintHud(){
+    el('memTxt').textContent = ar(S.mem) + '٪';
+    el('qno').textContent = ar(Math.min(S.i + 1, TOTAL));
+    el('best').textContent = best ? ar(best) : '—';
+    var bar = el('bar');
+    bar.style.width = Math.max(0, S.mem) + '%';
+    bar.className = S.mem <= 25 ? 'crit' : (S.mem <= 50 ? 'low' : '');
+    for (var k = 0; k < facts.length; k++){
+      var min = parseInt(facts[k].getAttribute('data-min'), 10);
+      if (S.mem < min) facts[k].classList.add('gone'); else facts[k].classList.remove('gone');
+    }
+  }
+  function factVisible(min){ return S.mem >= min; }
+
+  function renderQ(){
+    var q = QS[S.i];
+    el('qtext').textContent = q.q;
+    var box = el('opts');
+    box.innerHTML = '';
+    for (var k = 0; k < q.o.length; k++){
+      (function(idx){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = q.o[idx];
+        b.addEventListener('click', function(){ answer(idx); });
+        box.appendChild(b);
+      })(k);
+    }
+    el('fb').textContent = '';
+  }
+
+  function answer(idx){
+    if (S.done) return;
+    var q = QS[S.i];
+    var ok = idx === q.a;
+    var btns = el('opts').querySelectorAll('button');
+    for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
+    if (ok){ S.right++; S.mem -= MEM_RIGHT; el('fb').textContent = '✓ ' + q.f; }
+    else { S.wrong++; S.mem -= MEM_WRONG; el('fb').textContent = '✗ ذاكرته بقت أضعف — ' + q.f; }
+    if (S.mem < 0) S.mem = 0;
+    S.i++;
+    paintHud();
+    setTimeout(function(){
+      if (S.mem <= 0){ finish('memory'); return; }
+      if (S.i >= TOTAL){ finish('questions'); return; }
+      renderQ();
+    }, 950);
+  }
+
+  function finish(why){
+    S.done = true;
+    var score = S.right * 10 + S.mem;
+    if (score > best){ best = score; try { localStorage.setItem('det_best', String(best)); } catch(e){} }
+    paintHud();
+    el('overTitle').textContent = why === 'memory' ? 'ذاكرة الشاهد خلصت' : 'الأسئلة خلصت';
+    el('overText').textContent = why === 'memory'
+      ? 'قبل ما توصل لآخر سؤال، الراجل مبقاش فاكر حاجة. مفيش شهادة، ومفيش محضر.'
+      : 'جمعت ' + ar(S.right) + ' إجابة صح و' + ar(S.wrong) + ' غلط. باقي من ذاكرته ' + ar(S.mem) + '٪. دلوقتي إنت اللي بتقرر.';
+    el('overScore').textContent = 'نتيجتك: ' + ar(score) + ' · أحسن نتيجة: ' + ar(best);
+    if (why === 'questions'){ showAccuse(); } else { el('accuse').style.display = 'none'; el('again').style.display = ''; }
+    el('over').classList.remove('hide');
+  }
+
+  function showAccuse(){
+    el('accuse').style.display = '';
+    el('again').style.display = 'none';
+    var box = el('suspects');
+    box.innerHTML = '';
+    var people = ['نبيل — أخو الضحية', 'هدى — الجارة اللي سمعت', 'فتحي — البواب اللي لقاه'];
+    for (var k = 0; k < people.length; k++){
+      (function(idx){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = people[idx];
+        b.style.cssText = 'min-height:48px;border-radius:12px;border:1px solid #2b3b5c;background:#16233d;color:#e8eefc;font-family:inherit;font-size:14px;font-weight:700';
+        b.addEventListener('click', function(){ accuse(idx); });
+        box.appendChild(b);
+      })(k);
+    }
+  }
+
+  function accuse(idx){
+    if (S.accused) return;
+    S.accused = true;
+    var right = idx === 0;
+    var watch = factVisible(24);
+    var t, x;
+    if (!right){ t = 'إدانة غلط'; x = 'الراجل اللي ادّعيته معندوش لا دافع ولا أثر. القضية اتفتحت تاني بعد سنتين.'; }
+    else if (!watch){ t = 'عرفت الصح بس ماقدرتش تثبته'; x = 'نبيل هو اللي كان معاه، بس تفصيلة «ساعة الإيد» ضاعت من ذاكرة الشاهد — والمحضر بدونها ناقص. القضية اتقفلت بلا إدانة.'; }
+    else { t = 'إدانة صح'; x = 'نبيل كان آخر واحد معاه، والساعة كانت في إيد الضحية واختفت، والفلوس في مكانها. التفصيلة اللي فضلت في ذاكرته هي اللي ثبّتت القضية.'; }
+    el('overTitle').textContent = t;
+    el('overText').textContent = x;
+    el('accuse').style.display = 'none';
+    el('again').style.display = '';
+  }
+
+  function reset(){
+    S = {i:0, mem:MEM_MAX, right:0, wrong:0, done:false, accused:false};
+    el('over').classList.add('hide');
+    el('accuse').style.display = 'none';
+    el('again').style.display = '';
+    paintHud();
+    renderQ();
+  }
+
+  el('startBtn').addEventListener('click', function(){
+    el('intro').classList.add('hide');
+    reset();
+  });
+  el('again').addEventListener('click', reset);
+  paintHud();
+  renderQ();
+})();
+</script>
+<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب" style="display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);padding:10px 14px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);padding:10px 16px;gap:6px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><script>(function(){var u="https://mzmmzm8021-beep.github.io/studio-games/p/games_mohtaqeq_html.html",t="المحقق — ذاكرة الشاهد";var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);var L=document.getElementById("__shareLbl");if(L)L.textContent="اتنسخ";setTimeout(function(){if(L)L.textContent="شارك";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});</script></body>
+</html>
