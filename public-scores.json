@@ -1,6 +1,6 @@
 {
   "owner": "مدير منصة الألعاب",
-  "updated": "2026-12-29T18:39+02:00",
+  "updated": "2026-12-29T19:36+02:00",
   "surface": "https://mzmmzm8021-beep.github.io/studio-games/",
   "rule": "سطح رسمي واحد: فهرس GitHub Pages. link = مفتاح البناء (زي ما scripts/build.mjs بيقرا)، url = اللينك الرسمي اللي بيتفتح.",
   "games": [
@@ -219,11 +219,11 @@
       "name": "ظلّي — العدو هو اللي كنت فيه",
       "link": "games/zilli.html",
       "url": "https://mzmmzm8021-beep.github.io/studio-games/games/zilli.html",
-      "score": 87,
+      "score": 90,
       "tier": "original",
       "idea": "عدوّك هو مسارك نفسه قبل ٣ ثواني، والساحة بتصغر وتأخير الظل بيقل كل نقطة",
       "http": 200,
-      "evidence": "بعد إصلاح الساحة: ٨٥ نقطة في ٢٩ ثانية، «لمست نفسك القديمة · ٨٥ · أحسن ٨٥»، zilli_best=85 · gate 7/7",
+      "evidence": "بعد إصلاح الساحة والـHUD: ٨٥ نقطة في ٢٩ث، «لمست نفسك القديمة · ٨٥ · أحسن ٨٥»، zilli_best=85 · وبعد تصفير التخزين: HUD «أحسن ١» بيتحدّث أثناء اللعب واللعبة شغالة (over=false) · gate 7/7",
       "below_target": false
     }
   ],
