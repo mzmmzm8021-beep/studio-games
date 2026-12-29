@@ -102,7 +102,7 @@ function end(){
   state='ended';
   clearInterval(timer);
   target.style.display='none';
-  if(score>best){best=score;localStorage.setItem('rx_best',best);}
+  if(score>best){best=score;try{localStorage.setItem('rx_best',best);}catch(e){}/* التخزين ممكن يرمي في التصفح الخاص، والشاشة الأخيرة مايتقفلش */}
   render();
   title.textContent='انتهى الوقت!';
   msg.innerHTML='نتيجتك: <b style="color:#4ade80">'+score+'</b><br>أحسن نتيجة: <b style="color:#fbbf24">'+best+'</b>';

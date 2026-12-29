@@ -26,6 +26,12 @@ for (const p of pages) {
     if (+mm[1] < 60) shimBad.push(p + ' نص مثبّت تحت ' + mm[1] + 'px بيتغطّى بالحبّة');
   }
   const hits = BANNED.filter((ch) => page.indexOf(ch) >= 0);
+  // أي كتابة في التخزين لازم تكون جوه try: سفاري في التصفح الخاص بيرمي، والسطر اللي بعده مايتنفذش (شاشة النهاية بتقفل)
+  page.split('\n').forEach((ln, i) => {
+    if (ln.indexOf('localStorage.setItem') >= 0 && ln.indexOf('try') < 0) shimBad.push(p + ':' + (i + 1) + ' كتابة تخزين من غير try');
+  });
+  // أي AudioContext لازم يترجع لو معلّق: iOS بيسيبه معلّق يعنى صوت ساكت للأبد (باقي كانت الوحيدة الناقصة)
+  if (page.indexOf('AudioContext') >= 0 && page.indexOf("state==='suspended'") < 0 && page.indexOf('state=="suspended"') < 0) shimBad.push(p + ' AudioContext من غير resume');
   if (hits.length) shimBad.push(p + ' إيموجي: ' + hits.map((c) => 'U+' + c.codePointAt(0).toString(16)).join(','));
 }
 // الملف المشترك نفسه لازم يكون موجود وسليم — الفحص القديم كان بيقرا الكود من جوه الصفحة
