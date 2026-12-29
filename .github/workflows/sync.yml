@@ -20,6 +20,9 @@ jobs:
           node-version: '20'
       - name: build
         run: node scripts/build.mjs
+
+      - name: orphan pages
+        run: node scripts/check-orphans.mjs
       - name: og images
         run: |
           python3 -m pip install --quiet pillow || true
