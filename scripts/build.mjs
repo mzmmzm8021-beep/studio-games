@@ -301,6 +301,10 @@ for (const m of manifest) {
   const img = 'og/' + m.slug + '.png';
   try { await fsp.access(img); }
   catch (e) { try { await fsp.copyFile('og/_default.png', img); console.log('og fallback', m.slug); } catch (e2) {} }
+  // نفس الحكاية للصورة المصغّرة: مفيش صورة -> الافتراضية بدل صورة مكسورة على الكارت
+  const th = 'thumb/' + m.slug + '.jpg';
+  try { await fsp.access(th); }
+  catch (e) { try { await fsp.copyFile('thumb/_default.jpg', th); console.log('thumb fallback', m.slug); } catch (e2) {} }
 }
 const OG_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/og/';
 for (const m of manifest) {

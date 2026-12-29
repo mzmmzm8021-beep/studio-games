@@ -23,5 +23,19 @@ for (const m of manifest) {
   if (!dim || dim.w !== 1200 || dim.h !== 630) { bad.push(m.file + ': مقاس ' + (dim ? dim.w + 'x' + dim.h : 'مش PNG')); continue; }
   ok++;
 }
+// الصور المصغّرة اللي الكروت بتعرضها — لازم تكون موجودة وبترجّع 200
+let thOk = 0; const thBad = [];
+for (const m of manifest) {
+  const url = 'https://mzmmzm8021-beep.github.io/studio-games/thumb/' + m.slug + '.jpg';
+  try {
+    const r = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+    const t = r.headers.get('content-type') || '';
+    if (!r.ok) thBad.push(m.file + ': ' + r.status);
+    else if (!t.startsWith('image/jpeg')) thBad.push(m.file + ': نوع ' + t);
+    else thOk++;
+  } catch (e) { thBad.push(m.file + ': ' + e.message); }
+}
+console.log(thOk + '/' + manifest.length + ' صورة مصغّرة سليمة' + (thBad.length ? ' · مشاكل: ' + thBad.join(' | ') : ' · صفر مشاكل'));
+
 console.log(ok + '/' + manifest.length + ' صفحة ليها معاينة سليمة (وسوم + صورة 1200x630)' + (bad.length ? ' · مشاكل: ' + bad.join(' | ') : ' · صفر مشاكل'));
-if (bad.length) process.exit(1);
+if (bad.length || thBad.length) process.exit(1);
