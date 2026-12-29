@@ -11,7 +11,17 @@ concurrency:
   group: sync-studio
   cancel-in-progress: false
 jobs:
-  sync:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: verify — بناء + درجات + لينكات + يتيمة + فحص كل لعبة
+        run: node scripts/verify.mjs
+  publish:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,12 +31,6 @@ jobs:
       - name: build
         run: node scripts/build.mjs
 
-      - name: orphan pages
-        run: node scripts/check-orphans.mjs
-      - name: links
-        run: node scripts/check-links.mjs
-      - name: games selfcheck (15/15)
-        run: node scripts/check-games.mjs
       - name: og images
         run: |
           python3 -m pip install --quiet pillow || true

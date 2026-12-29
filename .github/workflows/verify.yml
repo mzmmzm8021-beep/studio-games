@@ -1,0 +1,19 @@
+name: verify
+# بوابة السيرفر: بتشتغل عند جيت هَب نفسه، مش على جهازي — فمفيش إعداد محلي بيعطّلها
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: verify — بناء + درجات + لينكات + يتيمة + فحص كل لعبة
+        run: node scripts/verify.mjs
