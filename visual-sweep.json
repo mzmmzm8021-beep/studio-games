@@ -1,27 +1,184 @@
 [
-{"page":"quality.html","bodyW":390,"cover":0.82,"verdict":"pass"},
-{"page":"race.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"coach.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"speed.html","bodyW":390,"cover":0.21,"verdict":"pass"},
-{"page":"memory.html","bodyW":390,"cover":0.82,"verdict":"pass"},
-{"page":"quiz.html","bodyW":390,"cover":0.3,"verdict":"pass"},
-{"page":"puzzle.html","bodyW":390,"cover":0.58,"verdict":"pass"},
-{"page":"words.html","bodyW":390,"cover":0.21,"verdict":"pass"},
-{"page":"games/baqi.html","bodyW":390,"cover":0.93,"verdict":"pass"},
-{"page":"games/big-fish.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/dafa.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/gen-game-my792avp.html","bodyW":390,"cover":0.16,"verdict":"fail"},
-{"page":"games/hams.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/ink-color.html","bodyW":390,"cover":0.31,"verdict":"pass"},
-{"page":"games/mady.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/mizan.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/mohtaqeq.html","bodyW":390,"cover":0.65,"verdict":"pass"},
-{"page":"games/noor.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/qofl.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/star-catch.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/tower.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/watar.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"games/zilli.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"game-my5v6ykg4lqoqr.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"game-my5vb8e0l1ilx0.html","bodyW":390,"cover":1,"verdict":"pass"},
-{"page":"game-my5whszl1ilkes.html","bodyW":390,"cover":0.55,"verdict":"pass"}]
+ {
+  "page": "quality.html",
+  "bodyW": 390,
+  "cover": 0.82,
+  "hasControl": 0,
+  "verdict": "pass"
+ },
+ {
+  "page": "race.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "coach.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "speed.html",
+  "bodyW": 390,
+  "cover": 0.21,
+  "hasControl": 0,
+  "verdict": "pass"
+ },
+ {
+  "page": "memory.html",
+  "bodyW": 390,
+  "cover": 0.82,
+  "hasControl": 0,
+  "verdict": "pass"
+ },
+ {
+  "page": "quiz.html",
+  "bodyW": 390,
+  "cover": 0.34,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "puzzle.html",
+  "bodyW": 390,
+  "cover": 0.58,
+  "hasControl": 0,
+  "verdict": "pass"
+ },
+ {
+  "page": "words.html",
+  "bodyW": 390,
+  "cover": 0.17,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/baqi.html",
+  "bodyW": 390,
+  "cover": 0.93,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/big-fish.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/dafa.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/gen-game-my792avp.html",
+  "bodyW": 390,
+  "cover": 0.16,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/hams.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/ink-color.html",
+  "bodyW": 390,
+  "cover": 0.31,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/mady.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/mizan.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/mohtaqeq.html",
+  "bodyW": 390,
+  "cover": 0.65,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/noor.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/qofl.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/star-catch.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/tower.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/watar.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "games/zilli.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "game-my5v6ykg4lqoqr.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "game-my5vb8e0l1ilx0.html",
+  "bodyW": 390,
+  "cover": 1,
+  "hasControl": 1,
+  "verdict": "pass"
+ },
+ {
+  "page": "game-my5whszl1ilkes.html",
+  "bodyW": 390,
+  "cover": 0.55,
+  "hasControl": 1,
+  "verdict": "pass"
+ }
+]
