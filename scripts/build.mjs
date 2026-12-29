@@ -226,7 +226,8 @@ await writeFile('index.html', index);
 // 4) صفحة الجودة — مقياس آلي
 const fsp = await import('node:fs/promises');
 // مواصفة الدرجة في مكان واحد — الفحص والنص اللي على الصفحة الاتنين بيتولدوا منها
-const SIZE_LIMIT_KB = 15;
+// سقف الحجم بقى ٦٠ كيلو لكود اللعبة نفسها (قرار المدير ٢٩ ديسمبر ٢:٥٤) — الكود المشترك بيتقاس لوحده في assets/studio.*
+const SIZE_LIMIT_KB = 60;
 const MECH_SPEC = [
   { name: 'بوابة القواعد (من غير CDN + عنوان + viewport)', max: 40, test: (s) => !/jsdelivr|three\.min|three\.js|unpkg|cdn\./i.test(s) && /<title>/.test(s) && /name="viewport"/.test(s) },
   { name: 'شريط #hud', max: 6, test: (s) => /id\s*=\s*["\']hud["\']/i.test(s) },
@@ -235,15 +236,20 @@ const MECH_SPEC = [
   { name: 'أحسن نتيجة محفوظة', max: 6, test: (s) => /localStorage/i.test(s) },
   { name: 'حلقة لعب', max: 6, test: (s) => /requestAnimationFrame|setInterval/i.test(s) },
   { name: 'نهاية/وقت', max: 6, test: (s) => /setTimeout|الوقت|timeLeft|timer/i.test(s) },
-  { name: 'أهداف لمس ≥٤٤px', max: 6, test: (s) => /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s) },
-  { name: 'مساحة آمنة للموبايل (safe-area)', max: 6, test: (s) => /safe-area-inset/i.test(s) },
+  { name: 'أهداف لمس ≥٤٤px', max: 6, shared: true, test: (s) => /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s) },
+  { name: 'مساحة آمنة للموبايل (safe-area)', max: 6, shared: true, test: (s) => /safe-area-inset/i.test(s) },
   { name: 'احترام تقليل الحركة (reduced-motion)', max: 6, test: (s) => /prefers-reduced-motion/i.test(s) },
   { name: 'حجم ≤ ' + SIZE_LIMIT_KB + ' كيلو', max: 6, test: (s) => s.length <= SIZE_LIMIT_KB * 1024 },
 ];
 
+// الستايل المشترك (assets/studio.css) بيتحمّل فعلاً في الصفحة اللي بتتلينك بيه، فبنندرج محتواه
+// في البنود اللي بتقيس CSS — من غير ما نضيفه لبند الحجم (الحجم بيتقاس على الصفحة نفسها بس)
+let SHARED_CSS = '';
+try { SHARED_CSS = await fsp.readFile('assets/studio.css', 'utf8'); } catch (e) {}
 function mechScore(html) {
   const s = String(html || '');
-  const items = MECH_SPEC.map((it) => ({ name: it.name, pts: it.test(s) ? it.max : 0, max: it.max }));
+  const shared = /assets\/studio\.css/.test(s) ? SHARED_CSS : '';
+  const items = MECH_SPEC.map((it) => ({ name: it.name, pts: it.test(it.shared ? s + shared : s) ? it.max : 0, max: it.max }));
   return { score: items.reduce((a, b) => a + b.pts, 0), items };
 }
 

@@ -1,9 +1,45 @@
 [
  {
+  "file": "games/big-fish.html",
+  "title": "سمكة كبيرة",
+  "slug": "games_big_fish_html",
+  "key": "games/big-fish.html"
+ },
+ {
+  "file": "games/gen-game-my792avp.html",
+  "title": "ردّ الفعل",
+  "slug": "games_gen_game_my792avp_html",
+  "key": "games/gen-game-my792avp.html"
+ },
+ {
+  "file": "games/ink-color.html",
+  "title": "لون الحبر",
+  "slug": "games_ink_color_html",
+  "key": "games/ink-color.html"
+ },
+ {
+  "file": "games/star-catch.html",
+  "title": "اصطاد النجمة",
+  "slug": "games_star_catch_html",
+  "key": "games/star-catch.html"
+ },
+ {
+  "file": "games/tower.html",
+  "title": "برج",
+  "slug": "games_tower_html",
+  "key": "games/tower.html"
+ },
+ {
   "file": "race.html",
   "title": "سباق سيارات",
   "slug": "race_html",
   "key": "tpl-race"
+ },
+ {
+  "file": "coach.html",
+  "title": "كرة قدم - مدرب",
+  "slug": "coach_html",
+  "key": "tpl-coach"
  },
  {
   "file": "memory.html",
@@ -18,34 +54,46 @@
   "key": "tpl-puzzle"
  },
  {
+  "file": "game-my5v6ykg4lqoqr.html",
+  "title": "دينامو",
+  "slug": "game_my5v6ykg4lqoqr_html",
+  "key": "my5v6ykg4lqoqr"
+ },
+ {
+  "file": "game-my5vb8e0l1ilx0.html",
+  "title": "قرب تاخد",
+  "slug": "game_my5vb8e0l1ilx0_html",
+  "key": "my5vb8e0l1ilx0"
+ },
+ {
   "file": "game-my5whszl1ilkes.html",
   "title": "فكة",
   "slug": "game_my5whszl1ilkes_html",
   "key": "my5whszl1ilkes"
  },
  {
-  "file": "games/big-fish.html",
-  "title": "سمكة كبيرة",
-  "slug": "games_big_fish_html",
-  "key": "games/big-fish.html"
+  "file": "games/baqi.html",
+  "title": "باقي — احسب الفكة بإيدك",
+  "slug": "games_baqi_html",
+  "key": "games/baqi.html"
  },
  {
-  "file": "games/ink-color.html",
-  "title": "لون الحبر",
-  "slug": "games_ink_color_html",
-  "key": "games/ink-color.html"
+  "file": "games/mohtaqeq.html",
+  "title": "المحقق — ذاكرة الشاهد",
+  "slug": "games_mohtaqeq_html",
+  "key": "games/mohtaqeq.html"
  },
  {
-  "file": "games/tower.html",
-  "title": "برج",
-  "slug": "games_tower_html",
-  "key": "games/tower.html"
+  "file": "games/noor.html",
+  "title": "النور بيهرب من صباعك",
+  "slug": "games_noor_html",
+  "key": "games/noor.html"
  },
  {
-  "file": "coach.html",
-  "title": "كرة قدم - مدرب",
-  "slug": "coach_html",
-  "key": "tpl-coach"
+  "file": "games/watar.html",
+  "title": "الوتر",
+  "slug": "games_watar_html",
+  "key": "games/watar.html"
  },
  {
   "file": "speed.html",
@@ -64,54 +112,6 @@
   "title": "كلمات عربية",
   "slug": "words_html",
   "key": "tpl-words"
- },
- {
-  "file": "games/gen-game-my792avp.html",
-  "title": "ردّ الفعل",
-  "slug": "games_gen_game_my792avp_html",
-  "key": "games/gen-game-my792avp.html"
- },
- {
-  "file": "games/mohtaqeq.html",
-  "title": "المحقق — ذاكرة الشاهد",
-  "slug": "games_mohtaqeq_html",
-  "key": "games/mohtaqeq.html"
- },
- {
-  "file": "games/star-catch.html",
-  "title": "اصطاد النجمة",
-  "slug": "games_star_catch_html",
-  "key": "games/star-catch.html"
- },
- {
-  "file": "game-my5v6ykg4lqoqr.html",
-  "title": "دينامو",
-  "slug": "game_my5v6ykg4lqoqr_html",
-  "key": "my5v6ykg4lqoqr"
- },
- {
-  "file": "game-my5vb8e0l1ilx0.html",
-  "title": "قرب تاخد",
-  "slug": "game_my5vb8e0l1ilx0_html",
-  "key": "my5vb8e0l1ilx0"
- },
- {
-  "file": "games/noor.html",
-  "title": "النور بيهرب من صباعك",
-  "slug": "games_noor_html",
-  "key": "games/noor.html"
- },
- {
-  "file": "games/watar.html",
-  "title": "الوتر",
-  "slug": "games_watar_html",
-  "key": "games/watar.html"
- },
- {
-  "file": "games/baqi.html",
-  "title": "باقي — احسب الفكة بإيدك",
-  "slug": "games_baqi_html",
-  "key": "games/baqi.html"
  },
  {
   "file": "games/hams.html",

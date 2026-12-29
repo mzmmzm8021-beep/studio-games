@@ -4,3 +4,8 @@
 #__homeBtn{padding:10px 14px}
 #__shareBtn{padding:10px 16px;cursor:pointer}
 #__navPill a:focus-visible,#__navPill button:focus-visible{outline:2px solid #7fd4ff;outline-offset:2px}
+
+/* احترام «تقليل الحركة»: أي أنيميشن/انتقال CSS بيتقفل. (الحركة المرسومة على canvas محتاجة دعم في اللعبة نفسها) */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
