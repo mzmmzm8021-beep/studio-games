@@ -36,12 +36,12 @@
   "coverage": "none"
  },
  "games/baqi.html": {
-  "kind": "coins",
+  "kind": "coins-buttons",
   "start": "button",
   "end": "العب تاني",
   "minScore": 1,
   "proven": false,
-  "note": "أزرار عملات + تحقق — نفس فكرة فكة بس أزرار جاهزة",
-  "coverage": "none"
+  "note": "بيتلعب فعلاً: ٦ عملاء اتَخدموا بضغطات حقيقية على أزرار الفئات، صفر خطأ كونسول. ناقص: تشغيل الدورة لحد شاشة النهاية.",
+  "coverage": "auto"
  }
 }
