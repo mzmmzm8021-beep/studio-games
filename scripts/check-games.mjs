@@ -19,8 +19,8 @@ for (const p of pages) {
   if (n !== 1) shimBad.push(p + ' (' + n + ')');
   // الكود المشترك بقى ملف واحد — كل صفحة لازم تتلينك بيه بمسار نسبي صح (مسار غلط = صفحة من غير أرقام ولا مشاركة)
   const P = '../'.repeat(p.split('/').length - 1);
-  if (page.indexOf('src="' + P + 'assets/studio.js"') < 0) shimBad.push(p + ' مش متلينك بالكود المشترك');
-  if (page.indexOf('href="' + P + 'assets/studio.css"') < 0) shimBad.push(p + ' مش متلينك بستايل الحبّة');
+  if (page.indexOf('src="' + P + 'assets/studio.js') < 0) shimBad.push(p + ' مش متلينك بالكود المشترك');
+  if (page.indexOf('href="' + P + 'assets/studio.css') < 0) shimBad.push(p + ' مش متلينك بستايل الحبّة');
   const hits = BANNED.filter((ch) => page.indexOf(ch) >= 0);
   if (hits.length) shimBad.push(p + ' إيموجي: ' + hits.map((c) => 'U+' + c.codePointAt(0).toString(16)).join(','));
 }

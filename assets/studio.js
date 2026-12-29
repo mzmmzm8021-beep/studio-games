@@ -76,7 +76,8 @@
       var bb = document.getElementById('__navPill');
       if (!bb || off >= 336) return;
       var r = bb.getBoundingClientRect();
-      var cs = document.querySelectorAll('button,a,input');
+      // الملاعب اللي من نوع div[role=button] (زي «تحدي السرعة») كانت مش داخلة الفحص، فالحبّة كانت بتغطيها
+      var cs = document.querySelectorAll('button,a,input,[role="button"],[tabindex]');
       for (var i = 0; i < cs.length; i++) {
         var c = cs[i];
         if (bb.contains(c)) continue;

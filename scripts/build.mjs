@@ -504,6 +504,10 @@ console.log('done');
 
 // 7) الكود المشترك: ملف واحد متخزّن (assets/studio.js + assets/studio.css) بيتحمّل مرة واحدة ويفضل في الكاش
 // الصفحة بتاخد تاجين صغيرين بس، ومفيش نسخة جوّه الصفحة — مصدر واحد لكل الصفحات
+// بصمة إصدار للملفات المشتركة — عشان أي تعديل فيها يوصل فورًا بدل ما الكاش يعرض القديم
+const ASSET_V = { js: '', css: '' };
+try { ASSET_V.js = '?v=' + createHash('md5').update(await readFile('assets/studio.js')).digest('hex').slice(0,8); } catch (e) {}
+try { ASSET_V.css = '?v=' + createHash('md5').update(await readFile('assets/studio.css')).digest('hex').slice(0,8); } catch (e) {}
 const htmlFiles = [];
 async function collectHtml(dir) {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
@@ -523,8 +527,8 @@ for (const f of htmlFiles) {
   const P = '../'.repeat(f.split('/').length - 1);
   html = html.replace(/<!--sa-->[\s\S]*?<!--\/sa-->\s*/g, '');
   html = html.replace(/<script data-numfmt>[\s\S]*?<\/script>\s*/g, '');
-  const css = html.indexOf('__navPill') >= 0 ? '<link rel="stylesheet" href="' + P + 'assets/studio.css">' : '';
-  const block = '<!--sa-->' + css + '<script src="' + P + 'assets/studio.js" data-numfmt></script><!--/sa-->';
+  const css = html.indexOf('__navPill') >= 0 ? '<link rel="stylesheet" href="' + P + 'assets/studio.css' + ASSET_V.css + '">' : '';
+  const block = '<!--sa-->' + css + '<script src="' + P + 'assets/studio.js' + ASSET_V.js + '" data-numfmt></script><!--/sa-->';
   if (html.indexOf('</head>') >= 0) html = html.replace('</head>', block + '</head>');
   if (html !== before) { await fsp.writeFile(f, html); numInjected++; }
 }
