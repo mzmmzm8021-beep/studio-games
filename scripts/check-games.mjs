@@ -68,6 +68,17 @@ for (const p of pages) {
 const md5 = (buf) => createHash('md5').update(buf).digest('hex');
 let defHash = null;
 try { defHash = md5(await readFile('og/_default.png')); } catch (e) {}
+// صورة الكارت (thumb) لازم تكون صورة اللعبة نفسها مش الافتراضية — الفحص القديم كان على og بس (MISTAKES #42)
+let thumbDef = null;
+try { thumbDef = md5(await readFile('thumb/_default.jpg')); } catch (e) {}
+if (thumbDef) {
+  for (const p of pages) {
+    const slug = p.replace(/[^a-zA-Z0-9]/g, '_');
+    try {
+      if (md5(await readFile('thumb/' + slug + '.jpg')) === thumbDef) shimBad.push(p + ' صورة الكارت افتراضية');
+    } catch (e) { shimBad.push(p + ' مفيش صورة كارت'); }
+  }
+}
 if (defHash) {
   for (const p of pages) {
     const slug = p.replace(/[^a-zA-Z0-9]/g, '_');
