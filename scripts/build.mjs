@@ -411,22 +411,23 @@ try {
 } catch (e) { console.log('prune skip', e.message); }
 
 // 7) زرار «شارك» في كل صفحة لعبة (بيشارك لينك الصفحة العامة اللي فيها صورة)
+// الكود المشترك (المنطق + الستايل) بقى ملف واحد متخزّن: assets/studio.js و assets/studio.css
+// الصفحة بتاخد الماركب بس (data-share-url/title) — المنطق كله في الملف المشترك
 const SHARE_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/p/';
+const HOME_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>';
+const SHARE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg>';
+const escAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 for (const m of manifest) {
   try {
     let html = await fsp.readFile(m.file, 'utf8');
-    // نشيل أي زرار مشاركة قديم ونسيبه يتحقن من جديد (عشان التحديثات توصل)
-    html = html.replace(/<div id="__navPill"[\s\S]*?<\/script>/, '');
-    html = html.replace(/<button id="__shareBtn"[\s\S]*?<\/script>/, '');
+    // نشيل أي نسخة قديمة (الشكل الجديد المعلّم، أو الشكل القديم اللي كان فيه سكريبت جوّه)
+    html = html.replace(/<!--pill-->[\s\S]*?<!--\/pill-->\s*/g, '');
+    html = html.replace(/<div id="__navPill"[\s\S]*?<\/script>\s*/g, '');
     const url = SHARE_BASE + m.slug + '.html';
     const homeHref = m.file.indexOf('games/') === 0 ? '../index.html' : 'index.html';
-    const pillCss = 'display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-    const HOME_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>';
-    const SHARE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg>';
-    const snippet = '<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px">' +
-      '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">' + HOME_SVG + '</a>' +
-      '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px;gap:6px">' + SHARE_SVG + '<span id="__shareLbl">شارك</span></button></div>' +
-      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);var L=document.getElementById("__shareLbl");if(L)L.textContent="اتنسخ";setTimeout(function(){if(L)L.textContent="شارك";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});<\/script>';
+    const snippet = '<!--pill--><div id="__navPill" data-share-url="' + escAttr(url) + '" data-share-title="' + escAttr(m.title) + '">' +
+      '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب">' + HOME_SVG + '</a>' +
+      '<button id="__shareBtn" type="button" aria-label="شارك اللعبة">' + SHARE_SVG + '<span id="__shareLbl">شارك</span></button></div><!--/pill-->';
     if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
   } catch (e) { console.log('share skip', m.file, e.message); }
 }
@@ -474,15 +475,14 @@ for (const route of ['rank', 'account', 'write']) {
 }
 console.log('done');
 
-// 7) تنسيق الأرقام — بيتحقق آخر حاجة بعد ما كل الصفحات (بما فيها p/) بتتكتب
-// 5c) تنسيق الأرقام: نفس الدالة (scripts/numfmt.js) بتتحقن في كل صفحة — مصدر واحد، ومفيش رقم بيتكتب بإيده
-const numfmtSrc = await fsp.readFile('scripts/numfmt.js', 'utf8');
-const numfmtTag = '<script data-numfmt>' + numfmtSrc + '</script>';
+// 7) الكود المشترك: ملف واحد متخزّن (assets/studio.js + assets/studio.css) بيتحمّل مرة واحدة ويفضل في الكاش
+// الصفحة بتاخد تاجين صغيرين بس، ومفيش نسخة جوّه الصفحة — مصدر واحد لكل الصفحات
 const htmlFiles = [];
 async function collectHtml(dir) {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
     if (e.name.startsWith('.') || e.name === 'node_modules') continue;
     if (dir === '.' && e.name === 'shaer') continue; // شاعر تطبيق مستقل — مش جزء من الألعاب
+    if (dir === '.' && e.name === 'assets') continue; // الملفات المشتركة نفسها
     const p = dir === '.' ? e.name : dir + '/' + e.name;
     if (e.isDirectory()) await collectHtml(p);
     else if (e.name.endsWith('.html')) htmlFiles.push(p);
@@ -493,8 +493,12 @@ let numInjected = 0;
 for (const f of htmlFiles) {
   let html = await fsp.readFile(f, 'utf8');
   const before = html;
+  const P = '../'.repeat(f.split('/').length - 1);
+  html = html.replace(/<!--sa-->[\s\S]*?<!--\/sa-->\s*/g, '');
   html = html.replace(/<script data-numfmt>[\s\S]*?<\/script>\s*/g, '');
-  if (html.indexOf('</head>') >= 0) html = html.replace('</head>', numfmtTag + '</head>');
+  const css = html.indexOf('__navPill') >= 0 ? '<link rel="stylesheet" href="' + P + 'assets/studio.css">' : '';
+  const block = '<!--sa-->' + css + '<script src="' + P + 'assets/studio.js" data-numfmt></script><!--/sa-->';
+  if (html.indexOf('</head>') >= 0) html = html.replace('</head>', block + '</head>');
   if (html !== before) { await fsp.writeFile(f, html); numInjected++; }
 }
-console.log('numfmt', numInjected, 'of', htmlFiles.length);
+console.log('shared assets', numInjected, 'of', htmlFiles.length);

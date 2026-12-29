@@ -11,7 +11,7 @@ const add = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: detail |
 const body = s.replace(/<meta[^>]*>/gi, '')
   .replace(/<link[^>]+rel=["'](?:canonical|alternate|prev|next)["'][^>]*>/gi, '');
 // المورد اللي بيتحمّل فعلاً بس هو اللي يهم: سكريبت/ستايل/صورة/خط/import — مش وسوم الميتا
-const ext = body.match(/(jsdelivr|unpkg|cdnjs|three\.min|three\.js|<script[^>]+src=|<link[^>]+href=["']https?:|<img[^>]+src=["']https?:|@import|<link[^>]+rel=["']stylesheet)/i);
+const ext = body.match(/(jsdelivr|unpkg|cdnjs|three\.min|three\.js|<script[^>]+src=["'](?:https?:)?\/\/|<link[^>]+href=["']https?:|<img[^>]+src=["']https?:|@import|<link[^>]+rel=["']stylesheet[^>]*href=["'](?:https?:)?\/\/)/i);
 add('مفيش ملفات خارجية', !ext, ext ? 'لقيت: ' + ext[0] : '');
 add('عنوان <title>', /<title>[^<]{3,}<\/title>/.test(s));
 add('viewport للموبايل', /name="viewport"[^>]*width=device-width/.test(s));
@@ -35,7 +35,7 @@ for (const code of inline) {
 add('كل سكريبت داخلي سليم', !badScript, badScript);
 // صفحة اللعبة لازم يبقى فيها طريق رجوع للفهرس + حبّة بتتحرك لو غطّت زر
 add('طريق رجوع للفهرس', /id="__homeBtn"[^>]*href="[^"]*index\.html"/.test(s));
-add('حبّة ثابتة بتتجنّب الأزرار', /__navPill/.test(s) && /Math\.min\(r\.right/.test(s), 'فحص نصي');
+add('حبّة ثابتة بتتجنّب الأزرار', /__navPill/.test(s) && (/Math\.min\(r\.right/.test(s) || /assets\/studio\.js/.test(s)), 'فحص نصي');
 const okN = checks.filter((c) => c.ok).length;
 const score = Math.round((okN / checks.length) * 100);
 for (const c of checks) console.log((c.ok ? '✓' : '✗') + ' ' + c.name + (c.detail ? '  (' + c.detail + ')' : ''));
