@@ -12,12 +12,6 @@
   "key": "games/gen-game-my792avp.html"
  },
  {
-  "file": "games/hams.html",
-  "title": "الصباع بيهمس",
-  "slug": "games_hams_html",
-  "key": "games/hams.html"
- },
- {
   "file": "games/ink-color.html",
   "title": "لون الحبر",
   "slug": "games_ink_color_html",
@@ -34,12 +28,6 @@
   "title": "برج",
   "slug": "games_tower_html",
   "key": "games/tower.html"
- },
- {
-  "file": "games/watar.html",
-  "title": "الوتر",
-  "slug": "games_watar_html",
-  "key": "games/watar.html"
  },
  {
   "file": "race.html",
@@ -66,22 +54,16 @@
   "key": "my5whszl1ilkes"
  },
  {
-  "file": "games/baqi.html",
-  "title": "باقي — احسب الفكة بإيدك",
-  "slug": "games_baqi_html",
-  "key": "games/baqi.html"
+  "file": "games/hams.html",
+  "title": "الصباع بيهمس",
+  "slug": "games_hams_html",
+  "key": "games/hams.html"
  },
  {
-  "file": "games/mady.html",
-  "title": "ماضيك هو المستوى",
-  "slug": "games_mady_html",
-  "key": "games/mady.html"
- },
- {
-  "file": "games/noor.html",
-  "title": "النور بيهرب من صباعك",
-  "slug": "games_noor_html",
-  "key": "games/noor.html"
+  "file": "games/watar.html",
+  "title": "الوتر",
+  "slug": "games_watar_html",
+  "key": "games/watar.html"
  },
  {
   "file": "coach.html",
@@ -108,15 +90,33 @@
   "key": "tpl-words"
  },
  {
+  "file": "game-my5v6ykg4lqoqr.html",
+  "title": "دينامو",
+  "slug": "game_my5v6ykg4lqoqr_html",
+  "key": "my5v6ykg4lqoqr"
+ },
+ {
   "file": "game-my5vb8e0l1ilx0.html",
   "title": "قرب تاخد",
   "slug": "game_my5vb8e0l1ilx0_html",
   "key": "my5vb8e0l1ilx0"
  },
  {
-  "file": "game-my5v6ykg4lqoqr.html",
-  "title": "دينامو",
-  "slug": "game_my5v6ykg4lqoqr_html",
-  "key": "my5v6ykg4lqoqr"
+  "file": "games/baqi.html",
+  "title": "باقي — احسب الفكة بإيدك",
+  "slug": "games_baqi_html",
+  "key": "games/baqi.html"
+ },
+ {
+  "file": "games/mady.html",
+  "title": "ماضيك هو المستوى",
+  "slug": "games_mady_html",
+  "key": "games/mady.html"
+ },
+ {
+  "file": "games/noor.html",
+  "title": "النور بيهرب من صباعك",
+  "slug": "games_noor_html",
+  "key": "games/noor.html"
  }
 ]

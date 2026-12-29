@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>باقي — احسب الفكة بإيدك</title>
+<meta name="game-build" content="baqi-20261229a">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
@@ -25,16 +26,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
 #gap{flex:1;display:flex;align-items:center;justify-content:center;color:#5d7096;font-size:14px;font-weight:600;letter-spacing:.2px}
 #counter .tot{position:absolute;top:8px;right:12px;font-size:13px;color:#8fa3c8}
 #clr{position:absolute;top:6px;left:10px;background:#1b2a45;border:1px solid #35507e;color:#cfe0ff;
-  border-radius:11px;padding:8px 14px;min-height:44px;min-width:44px;font-family:inherit;font-size:13px;font-weight:700}
+  border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;font-weight:700}
 #counter .tot b{direction:ltr;unicode-bidi:isolate;color:#2ee6a8;font-size:17px}
 #till{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.money{border:0;border-radius:12px;padding:10px 0;min-height:44px;font-family:inherit;font-weight:800;font-size:17px;
+.money{border:0;border-radius:12px;padding:10px 0;font-family:inherit;font-weight:800;font-size:17px;
   direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#08111f}
 .money:active{transform:translateY(1px)}
 .m200{background:#c084fc}.m100{background:#60a5fa}.m50{background:#34d399}
 .m20{background:#fbbf24}.m10{background:#f472b6}.m5{background:#a3e635}
 .m1{background:#e2e8f0}.m05{background:#cbd5e1}
-#daily{min-height:44px}
 .chip{background:#1b2a45;border:1px solid #35507e;border-radius:10px;padding:6px 10px;
   font-weight:800;direction:ltr;unicode-bidi:isolate;color:#eaf1ff;font-size:15px}
 #over{position:fixed;inset:0;background:rgba(4,7,14,.94);z-index:9;display:flex;flex-direction:column;
@@ -58,7 +58,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
 #over .big{font-size:46px;font-weight:800;color:#ffd166;direction:ltr}
 #btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .12s}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta property="og:title" content="باقي — احسب الفكة بإيدك"><meta property="og:description" content="العب باقي — احسب الفكة بإيدك على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_baqi_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/baqi.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/baqi.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
 (function () {
@@ -139,7 +138,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
 <div id="over">
   <div id="menuBox">
     <h1>باقي</h1>
-    <p>العميل بيدفع ورقة كبيرة، وإنت لازم تحسب الباقي بنفسك (مش مكتوب لك) وتكوّنه بالمليم من غير ما تزوّد.</p>
+    <p>العميل بيدفع ورقة كبيرة، وإنت لازم ترجّعله الباقي بالمليم من غير ما تزوّد.</p>
     <div id="levels"></div>
     <p id="goalTxt" style="font-size:13px;color:#8fa3c8"></p>
   </div>
@@ -162,8 +161,8 @@ var elT=document.getElementById('time'), elS=document.getElementById('served'),
 var S={running:false,served:0,best:0,time:60,price:0,paid:0,total:0,items:[],miss:0,
        level:1,daily:false,maxLv:1,goal:6};
 try{
-  S.best=parseInt(localStorage.getItem('baqi_best')||'0',10)||0;
-  S.maxLv=parseInt(localStorage.getItem('baqi_maxlv')||'1',10)||1;
+  S.best=parseInt(localStorage.getItem('fakka_best')||'0',10)||0;
+  S.maxLv=parseInt(localStorage.getItem('fakka_maxlv')||'1',10)||1;
 }catch(e){}
 elB.textContent=S.best;
 
@@ -178,7 +177,8 @@ function newCustomer(){
   var lv=S.level, items=[], price=0, paid=0;
   if(S.daily && S.served===0){
     var seed=today().split('-').reduce(function(a,b){return a+parseInt(b,10);},0);
-    price=Math.floor((2000+(seed*137)%9000)/50)*50+50;      // ٥٠ قرش — أصغر عملة في الدرج ٠٫٥٠
+    var SMALL=DEN[DEN.length-1];   // أصغر عملة في الدرج — مش رقم ثابت
+    price=Math.floor((2000+(seed*137)%9000)/SMALL)*SMALL+SMALL;
     items=[price]; lv=3;
   } else if(lv===1){
     price=genItem(12000); items=[price];
@@ -265,7 +265,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
   var elLevels=document.getElementById('levels'), elGoal=document.getElementById('goalTxt'),
       menuBox=document.getElementById('menuBox'), endBox=document.getElementById('endBox');
 
-  function dailyDone(){ try{ return localStorage.getItem('baqi_daily')===F.today(); }catch(e){ return false; } }
+  function dailyDone(){ try{ return localStorage.getItem('fakka_daily')===F.today(); }catch(e){ return false; } }
 
   function menu(){
     S.running=false;
@@ -276,12 +276,12 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
       b.className='lv'; b.dataset.lv=lv;
       var locked=lv>S.maxLv;
       b.disabled=locked;
-      b.innerHTML='<span>'+NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
+      b.innerHTML='<span>'+(locked?'🔒 ':'')+NAME[lv]+'</span><small>'+(locked?'اتقفل':('هدف '+GOAL[lv]))+'</small>';
       elLevels.appendChild(b);
     }
     var d=document.createElement('button');
     d.id='daily';
-    d.textContent=dailyDone()?'عميل النهاردة (اتعمل)':'عميل النهاردة (مكافأة ×٢)';
+    d.textContent=dailyDone()?'عميل النهاردة ✓ (اتعمل)':'عميل النهاردة (مكافأة ×٢)';
     d.disabled=dailyDone();
     elLevels.appendChild(d);
     elGoal.textContent='أعلى مستوى: '+S.maxLv+' · أحسن نتيجة: '+S.best;
@@ -314,13 +314,13 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
   }
   function end(won){
     S.running=false;
-    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('baqi_best',String(S.best));}catch(e){} }
+    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('fakka_best',String(S.best));}catch(e){} }
     var unlocked=false;
     if(won && S.served>=S.goal && S.level>=S.maxLv && S.maxLv<3){
       S.maxLv=S.level+1; unlocked=true;
-      try{localStorage.setItem('baqi_maxlv',String(S.maxLv));}catch(e){}
+      try{localStorage.setItem('fakka_maxlv',String(S.maxLv));}catch(e){}
     }
-    if(S.daily && S.served>=2){ try{localStorage.setItem('baqi_daily',F.today());}catch(e){} }
+    if(S.daily && S.served>=2){ try{localStorage.setItem('fakka_daily',F.today());}catch(e){} }
     elB.textContent=S.best;
     endBox.innerHTML='<h1>'+(won?'خلصت المستوى':'خلص الوقت')+'</h1><div class="big">'+S.served+'</div>'+
       '<p>عميل خدمته · الهدف '+S.goal+' · أحسن نتيجة: '+S.best+'</p>'+

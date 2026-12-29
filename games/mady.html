@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ماضيك هو المستوى</title>
+<meta name="game-build" content="madi-20261229a">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#05070e;color:#eaf1ff;
@@ -20,7 +21,6 @@ canvas{display:block;width:100%;height:100%}
 #over p{margin:0;color:#b9c9e6;font-size:14px;line-height:1.9;max-width:320px}
 #over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
 #btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mady_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
 (function () {
@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:100%}
 <canvas id="cv"></canvas>
 <div id="over">
   <h1>ماضيك هو المستوى</h1>
-  <p>لمّ ٣ نجوم في كل جولة. المسار اللي بتمشيه بيتسجّل — وفي الجولة اللي بعدها بيبقى <b style="color:#ffd166">جدار</b>.</p>
+  <p>لمّ ٣ نجوم في كل جولة. المسار اللي بتمشيه بيتسجّل — وفي الجولة اللي بعدها بيبقى **جدار**.</p>
   <p style="font-size:13px;color:#8fa3c8">كل ما تلعب أحسن، بتقفل على نفسك أسرع.</p>
   <button id="btn">ابدأ</button>
 </div>
@@ -150,27 +150,6 @@ function pushOut(x,y){
   }
   return null;
 }
-function wallNormal(x,y){
-  var best=null, bd=1e9, lim=dotR()+wallHalf()+2;
-  for(var i=0;i<S.walls.length;i++){
-    var w=S.walls[i];
-    for(var j=1;j<w.length;j++){
-      var x1=w[j-1][0], y1=w[j-1][1], x2=w[j][0], y2=w[j][1];
-      var dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
-      var t=l2?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l2)):0;
-      var qx=x1+t*dx, qy=y1+t*dy;
-      var d=Math.hypot(x-qx,y-qy);
-      if(d<bd){ bd=d; best={qx:qx,qy:qy}; }
-    }
-  }
-  if(best && bd<lim){
-    var nx=x-best.qx, ny=y-best.qy, nd=Math.hypot(nx,ny);
-    if(nd<0.001) return null;
-    return {x:nx/nd, y:ny/nd};
-  }
-  return null;
-}
-function blockedAt(x,y){ return !inBounds(x,y) || hitsWalls(x,y); }
 function inBounds(x,y){
   var b=bounds();
   return x>b.l+dotR() && x<b.r-dotR() && y>b.t+dotR() && y<b.b-dotR();
@@ -204,7 +183,6 @@ function commitRun(){
   if(S.path.length>2) S.walls.push(S.path.slice());
   S.runs++; elR.textContent=String(S.runs);
   if(S.runs>S.best){ S.best=S.runs; try{localStorage.setItem('madi_best',String(S.best));}catch(e){} }
-  elB.textContent=String(S.best);
   S.flash=1;
   newRun();
 }
@@ -235,34 +213,20 @@ function reachable(from,to){
 try{ S.best=parseInt(localStorage.getItem('madi_best')||'0',10)||0; }catch(e){}
 elB.textContent=S.best;
 
-function moveStep(vx,vy){
-  var px0=S.p.x, py0=S.p.y;
-  var nx=px0+vx, ny=py0+vy;
-  if(!blockedAt(nx,ny)){ S.p.x=nx; S.p.y=ny; return; }
-  // انزلاق على الحيطة: نشيل الجزء العمودي ونسيب المماس
-  var nrm=wallNormal(px0+vx*2, py0+vy*2) || wallNormal(px0,py0);
-  if(nrm){
-    var dp=vx*nrm.x+vy*nrm.y;
-    var sx=vx-nrm.x*dp, sy=vy-nrm.y*dp;
-    if(!blockedAt(px0+sx,py0+sy)){ S.p.x=px0+sx; S.p.y=py0+sy; return; }
-    if(!blockedAt(px0+sx*0.4,py0+sy*0.4)){ S.p.x=px0+sx*0.4; S.p.y=py0+sy*0.4; return; }
-  }
-  // احتياطي: محور واحد
-  if(!blockedAt(nx,py0)) S.p.x=nx;
-  else if(!blockedAt(px0,ny)) S.p.y=ny;
-}
 var SPD=460;
 function update(dt){
   if(S.dead>0) return;
   var dx=S.tx-S.p.x, dy=S.ty-S.p.y, d=Math.hypot(dx,dy);
   if(d>0.5){
     var step=Math.min(d, SPD*dt);
-    var vx=dx/d*step, vy=dy/d*step;
-    // خطوات صغيرة: على الأجهزة البطيئة الخطوة الكبيرة بتعدّي الحيطة
-    var n=Math.max(1,Math.ceil(step/8));
-    for(var sub=0;sub<n;sub++) moveStep(vx/n,vy/n);
-    var po=pushOut(S.p.x,S.p.y);
-    if(po && !blockedAt(po.x,po.y)){ S.p.x=po.x; S.p.y=po.y; }
+    var nx=S.p.x+dx/d*step, ny=S.p.y+dy/d*step;
+    var po=pushOut(nx,ny);
+    if(po){ nx=po.x; ny=po.y; }
+    if(inBounds(nx,ny)){ S.p.x=nx; S.p.y=ny; }
+    else {
+      if(inBounds(nx,S.p.y) && !hitsWalls(nx,S.p.y)) S.p.x=nx;
+      else if(inBounds(S.p.x,ny) && !hitsWalls(S.p.x,ny)) S.p.y=ny;
+    }
   }
   // تسجيل المسار
   var last=S.path[S.path.length-1];

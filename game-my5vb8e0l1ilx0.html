@@ -120,7 +120,7 @@ var elT=document.getElementById('time'), elS=document.getElementById('st'),
     elBest=document.getElementById('best'),
     startOv=document.getElementById('start'), overOv=document.getElementById('over');
 var W=0,H=0,DPR=1,U=1;
-var KILL=27, BAND=46, MAXT=15, BASE_T=12;
+var KILL=27, BAND=46, MAXT=12, BASE_T=12;
 
 function size(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);
@@ -168,7 +168,7 @@ function spawn(){
   }while(tries<40 && Math.hypot(x-S.px,y-S.py)<175*U);
   var kinds=['drift','drift','orbit','chase'];
   var kind=kinds[Math.floor(Math.random()*kinds.length)];
-  var sp=(34+4*S.steals)*U*(0.8+Math.random()*0.6);
+  var sp=(38+6*S.steals)*U*(0.8+Math.random()*0.6);
   var a=Math.random()*Math.PI*2;
   S.hz.push({
     x:x,y:y,cx:x,cy:y,kind:kind,r:KILL*U,band:BAND*U,
@@ -240,7 +240,8 @@ function update(dt){
   if(S.grace>0){
     S.grace-=dt;
   }else{
-    S.time-=dt;
+    // إصلاح من المنافس: النزيف يكبر مع عدد الأعداء بدل ما الكسب يكبر لوحده
+    S.time-=(0.9+0.25*(S.hz.length-1))*dt;
     if(S.time<=0){ S.time=0; die(); return; }
   }
 
@@ -278,7 +279,7 @@ function update(dt){
       h.y=Math.max(bb.t,Math.min(bb.b,h.y));
     }else{ // chase
       var dx=S.px-h.x, dy=S.py-h.y, d0=Math.hypot(dx,dy)||1;
-      var cs=(24+3*S.steals)*U;
+      var cs=(26+6*S.steals)*U;
       h.x+=dx/d0*cs*dt; h.y+=dy/d0*cs*dt;
       h.cx=h.x; h.cy=h.y;
     }
@@ -299,7 +300,7 @@ function update(dt){
         h.e=0; h.dead=1.1; S.steals++;
         beep(760,0.09,'triangle',0.05);
         spark(h.x,h.y,'#2ee6a8',16,170);
-        if(S.steals%2===0 && S.hz.length<6) spawn();
+        if(S.hz.length<5) spawn();
       }
     }
   }

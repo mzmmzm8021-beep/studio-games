@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>دينامو — نورك هو سرعتك</title>
+<meta name="game-build" content="dynamo-20261229a">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#e8eefc;
@@ -11,21 +12,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#e8eefc;
   -webkit-user-select:none;user-select:none}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;
   padding:10px 12px;font-size:14px;font-weight:700;z-index:3;pointer-events:none}
-#hud span{background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px;direction:rtl}
+#hud span{background:rgba(8,12,22,.86);border:1px solid rgba(160,190,255,.35);color:#eaf1ff;
+  padding:7px 13px;border-radius:999px;direction:rtl;box-shadow:0 2px 10px rgba(0,0,0,.6)}
 #hud b{direction:ltr;unicode-bidi:embed;display:inline-block}
 canvas{display:block;width:100%;height:100%}
 #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:14px;background:rgba(4,7,14,.92);z-index:5;text-align:center;padding:26px}
 #over.hide{display:none}
 #over h1{font-size:26px;margin:0}
-#over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7;max-width:320px}
+#over p{margin:0;color:#c8d6ee;font-size:15px;line-height:1.7;max-width:320px}
 #over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
 #over .lbl{color:#7f92b5;font-size:13px}
 #btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:15px 40px;
   font-size:17px;font-weight:700;font-family:inherit}
 #btn:active{background:#2456d6}
-#tip{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#7f92b5;
-  font-size:13px;z-index:2;pointer-events:none;transition:opacity .3s}
+#tip{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#dbe6ff;font-weight:600;
+  text-shadow:0 1px 6px #000;font-size:14px;z-index:2;pointer-events:none;transition:opacity .3s}
 </style>
 <meta property="og:title" content="دينامو"><meta property="og:description" content="العب دينامو على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/game_my5v6ykg4lqoqr_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/game-my5v6ykg4lqoqr.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/game-my5v6ykg4lqoqr.html"><script data-numfmt>/* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
 (function () {
@@ -94,7 +96,7 @@ canvas{display:block;width:100%;height:100%}
   <h1>دينامو</h1>
   <p>من غير دايره الصباع، العجل مابيلفش والنور بيطفي.<br>
      وكل ما تجري أسرع، تشوف أبعد… وتوقع أسرع.<br>
-     الحفر بتعدّي بأمان لو كنت هادي.</p>
+     الحفر بتعدّي بأمان لو كنت هادي — والفرملة بتاخد وقت، فابدأ بدري.</p>
   <button id="btn">ابدأ</button>
 </div>
 <script>
@@ -116,7 +118,7 @@ function resize(){
 window.addEventListener('resize',resize);
 
 var BIKE_Y=0.74;      // نسبة ارتفاع العجلة من الشاشة
-var SAFE=235;         // أقصى سرعة تعدّي الحفرة بأمان (بكسل/ث)
+var SAFE=170;         // أقصى سرعة تعدّي الحفرة بأمان (بكسل/ث)
 var MAXSPEED=420;
 var state='intro';    // intro | play | dead
 var speed=0, power=0, dist=0, best=0, shake=0, flash=0, tPrev=0;
@@ -156,13 +158,14 @@ cv.addEventListener('pointermove',function(e){ if(pointerDown||e.pointerType==='
 cv.addEventListener('pointerup',function(){ pointerDown=false; lastAng=null; onWheel=false; });
 cv.addEventListener('pointercancel',function(){ pointerDown=false; lastAng=null; onWheel=false; });
 // ---- الحفر والطريق ----
-var pits=[], nextPitAt=1250, scroll=0, safeCount=0, turnsPerSec=0;
+var HALF=40;
+var pits=[], bonusTxt=0, bonusAt=0, slowT=0, nextPitAt=1250, scroll=0, safeCount=0, turnsPerSec=0;
 function reset(){
   pits=[]; scroll=0; dist=0; speed=0; power=0; spinHist=[]; lastAng=null;
-  shake=0; flash=0; nextPitAt=nextPitAt0(); safeCount=0; elDist.textContent='0';
+  shake=0; flash=0; nextPitAt=nextPitAt0(); safeCount=0; bonusAt=0; slowT=0; elDist.textContent='0';
 }
 function nextPitAt0(){ return 700; }
-function gapNow(){ var secs=Math.max(1.5, 2.7 - dist*0.004) + Math.random()*0.9; return Math.max(240, speed*secs); }
+function gapNow(){ var secs=Math.max(3.6, 6.0 - dist*0.006) + Math.random()*0.9; return Math.max(320, speed*secs); }
 function update(dt,now){
   // قوة الدوران من آخر ٠٫٧ ثانية
   while(spinHist.length && now-spinHist[0].t>700) spinHist.shift();
@@ -172,12 +175,14 @@ function update(dt,now){
   power += (target-power)*Math.min(1,dt*6);
   if(power<0.02) power=0;
 
-  var want=22+MAXSPEED*power;
-  speed += (want-speed)*Math.min(1,dt*2.6);
+  var want=22+MAXSPEED*Math.pow(power,1.6);   // تحكم أنعم في السرعات الواطية
+  var kk=(want>speed)?2.6:0.70;   // الفرملة أبطأ من التسريع
+  speed += (want-speed)*Math.min(1,dt*kk);
   if(speed<0) speed=0;
 
+  if(speed<=SAFE) slowT+=dt; else slowT=0;
   scroll += speed*dt;
-  dist += speed*dt*0.05;
+  dist += Math.pow(speed,1.3)*dt*0.004;   // الأمتار من السرعة اللحظية (محدّبة: السرعة العالية بتدفع أكتر)
   elDist.textContent=Math.floor(dist);
   elBest.textContent=Math.max(best,Math.floor(dist));
   elSpd.textContent=Math.round(speed);
@@ -191,21 +196,24 @@ function update(dt,now){
     var p=pits[j];
     p.y += speed*dt;
     if(p.safe>0) p.safe-=dt;
-    if(!p.passed && p.y > H*BIKE_Y-16 && p.y < H*BIKE_Y+22){
-      if(speed>SAFE){ die(); return; }
+    if(!p.passed && p.y+HALF > H*BIKE_Y && p.y-HALF < H*BIKE_Y){
+      if(speed>SAFE || slowT<0.6){ die(speed>SAFE?'لسه سريع عند الحفرة':'فرملت متأخر — محتاج ٠٫٦ ثانية هادي قبلها'); return; }
       p.passed=true; p.safe=0.5; flash=1; safeCount++;
+      var bonus=Math.max(0,Math.round((speed-(SAFE-60))/6));   // الحد الأدنى للمكافأة مشتق من SAFE
+      if(bonus>0){ dist+=bonus; bonusTxt=bonus; bonusAt=1; }
     }
     if(p.y>H+120) pits.splice(j,1);
   }
+  if(bonusAt>0) bonusAt=Math.max(0,bonusAt-dt*1.6);
   shake *= Math.pow(0.001,dt);
   flash *= Math.pow(0.02,dt);
   wheelAng += sum*0.9;
 }
-function die(){
+function die(why){
   state='dead';
   if(dist>best){ best=Math.floor(dist); try{localStorage.setItem('dynamo_best',''+best);}catch(e){} }
     over.innerHTML='<h1>خبطة</h1><div class="lbl">المسافة</div><div class="big">'+Math.floor(dist)+' م</div>'+
-    '<p>أحسن مسافة: '+best+' م</p><button id="btn">العب تاني</button>';
+    '<p>'+(why?why+'<br>':'')+'أحسن مسافة: '+best+' م</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
   if(navigator.vibrate) try{navigator.vibrate(60);}catch(e){}
@@ -241,7 +249,7 @@ function drawScene(now){
 
   // الحفر
   for(var i=0;i<pits.length;i++){
-    var p=pits[i], h=56, yy=p.y-h/2;
+    var p=pits[i], h=HALF*2, yy=p.y-HALF;
     var d=Math.abs(yy-by);
     var lit=Math.min(1, Math.max(0, 1-(Math.max(0,d-lr*0.75))/(lr*0.7)));
     if(lit<=0.03) continue;
@@ -269,6 +277,13 @@ function drawScene(now){
   ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(0,-20,6,0,7); ctx.fill();
   ctx.fillStyle='#fff3c4'; ctx.beginPath(); ctx.arc(14,-4,4.5,0,7); ctx.fill();
   ctx.restore();
+
+  // مكافأة العبور بسرعة
+  if(bonusAt>0){
+    ctx.globalAlpha=Math.min(1,bonusAt*1.4);
+    ctx.fillStyle='#ffd166'; ctx.font='bold 18px system-ui'; ctx.textAlign='center';
+    ctx.fillText('+'+bonusTxt+' م', cx, by-70-(1-bonusAt)*26); ctx.textAlign='start'; ctx.globalAlpha=1;
+  }
 
   // حلقة القوة
   ctx.beginPath(); ctx.arc(cx,by,44,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,power));
@@ -308,7 +323,7 @@ function drawScene(now){
   ctx.lineTo(cx+rw*0.42,by-lr*1.15); ctx.lineTo(cx+26,by-8); ctx.closePath(); ctx.fill();
   ctx.globalCompositeOperation='source-over';
 
-  if(flash>0.02){ ctx.fillStyle='rgba(255,209,102,'+(flash*0.18)+')'; ctx.fillRect(0,0,W,H); }
+  if(flash>0.02){ ctx.fillStyle='rgba(255,209,102,'+(flash*0.10)+')'; ctx.fillRect(0,0,W,H); }
   ctx.restore();
 }
 
