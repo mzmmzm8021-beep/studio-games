@@ -251,6 +251,21 @@ document.querySelectorAll(".best[data-keys]").forEach(function(e){
 `;
 await writeFile('index.html', index);
 
+// 4.0) المسح البصري: قياس حقيقي لكل صفحة على ٣٩٠px (بيتكتب من scripts/sweep.mjs)
+// القاعدة: عرض body أقل من ٣٠٠ = فشل · أو مفيش أي عنصر تفاعلي ظاهر وتغطية أقل من ٢٠٪ = فشل
+let sweepHtml = '';
+try {
+  const sw = JSON.parse(await (await import('node:fs/promises')).readFile('visual-sweep.json', 'utf8'));
+  const failed = sw.filter((x) => x.verdict === 'fail');
+  sweepHtml = '<h2 style="margin-top:34px">المسح البصري (٣٩٠px)</h2>'
+    + '<p class="sub">كل صفحة اتفتحت واتقاست لايف: عرض الصفحة وتغطية الشاشة بعناصر حقيقية (نص/زرار/كانفس). '
+    + sw.length + ' صفحة · <b class="' + (failed.length ? 'bad' : 'good') + '">' + (sw.length - failed.length) + ' عدّت</b>'
+    + (failed.length ? ' · ' + failed.length + ' فشلت: ' + failed.map((f) => f.page).join(' · ') : ' · صفر فشل')
+    + '</p><table><thead><tr><th>الصفحة</th><th>عرض</th><th>تغطية</th><th>النتيجة</th></tr></thead><tbody>'
+    + sw.map((x) => '<tr><td>' + x.page + '</td><td class="sc2">' + x.bodyW + '</td><td class="sc2">' + Math.round(x.cover * 100) + '%</td><td class="' + (x.verdict === 'fail' ? 'bad' : 'good') + '">' + (x.verdict === 'fail' ? 'فشل' : 'عدّت') + '</td></tr>').join('')
+    + '</tbody></table>';
+} catch (e) { console.log('sweep skip', e.message); }
+
 // 4) صفحة الجودة — مقياس آلي
 const fsp = await import('node:fs/promises');
 // مواصفة الدرجة في مكان واحد — الفحص والنص اللي على الصفحة الاتنين بيتولدوا منها
@@ -337,6 +352,7 @@ td a{display:flex;align-items:center;min-height:44px}
 ${rowsHtml}
 </tbody></table>
 <a class="back" href="./index.html">كل الألعاب</a>
+${sweepHtml}
 </body></html>
 `;
 await writeFile('quality.html', quality);
