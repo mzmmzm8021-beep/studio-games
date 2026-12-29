@@ -323,6 +323,15 @@ for (const g of generated) {
 for (const x of extra) {
   try { const h = await fsp.readFile(x.file, 'utf8'); scored.push({ file: x.file, title: x.title, kind: 'إضافية', key: x.file, ...mechScore(h) }); } catch (e) {}
 }
+// تغطية كل لعبة بدورة كاملة: آلي · يدوي · مش مغطّى (من play-profiles.json)
+let profiles = {};
+try { profiles = JSON.parse(await (await import('node:fs/promises')).readFile('play-profiles.json', 'utf8')); } catch (e) {}
+const coverOf = (f) => {
+  const p = profiles[f];
+  if (!p || !p.coverage || p.coverage === 'none') return { txt: 'مش مغطّى', cls: 'bad' };
+  if (p.coverage === 'manual') return { txt: 'يدوي (مرة/شهر)', cls: 'mid' };
+  return { txt: p.proven ? 'آلي' : 'آلي (لسه)', cls: p.proven ? 'good' : 'mid' };
+};
 scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
 const rowsHtml = scored.map((g, i) => {
@@ -330,7 +339,8 @@ const rowsHtml = scored.map((g, i) => {
   return '<tr><td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
     '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
-    '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td></tr>';
+    '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td>' +
+    '<td class="' + coverOf(g.file).cls + '" style="white-space:nowrap;font-weight:700">' + coverOf(g.file).txt + '</td></tr>';
 }).join('\n');
 const quality = `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -358,7 +368,7 @@ td a{display:flex;align-items:center;min-height:44px}
 <h1>درجات الألعاب</h1>
 <p class="sub"><b>عمودين درجات:</b> «الفحص الآلي» محسوب من كود اللعبة عندنا، و«درجة المنصة» هي الدرجة اللي بتظهر على الكروت وجاية من ملف مدير المنصة (public-scores.json).</p>
 <p class="sub">الفحص الآلي محسوب من كود كل لعبة: ${MECH_TEXT}</p>
-<table><thead><tr><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th></tr></thead><tbody>
+<table><thead><tr><th>اللعبة</th><th>الفحص الآلي</th><th>درجة المنصة</th><th>الناقص</th><th>التغطية</th></tr></thead><tbody>
 ${rowsHtml}
 </tbody></table>
 <a class="back" href="./index.html">كل الألعاب</a>
