@@ -146,7 +146,7 @@ const cards = TYPES.map(([t, label, icon]) => `<a class="card" data-name="${labe
   <div class="desc">${DESC[t] || 'العب على طول'}</div>
   <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + arNum(mgrScore('tpl-' + t)) + ' من ١٠٠' : ''}</div>
   <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة: —</div>
-  <div class="play">العب ▶</div></a>`).join('\n');
+  <div class="play">العب</div></a>`).join('\n');
 
 const gcards = generated.map((g) => {
   const meta = stById[g.id] || {};
@@ -156,7 +156,7 @@ const gcards = generated.map((g) => {
   <div class="desc">${GEN_DESC[g.id] || (meta.note ? String(meta.note).slice(0, 70) : 'لعبة من الاستوديو')}</div>
   <div class="meta">${meta.builder || 'توليد آلي'} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
   ${GEN_BEST[g.id] ? `<div class="best" data-keys='${JSON.stringify(GEN_BEST[g.id])}' style="display:none">أحسن نتيجة على الجهاز: —</div>` : ''}
-  <div class="play">العب ▶</div></a>`;
+  <div class="play">العب</div></a>`;
 }).join('\n');
 
 const index = `<!doctype html>
@@ -195,7 +195,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./thumb/' + slug(x.file) + '.jpg" alt="' + x.title + '" loading="lazy" decoding="async" width="600" height="315">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + arNum(mgrScore(x.file)) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب ▶</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./thumb/' + slug(x.file) + '.jpg" alt="' + x.title + '" loading="lazy" decoding="async" width="600" height="315">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + arNum(mgrScore(x.file)) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
@@ -363,7 +363,7 @@ a.more{display:flex;align-items:center;justify-content:center;min-height:44px;te
     <h1>${m.title}</h1>
     <p>لعبة عربية تشتغل على الموبايل والكمبيوتر من غير تحميل ومن غير تسجيل.</p>
     ${mgrScore(m.key) != null ? '<p class="sc">درجة اللعبة: ' + arNum(mgrScore(m.key)) + ' من ١٠٠</p>' : ''}
-    <a class="play" href="../${m.file}">العب ▶</a>
+    <a class="play" href="../${m.file}">العب</a>
     <a class="more" href="../index.html">كل الألعاب</a>
   </div>
 </div>
@@ -405,10 +405,12 @@ for (const m of manifest) {
     const url = SHARE_BASE + m.slug + '.html';
     const homeHref = m.file.indexOf('games/') === 0 ? '../index.html' : 'index.html';
     const pillCss = 'display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:#1b2740ee;color:#cfe0f2;font:700 13px system-ui;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+    const HOME_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>';
+    const SHARE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg>';
     const snippet = '<div id="__navPill" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:97;display:flex;gap:6px">' +
-      '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">\u2302</a>' +
-      '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px">شارك \ud83d\udd17</button></div>' +
-      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);b.textContent="اتنسخ اللينك \u2705";setTimeout(function(){b.textContent="شارك \ud83d\udd17";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});<\/script>';
+      '<a id="__homeBtn" href="' + homeHref + '" aria-label="كل الألعاب" style="' + pillCss + ';padding:10px 14px">' + HOME_SVG + '</a>' +
+      '<button id="__shareBtn" type="button" aria-label="شارك اللعبة" style="' + pillCss + ';padding:10px 16px;gap:6px">' + SHARE_SVG + '<span id="__shareLbl">شارك</span></button></div>' +
+      '<script>(function(){var u=' + JSON.stringify(url) + ',t=' + JSON.stringify(m.title) + ';var b=document.getElementById("__shareBtn");if(!b)return;b.addEventListener("click",function(){try{if(navigator.share){navigator.share({title:t,text:t+" — العب من غير تحميل",url:u});return;}}catch(e){}try{navigator.clipboard.writeText(u);var L=document.getElementById("__shareLbl");if(L)L.textContent="اتنسخ";setTimeout(function(){if(L)L.textContent="شارك";},1800);}catch(e){b.textContent=u;}});})();var __off=0;var __lift=function(){var bb=document.getElementById("__navPill");if(!bb||__off>=336)return;var r=bb.getBoundingClientRect();var cs=document.querySelectorAll("button,a,input");for(var i=0;i<cs.length;i++){var c=cs[i];if(bb.contains(c))continue;var s2=c.getBoundingClientRect();if(!s2.width||!s2.height)continue;var ox=Math.min(r.right,s2.right)-Math.max(r.left,s2.left),oy=Math.min(r.bottom,s2.bottom)-Math.max(r.top,s2.top);if(ox>4&&oy>4){__off+=56;bb.style.bottom=(10+__off)+"px";return;}}};setTimeout(__lift,700);setInterval(__lift,2000);document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||(t.tagName!=="BUTTON"&&t.getAttribute("role")!=="button"))return;e.preventDefault();try{t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,isPrimary:true}));}catch(x){}try{t.click();}catch(x){}});<\/script>';
     if (html.indexOf('</body>') >= 0) { html = html.replace('</body>', snippet + '</body>'); await fsp.writeFile(m.file, html); }
   } catch (e) { console.log('share skip', m.file, e.message); }
 }
