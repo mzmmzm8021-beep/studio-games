@@ -96,7 +96,7 @@ function newLock(){
 function near(a,b){ var d=Math.abs(((a-b)%6.283+6.283)%6.283); return Math.min(d,6.283-d); }
 function aligned(){
   for(var i=0;i<S.rings.length;i++){
-    if(near(S.rings[i].a,0)>0.30) return false;
+    if(near(S.rings[i].a,-Math.PI/2)>0.30) return false; // الهدف فوق (زي القوس المرسوم والتلميح) مش يمين
   }
   return true;
 }
@@ -115,6 +115,7 @@ function die(){
   S.running=false; S.over=true;
   if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('qofl_best',String(S.best));}catch(e){} }
   elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  elBest.textContent=String(S.best);
   overEl.style.display='flex';
   beep(90,0.35,'sawtooth',0.07);
 }

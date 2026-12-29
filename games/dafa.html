@@ -114,6 +114,7 @@ function die(){
   S.running=false; S.over=true;
   if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('dafa_best',String(S.best));}catch(e){} }
   elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  elBest.textContent=String(S.best);
   overEl.style.display='flex'; overEl.classList.remove('hide');
   beep(90,0.35,'sawtooth',0.07);
 }

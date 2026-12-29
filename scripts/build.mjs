@@ -155,6 +155,17 @@ const GEN_DESC = {
 const genTitles = {};
 for (const g of generated) genTitles[String(g.title || '').trim()] = 1;
 extra = extra.filter((x) => !genTitles[String(x.title || '').trim()]);
+// الألعاب اللي مدير المنصة رفضها (rejected في ملف الدرجات) مش بتظهر على الفهرس العام
+// لحد ما تتصلح وتتقاس تاني — المصدر ملف المدير نفسه مش لستة بإيدي
+const rejectedLinks = new Set();
+try {
+  const sc = JSON.parse(await readFile('public-scores.json', 'utf8'));
+  for (const r of (sc.rejected || [])) if (r && r.link) rejectedLinks.add(String(r.link).replace(/^\.\//, ''));
+} catch (e) { console.log('rejected skip', e.message); }
+extra = extra.filter((x) => {
+  if (rejectedLinks.has(x.file)) { console.log('rejected hidden', x.file); return false; }
+  return true;
+});
 
 // بصمة قصيرة لصورة الكارت — عشان أي تحديث للصورة يوصل للزائر فورًا بدل ما الكاش يعرض القديمة
 const { createHash } = await import('node:crypto');

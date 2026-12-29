@@ -131,6 +131,7 @@ function commitRun(){
   if(S.path.length>2) S.walls.push(S.path.slice());
   S.runs++; elR.textContent=String(S.runs);
   if(S.runs>S.best){ S.best=S.runs; try{localStorage.setItem('madi_best',String(S.best));}catch(e){} }
+  if(elB) elB.textContent=String(S.best);
   S.flash=1;
   newRun();
 }

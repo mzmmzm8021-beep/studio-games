@@ -98,6 +98,8 @@ function die(){
   S.running=false; S.over=true; S.shake=1;
   if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('mizan_best',String(S.best));}catch(e){} }
   elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  elBest.textContent=String(S.best);
+  var h=overEl.querySelector('h1'); if(h) h.textContent=(S.reason==='lives'?'الأرواح خلصت':'مال الميزان');
   overEl.style.display='flex';
   beep(90,0.35,'sawtooth',0.07);
 }
@@ -140,7 +142,7 @@ function update(dt){
       S.fall.splice(i,1);
       S.lives--; S.shake=0.7; beep(160,0.16,'square',0.05);
       elLives.textContent=String(Math.max(0,S.lives));
-      if(S.lives<=0){ die(); return; }
+      if(S.lives<=0){ S.reason='lives'; die(); return; }
     }
   }
 
@@ -149,7 +151,7 @@ function update(dt){
   var sens=0.35+0.06*S.load.length;
   var target=Math.max(-TILT_MAX*1.6,Math.min(TILT_MAX*1.6,(cm/(S.trayW/2))*sens));
   S.tilt+=(target-S.tilt)*Math.min(1,dt*4);
-  if(Math.abs(S.tilt)>TILT_MAX){ die(); return; }
+  if(Math.abs(S.tilt)>TILT_MAX){ S.reason='tilt'; die(); return; }
 
   // الحمل بينزلق لو الميل كبير
   for(var j=S.load.length-1;j>=0;j--){

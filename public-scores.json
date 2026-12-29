@@ -1,198 +1,234 @@
 {
- "owner": "مدير منصة الألعاب",
- "updated": "2026-12-29T14:31+02:00",
- "surface": "https://mzmmzm8021-beep.github.io/studio-games/",
- "rule": "سطح رسمي واحد: فهرس GitHub Pages. link = مفتاح البناء (زي ما scripts/build.mjs بيقرا)، url = اللينك الرسمي اللي بيتفتح.",
- "games": [
-  {
-   "name": "أسئلة كرة القدم",
-   "link": "/t/quiz",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/quiz.html",
-   "score": 83,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "تحدي السرعة",
-   "link": "/t/speed",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/speed.html",
-   "score": 83,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "لعبة الذاكرة",
-   "link": "/t/memory",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/memory.html",
-   "score": 81,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "كلمات عربية",
-   "link": "/t/words",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/words.html",
-   "score": 81,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "بازل ترتيب",
-   "link": "/t/puzzle",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/puzzle.html",
-   "score": 80,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "سباق سيارات",
-   "link": "/t/race",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/race.html",
-   "score": 79,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "كرة قدم - مدرب",
-   "link": "/t/coach",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/coach.html",
-   "score": 78,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "فكة",
-   "link": "/g/my5whszl1ilkes",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5whszl1ilkes.html",
-   "score": 91,
-   "tier": "original",
-   "http": 200
-  },
-  {
-   "name": "قرب تاخد",
-   "link": "/g/my5vb8e0l1ilx0",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5vb8e0l1ilx0.html",
-   "score": 87,
-   "tier": "original",
-   "http": 200
-  },
-  {
-   "name": "دينامو",
-   "link": "/g/my5v6ykg4lqoqr",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5v6ykg4lqoqr.html",
-   "score": 87,
-   "tier": "original",
-   "http": 200
-  },
-  {
-   "name": "لون الحبر",
-   "link": "games/ink-color.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/ink-color.html",
-   "score": 90,
-   "tier": "original",
-   "http": 200
-  },
-  {
-   "name": "برج",
-   "link": "games/tower.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/tower.html",
-   "score": 84,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "سمكة كبيرة",
-   "link": "games/big-fish.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/big-fish.html",
-   "score": 83,
-   "tier": "original",
-   "http": 200
-  },
-  {
-   "name": "ردّ الفعل",
-   "link": "games/gen-game-my792avp.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-my792avp.html",
-   "score": 79,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "اصطاد النجمة",
-   "link": "games/star-catch.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/star-catch.html",
-   "score": 78,
-   "tier": "template",
-   "http": 200
-  },
-  {
-   "name": "الوتر",
-   "link": "games/watar.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/watar.html",
-   "score": 89,
-   "tier": "original",
-   "idea": "اسحب من المركز: كل ما الشد يزيد النقاط أسرع، ولو عدّيت الدايرة الوتر بيقطع",
-   "http": 200,
-   "evidence": "اتلعبت كاملة: ٢٤٨ نقطة قبل ما يقطع، «الوتر قطع · أحسن: 248»، watar_best=248"
-  },
-  {
-   "name": "باقي",
-   "link": "games/baqi.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/baqi.html",
-   "score": 88,
-   "tier": "original",
-   "idea": "احسب الباقي بنفسك (مش مكتوب) وكوّنه من أزرار الفلوس — ٣ مستويات + عميل يومي",
-   "http": 200,
-   "evidence": "اتلعبت: ٦ عملاء في ٧ ثواني → المستوى ١ خلص وفتح ٢، baqi_best=6 وbaqi_maxlv=2"
-  },
-  {
-   "name": "النور بيهرب من صباعك",
-   "link": "games/noor.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/noor.html",
-   "score": 84,
-   "tier": "original",
-   "idea": "النور بيهرب من صباعك؛ لمسه بيفرّقه والوقت بيقل — نوّر ٣ فوانيس",
-   "http": 200,
-   "evidence": "اتلعبت كاملة: ٤٥ ثانية، ٠ من ٣ فوانيس، «خلص الوقت» — قاسية"
-  },
-  {
-   "name": "الصباع بيهمس",
-   "link": "games/hams.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/hams.html",
-   "score": 84,
-   "tier": "original",
-   "idea": "إنت بتتحرك على قد ما تسمع: الحركة السريعة بتعمل صوت والوحوش بتسمعه",
-   "http": 200,
-   "evidence": "جرّبتين: سريعة → اتقبض عليا في ٢ ثانية؛ بطيئة ٣ بكسل كل ٠.٨ ث → عشت ٦٠ ثانية"
-  },
-  {
-   "name": "ماضيك هو المستوى",
-   "link": "games/mady.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/mady.html",
-   "score": 88,
-   "tier": "original",
-   "idea": "المسار اللي بتمشيه بيتسجّل، وفي الجولة اللي بعدها بيبقى جدار — اقفل على نفسك أسرع",
-   "http": 200,
-   "evidence": "اتلعبت للآخر ٣ مرات بسكربت بيقرا حالة اللعبة (window.__madi) وبيوجّه المؤشر: نهاية «قفلت على نفسك ٤ جولة · أحسن: 4» + madi_best=4 بعد الريفريش · gate 7/7"
-  },
-  {
-   "name": "المحقق — ذاكرة الشاهد",
-   "link": "games/mohtaqeq.html",
-   "url": "https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html",
-   "score": 88,
-   "tier": "original",
-   "idea": "١٢ سؤال على ذاكرة شاهد — كل إجابة بتاكل من ذاكرته، والتفاصيل بتختفي؛ وفي الآخر بتتهم واحد",
-   "http": 200,
-   "evidence": "اتلعبت مرتين: صح ١٢/١٢ → «إدانة صح» ١٤٨ وdet_best=148 · غلط → «ذاكرة الشاهد خلصت» عند سؤال ٨ و٠ نقطة · gate 7/7",
-   "below_target": false
-  }
- ],
- "rejected": [
-  {
-   "name": "لعبة رد الفعل",
-   "link": "games/gen-game-my8mv37t.html",
-   "reason": "ميكانيكا مكررة بالحرف من «ردّ الفعل» اللي على الصفحة (نفس المفتاح react_best ونفس ٣٠ ثانية) + الاسم مولّد آليًا «لعبة …» — القاعدة: ميكانيكا واحدة في العام، والأعلى درجة بس. درجتي ٧٩ زي الموجودة، فمفيش داعي لنسختين.",
-   "score": 79,
-   "http": 200
-  }
- ]
+  "owner": "مدير منصة الألعاب",
+  "updated": "2026-12-29T18:28+02:00",
+  "surface": "https://mzmmzm8021-beep.github.io/studio-games/",
+  "rule": "سطح رسمي واحد: فهرس GitHub Pages. link = مفتاح البناء (زي ما scripts/build.mjs بيقرا)، url = اللينك الرسمي اللي بيتفتح.",
+  "games": [
+    {
+      "name": "أسئلة كرة القدم",
+      "link": "/t/quiz",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/quiz.html",
+      "score": 83,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "تحدي السرعة",
+      "link": "/t/speed",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/speed.html",
+      "score": 83,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "لعبة الذاكرة",
+      "link": "/t/memory",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/memory.html",
+      "score": 81,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "كلمات عربية",
+      "link": "/t/words",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/words.html",
+      "score": 81,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "بازل ترتيب",
+      "link": "/t/puzzle",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/puzzle.html",
+      "score": 80,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "سباق سيارات",
+      "link": "/t/race",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/race.html",
+      "score": 79,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "كرة قدم - مدرب",
+      "link": "/t/coach",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/coach.html",
+      "score": 78,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "فكة",
+      "link": "/g/my5whszl1ilkes",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5whszl1ilkes.html",
+      "score": 91,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "قرب تاخد",
+      "link": "/g/my5vb8e0l1ilx0",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5vb8e0l1ilx0.html",
+      "score": 87,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "دينامو",
+      "link": "/g/my5v6ykg4lqoqr",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/game-my5v6ykg4lqoqr.html",
+      "score": 87,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "لون الحبر",
+      "link": "games/ink-color.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/ink-color.html",
+      "score": 90,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "برج",
+      "link": "games/tower.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/tower.html",
+      "score": 84,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "سمكة كبيرة",
+      "link": "games/big-fish.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/big-fish.html",
+      "score": 83,
+      "tier": "original",
+      "http": 200
+    },
+    {
+      "name": "ردّ الفعل",
+      "link": "games/gen-game-my792avp.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-my792avp.html",
+      "score": 79,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "اصطاد النجمة",
+      "link": "games/star-catch.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/star-catch.html",
+      "score": 78,
+      "tier": "template",
+      "http": 200
+    },
+    {
+      "name": "الوتر",
+      "link": "games/watar.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/watar.html",
+      "score": 89,
+      "tier": "original",
+      "idea": "اسحب من المركز: كل ما الشد يزيد النقاط أسرع، ولو عدّيت الدايرة الوتر بيقطع",
+      "http": 200,
+      "evidence": "اتلعبت كاملة: ٢٤٨ نقطة قبل ما يقطع، «الوتر قطع · أحسن: 248»، watar_best=248"
+    },
+    {
+      "name": "باقي",
+      "link": "games/baqi.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/baqi.html",
+      "score": 88,
+      "tier": "original",
+      "idea": "احسب الباقي بنفسك (مش مكتوب) وكوّنه من أزرار الفلوس — ٣ مستويات + عميل يومي",
+      "http": 200,
+      "evidence": "اتلعبت: ٦ عملاء في ٧ ثواني → المستوى ١ خلص وفتح ٢، baqi_best=6 وbaqi_maxlv=2"
+    },
+    {
+      "name": "النور بيهرب من صباعك",
+      "link": "games/noor.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/noor.html",
+      "score": 84,
+      "tier": "original",
+      "idea": "النور بيهرب من صباعك؛ لمسه بيفرّقه والوقت بيقل — نوّر ٣ فوانيس",
+      "http": 200,
+      "evidence": "اتلعبت كاملة: ٤٥ ثانية، ٠ من ٣ فوانيس، «خلص الوقت» — قاسية"
+    },
+    {
+      "name": "الصباع بيهمس",
+      "link": "games/hams.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/hams.html",
+      "score": 84,
+      "tier": "original",
+      "idea": "إنت بتتحرك على قد ما تسمع: الحركة السريعة بتعمل صوت والوحوش بتسمعه",
+      "http": 200,
+      "evidence": "جرّبتين: سريعة → اتقبض عليا في ٢ ثانية؛ بطيئة ٣ بكسل كل ٠.٨ ث → عشت ٦٠ ثانية"
+    },
+    {
+      "name": "ماضيك هو المستوى",
+      "link": "games/mady.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/mady.html",
+      "score": 88,
+      "tier": "original",
+      "idea": "المسار اللي بتمشيه بيتسجّل، وفي الجولة اللي بعدها بيبقى جدار — اقفل على نفسك أسرع",
+      "http": 200,
+      "evidence": "اتلعبت للآخر ٣ مرات بسكربت بيقرا حالة اللعبة (window.__madi) وبيوجّه المؤشر: نهاية «قفلت على نفسك ٤ جولة · أحسن: 4» + madi_best=4 بعد الريفريش · gate 7/7"
+    },
+    {
+      "name": "المحقق — ذاكرة الشاهد",
+      "link": "games/mohtaqeq.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html",
+      "score": 88,
+      "tier": "original",
+      "idea": "١٢ سؤال على ذاكرة شاهد — كل إجابة بتاكل من ذاكرته، والتفاصيل بتختفي؛ وفي الآخر بتتهم واحد",
+      "http": 200,
+      "evidence": "اتلعبت مرتين: صح ١٢/١٢ → «إدانة صح» ١٤٨ وdet_best=148 · غلط → «ذاكرة الشاهد خلصت» عند سؤال ٨ و٠ نقطة · gate 7/7",
+      "below_target": false
+    },
+    {
+      "name": "دفا — الحاجة اللي بتدور عليها مش شايفها",
+      "link": "games/dafa.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/dafa.html",
+      "score": 89,
+      "tier": "original",
+      "idea": "هدف مش شايفه؛ مؤشر الحرارة هو اللي بيقولك قرّبت ولا بعدت، وكل لمسة بتزوّد الوقت",
+      "http": 200,
+      "evidence": "اتلعبت للآخر بسكربت بيسلّق على مؤشر الحرارة: ٣ أهداف، «الوقت خلص · أهداف لمّيتها: ٣»، dafa_best=3 · gate 7/7"
+    },
+    {
+      "name": "الميزان — لمّ اللي بيقع من غير ما تميل",
+      "link": "games/mizan.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/mizan.html",
+      "score": 86,
+      "tier": "original",
+      "idea": "صينية بتتقلب من الحمل اللي عليها: لمّ البلوكات وفي نفس الوقت حافظ على الميل",
+      "http": 200,
+      "evidence": "اتلعبت للآخر: ٢٢ بلوك، «مال الميزان · لمّيت: ٢٢»، mizan_best=22 · gate 7/7"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "لعبة رد الفعل",
+      "link": "games/gen-game-my8mv37t.html",
+      "reason": "ميكانيكا مكررة بالحرف من «ردّ الفعل» اللي على الصفحة (نفس المفتاح react_best ونفس ٣٠ ثانية) + الاسم مولّد آليًا «لعبة …» — القاعدة: ميكانيكا واحدة في العام، والأعلى درجة بس. درجتي ٧٩ زي الموجودة، فمفيش داعي لنسختين.",
+      "score": 79,
+      "http": 200
+    },
+    {
+      "name": "القفل — حلقات متشابكة",
+      "link": "games/qofl.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/qofl.html",
+      "score": 77,
+      "http": 200,
+      "reason": "دليل اللعب بيقول إنها مش بتتلعب زي ما مكتوب: القوس الأخضر والتلميح بيقولوا طابِق فوق، وشرط الفوز في الكود بيقارن بزاوية ٠ (يمين). جرّبت الاتنين: فوق → ٠ أقفال في ٢٥ ثانية، يمين → ٣ أقفال. سطر واحد يتصلح وترجع تتقاس."
+    },
+    {
+      "name": "ظلّي — العدو هو اللي كنت فيه",
+      "link": "games/zilli.html",
+      "url": "https://mzmmzm8021-beep.github.io/studio-games/games/zilli.html",
+      "score": 57,
+      "http": 200,
+      "reason": "عيب قاتل: `resetArena()` متعرّفة ومش بتتنادى، فالساحة بتفضل مركزها (٠٫٠) ونصف قطرها ٩٦ بكسل — اللاعب محبوس في دايرة صغيرة في ركن الشاشة وبيموت في أقل من ثانيتين. مش لعبة دلوقتي."
+    }
+  ]
 }

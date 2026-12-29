@@ -75,7 +75,7 @@ function size(){
   g.setTransform(DPR,0,0,DPR,0,0);
   if(S.px){ S.px=Math.min(W-12,Math.max(12,S.px)); S.py=Math.min(H-12,Math.max(12,S.py)); }
 }
-window.addEventListener('resize',size); size();
+window.addEventListener('resize',function(){ size(); resetArena(); }); size(); resetArena(); // الساحة كانت بتفضل (0,0) وr=96 → اللاعب محبوس في الركن
 
 function resetArena(){
   S.arena.cx=W/2; S.arena.cy=H*0.52;
@@ -97,6 +97,7 @@ function spawnOrbs(n){
 
 function start(){
   size();
+  resetArena();
   S.running=true; S.over=false; S.score=0; S.hist=[]; S.orbs=[]; S.parts=[]; S.t=0;
   S.delay=3.0; S.hint=5; S.dead=0;
   S.px=W/2; S.py=H*0.55; S.tx=S.px; S.ty=S.py;

@@ -17,7 +17,14 @@ for (const f of files) {
   }
 }
 // لينك المشاركة (data-share-url) مش href ولا src — فكان بره أي فحص، ولو الـslug اتغير اللينك بيموت بصمت
+const rejectedFiles = new Set();
+try {
+  const sc = JSON.parse(readFileSync('public-scores.json','utf8'));
+  for (const r of (sc.rejected || [])) if (r && r.link) rejectedFiles.add(String(r.link).replace(/^\.\//,''));
+} catch (e) {}
 for (const f of files) {
+  const rel = f.replace(root + '/', '');
+  if (rejectedFiles.has(rel)) continue; // صفحة موقوفة: مفيش لينك مشاركة منشور ليها
   const html = readFileSync(f,'utf8');
   for (const m of html.matchAll(/data-share-url="([^"]+)"/g)) {
     const u = m[1];
