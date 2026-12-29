@@ -156,24 +156,34 @@ const genTitles = {};
 for (const g of generated) genTitles[String(g.title || '').trim()] = 1;
 extra = extra.filter((x) => !genTitles[String(x.title || '').trim()]);
 
-const cards = TYPES.map(([t, label, icon]) => `<a class="card" data-name="${label}" href="./${t}.html">
-  <img class="thumb" src="./thumb/${slug(t + '.html')}.jpg" alt="${label}" loading="lazy" decoding="async" width="600" height="315">
+// بصمة قصيرة لصورة الكارت — عشان أي تحديث للصورة يوصل للزائر فورًا بدل ما الكاش يعرض القديمة
+const { createHash } = await import('node:crypto');
+async function thumbV(slugName) {
+  try {
+    const buf = await readFile('thumb/' + slugName + '.jpg');
+    return '?v=' + createHash('md5').update(buf).digest('hex').slice(0, 8);
+  } catch (e) { return ''; }
+}
+const thumbVs = {};
+for (const x of extra) thumbVs[slug(x.file)] = await thumbV(slug(x.file));
+const cards = (await Promise.all(TYPES.map(async ([t, label, icon]) => `<a class="card" data-name="${label}" href="./${t}.html">
+  <img class="thumb" src="./thumb/${slug(t + '.html')}.jpg${await thumbV(slug(t + '.html'))}" alt="${label}" loading="lazy" decoding="async" width="600" height="315">
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب</span></div>
   <div class="desc">${DESC[t] || 'العب على طول'}</div>
   <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + arNum(mgrScore('tpl-' + t)) + ' من ١٠٠' : ''}</div>
   <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة: —</div>
-  <div class="play">العب</div></a>`).join('\n');
+  <div class="play">العب</div></a>`))).join('\n');
 
-const gcards = generated.map((g) => {
+const gcards = (await Promise.all(generated.map(async (g) => {
   const meta = stById[g.id] || {};
   return `<a class="card" data-name="${g.title}" href="./game-${g.id}.html">
-  <img class="thumb" src="./thumb/${slug('game-' + g.id + '.html')}.jpg" alt="${g.title}" loading="lazy" decoding="async" width="600" height="315">
+  <img class="thumb" src="./thumb/${slug('game-' + g.id + '.html')}.jpg${await thumbV(slug('game-' + g.id + '.html'))}" alt="${g.title}" loading="lazy" decoding="async" width="600" height="315">
   <div class="top"><span class="icon">🎮</span><span class="type">متولّدة</span></div>
   <div class="desc">${GEN_DESC[g.id] || (meta.note ? String(meta.note).slice(0, 70) : 'لعبة من الاستوديو')}</div>
   <div class="meta">${BUILDER_OVERRIDE[g.id] || meta.builder || 'غير محدد'} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
   ${GEN_BEST[g.id] ? `<div class="best" data-keys='${JSON.stringify(GEN_BEST[g.id])}' style="display:none">أحسن نتيجة على الجهاز: —</div>` : ''}
   <div class="play">العب</div></a>`;
-}).join('\n');
+}))).join('\n');
 
 const index = `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -211,7 +221,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <div class="grid">
 ${cards}
 </div>
-${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./thumb/' + slug(x.file) + '.jpg" alt="' + x.title + '" loading="lazy" decoding="async" width="600" height="315">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + arNum(mgrScore(x.file)) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب</div></a>').join('\n') + '\n</div>' : ''}
+${extra.length ? '<h2>ألعاب إضافية</h2>\n<div class="grid">\n' + extra.map((x) => '<a class="card" data-name="' + x.title + '" href="./' + x.file + '">\n  <img class="thumb" src="./thumb/' + slug(x.file) + '.jpg' + (thumbVs[slug(x.file)] || '') + '" alt="' + x.title + '" loading="lazy" decoding="async" width="600" height="315">\n  <div class="top"><span class="icon">🎯</span><span class="type">جديدة</span></div>\n  <div class="meta">' + (mgrScore(x.file) != null ? 'درجة ' + arNum(mgrScore(x.file)) + ' من ١٠٠' : '') + '</div>\n  <div class="desc">' + (EXTRA_DESC[x.file] || x.title) + '</div>\n  ' + (EXTRA_BEST[x.file] ? '<div class="best" data-keys=\'' + JSON.stringify(EXTRA_BEST[x.file]) + '\' style="display:none">أحسن نتيجة على الجهاز: —</div>' : '') + '\n  <div class="play">العب</div></a>').join('\n') + '\n</div>' : ''}
 ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div class="grid">\n' + gcards + '\n</div>' : ''}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
