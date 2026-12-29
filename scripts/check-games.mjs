@@ -21,6 +21,10 @@ for (const p of pages) {
   const P = '../'.repeat(p.split('/').length - 1);
   if (page.indexOf('src="' + P + 'assets/studio.js') < 0) shimBad.push(p + ' مش متلينك بالكود المشترك');
   if (page.indexOf('href="' + P + 'assets/studio.css') < 0) shimBad.push(p + ' مش متلينك بستايل الحبّة');
+  // أي شريط نصي مثبّت تحت أقل من ٦٤px بيتغطّى بحبّة التنقل (MISTAKES #48)
+  for (const mm of page.matchAll(/position:fixed;left:0;right:0;bottom:calc\((\d+)px/g)) {
+    if (+mm[1] < 60) shimBad.push(p + ' نص مثبّت تحت ' + mm[1] + 'px بيتغطّى بالحبّة');
+  }
   const hits = BANNED.filter((ch) => page.indexOf(ch) >= 0);
   if (hits.length) shimBad.push(p + ' إيموجي: ' + hits.map((c) => 'U+' + c.codePointAt(0).toString(16)).join(','));
 }

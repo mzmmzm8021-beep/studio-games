@@ -64,6 +64,10 @@ for (const [t] of TYPES) {
     // زرار «تحدي صاحبك» جاي من الاستوديو بارتفاع ٢٧px — نرفعه لـ٤٤px عشان ينفع بالصباع
     fixed = fixed.replace(/(b\.style\.cssText='[^']*)padding:6px 14px;([^']*)display:inline-block/,
       '$1padding:10px 14px;min-height:44px;box-sizing:border-box;$2display:inline-flex;align-items:center;justify-content:center');
+    // أي شريط نصي عريض مثبّت تحت (زي تلميح «تحدي السرعة» و«سباق السيارات») بيتغطّى بحبّة التنقل (٤٤px + ١٠px)
+    // بنرفعه لفوق الحبّة — الحل في البناء مش تعديل بإيدي على القالب (MISTAKES #35)
+    fixed = fixed.replace(/(position:fixed;left:0;right:0;bottom:)calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)/g,
+      (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
   } catch (e) { console.log('a11y skip', t, e.message); }
 }
@@ -97,9 +101,12 @@ for (const g of generated) {
     const html = await get(STUDIO + '/g/' + g.id);
     if (/jsdelivr|three\.min|three\.js|cdn\./i.test(html)) { console.log('game blocked(cdn)', g.id); continue; }
     if (html.indexOf('اللعبة دي اتشالت') >= 0) { console.log('game removed', g.id); continue; }
-    await writeFile('game-' + g.id + '.html', html);
+    // نفس قاعدة الحبّة: أي نص مثبّت تحت أقل من ٦٤px بيترفع فوقها (البناء بينزّل الصفحة كل مرة فالتعديل لازم هنا)
+    const patched = html.replace(/(position:fixed;left:0;right:0;bottom:)calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)/g,
+      (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
+    await writeFile('game-' + g.id + '.html', patched);
     okGenerated.push(g);
-    console.log('game', g.id, html.length);
+    console.log('game', g.id, patched.length);
   } catch (e) {
     console.log('game skip', g.id, e.message);
   }
