@@ -217,7 +217,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
 
   function menu(){
     S.running=false;
-    endBox.classList.add('hide'); menuBox.classList.remove('hide');
+    endBox.classList.add('hide'); menuBox.classList.remove('hide'); over.classList.remove('hide');/* من غير كده القائمة بتفضل مخفية بعد أول جولة (MISTAKES #54) */
     elLevels.innerHTML='';
     for(var lv=1;lv<=3;lv++){
       var b=document.createElement('button');
@@ -274,7 +274,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
       '<p>عميل خدمته · الهدف '+S.goal+' · أحسن نتيجة: '+S.best+'</p>'+
       '<p style="font-size:13px;color:#8fa3c8">'+(unlocked?'🔓 فتحت '+NAME[S.maxLv]:(won?'':'غلطات الزيادة: '+S.miss))+'</p>'+
       '<button id="again">تاني</button> <button id="tomenu" style="background:#16233d;color:#eaf1ff">المستويات</button>';
-    menuBox.classList.add('hide'); endBox.classList.remove('hide');
+    menuBox.classList.add('hide'); endBox.classList.remove('hide'); over.classList.remove('hide');/* الشاشة الأخيرة كانت بتتحط في #over المخفي = صفحة متجمدة بلا نتيجة */
     document.getElementById('again').addEventListener('click',function(){ startLevel(S.level,S.daily); });
     document.getElementById('tomenu').addEventListener('click',menu);
   }
