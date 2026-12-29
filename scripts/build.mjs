@@ -61,6 +61,9 @@ for (const [t] of TYPES) {
     let fixed = await (await import('node:fs/promises')).readFile(t + '.html', 'utf8');
     const before = fixed;
     fixed = fixed.replace(/<div id="(tap|area|play)"(?![^>]*tabindex)([^>]*)>/g, '<div id="$1"$2 tabindex="0" role="button">');
+    // زرار «تحدي صاحبك» جاي من الاستوديو بارتفاع ٢٧px — نرفعه لـ٤٤px عشان ينفع بالصباع
+    fixed = fixed.replace(/(b\.style\.cssText='[^']*)padding:6px 14px;([^']*)display:inline-block/,
+      '$1padding:10px 14px;min-height:44px;box-sizing:border-box;$2display:inline-flex;align-items:center;justify-content:center');
     if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
   } catch (e) { console.log('a11y skip', t, e.message); }
 }
