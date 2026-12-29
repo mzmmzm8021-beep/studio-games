@@ -321,6 +321,20 @@ for (const m of manifest) {
 }
 console.log('og tags', manifest.length);
 
+// 5b) الرابط الرسمي لكل صفحة: og:url + canonical — محسوب من مسار الملف نفسه (مش مكتوب بالإيد)
+const SITE = 'https://mzmmzm8021-beep.github.io/studio-games/';
+let urlAdded = 0, urlHas = 0;
+for (const m of manifest) {
+  try {
+    let html = await fsp.readFile(m.file, 'utf8');
+    if (html.indexOf('og:url') >= 0) { urlHas++; continue; }
+    const abs = SITE + m.file;
+    const tag = '<meta property="og:url" content="' + abs + '"><link rel="canonical" href="' + abs + '">';
+    if (html.indexOf('</head>') >= 0) { html = html.replace('</head>', tag + '</head>'); await fsp.writeFile(m.file, html); urlAdded++; }
+  } catch (e) { console.log('url skip', m.file, e.message); }
+}
+console.log('og:url added', urlAdded, 'already', urlHas, 'of', manifest.length);
+
 // 6) صفحة عامة لكل لعبة (لينك يتشارك + صورة معاينة + زرار لعب)
 await fsp.mkdir('p', { recursive: true });
 for (const m of manifest) {
@@ -333,6 +347,7 @@ for (const m of manifest) {
 <meta property="og:image" content="${OG_BASE}${m.slug}.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="${SITE}p/${m.slug}.html"><link rel="canonical" href="${SITE}p/${m.slug}.html">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
