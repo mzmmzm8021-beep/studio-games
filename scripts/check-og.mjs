@@ -14,6 +14,13 @@ for (const m of manifest) {
   const img = (html.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
   const desc = (html.match(/<meta property="og:description" content="([^"]*)"/) || [])[1];
   const card = (html.match(/name="twitter:card" content="([^"]*)"/) || [])[1];
+  // وسم مكرر = معاينة ممكن تطلع باسم غلط لو القيمة القديمة اتنست
+  const dup = ['og:title','og:description','og:image','og:type','og:url']
+    .filter((t) => (html.match(new RegExp('property="' + t + '"', 'g')) || []).length > 1);
+  if (dup.length) { bad.push(m.file + ': وسوم مكررة ' + dup.join(',')); continue; }
+  const url = (html.match(/<meta property="og:url" content="([^"]*)"/) || [])[1];
+  const canon = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+  if (!url || !canon || !url.endsWith(m.file) || canon !== url) { bad.push(m.file + ': og:url/canonical غلط'); continue; }
   if (!title || !img || !desc || card !== 'summary_large_image') { bad.push(m.file + ': وسوم ناقصة'); continue; }
   const r = await fetch(img, { headers: { 'cache-control': 'no-cache' } });
   if (!r.ok) { bad.push(m.file + ': الصورة ' + r.status); continue; }

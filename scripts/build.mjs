@@ -306,34 +306,28 @@ for (const m of manifest) {
   try { await fsp.access(th); }
   catch (e) { try { await fsp.copyFile('thumb/_default.jpg', th); console.log('thumb fallback', m.slug); } catch (e2) {} }
 }
-const OG_BASE = 'https://mzmmzm8021-beep.github.io/studio-games/og/';
+const SITE = 'https://mzmmzm8021-beep.github.io/studio-games/';
+const OG_BASE = SITE + 'og/';
 for (const m of manifest) {
   try {
     let html = await fsp.readFile(m.file, 'utf8');
-    if (html.indexOf('og:image') >= 0) continue;
+    // نشيل أي وسوم مشاركة قديمة الأول (مكتوبة بالإيد أو من بناء أقدم) — عشان البناء يبقى متكرر بنفس النتيجة
+    const before = html;
+    html = html.replace(/<meta (?:property|name)="(?:og:[^"]+|twitter:card)"[^>]*>\s*/g, '')
+               .replace(/<link rel="canonical"[^>]*>\s*/g, '');
+    const abs = SITE + m.file;
     const meta = '<meta property="og:title" content="' + m.title + '">' +
       '<meta property="og:description" content="العب ' + m.title + ' على طول من غير تحميل.">' +
       '<meta property="og:image" content="' + OG_BASE + m.slug + '.png">' +
       '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
-      '<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">';
-    if (html.indexOf('</head>') >= 0) { html = html.replace('</head>', meta + '</head>'); await fsp.writeFile(m.file, html); }
+      '<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">' +
+      '<meta property="og:url" content="' + abs + '"><link rel="canonical" href="' + abs + '">';
+    if (html.indexOf('</head>') >= 0) { html = html.replace('</head>', meta + '</head>'); }
+    if (html !== before) await fsp.writeFile(m.file, html);
   } catch (e) { console.log('og skip', m.file, e.message); }
 }
 console.log('og tags', manifest.length);
 
-// 5b) الرابط الرسمي لكل صفحة: og:url + canonical — محسوب من مسار الملف نفسه (مش مكتوب بالإيد)
-const SITE = 'https://mzmmzm8021-beep.github.io/studio-games/';
-let urlAdded = 0, urlHas = 0;
-for (const m of manifest) {
-  try {
-    let html = await fsp.readFile(m.file, 'utf8');
-    if (html.indexOf('og:url') >= 0) { urlHas++; continue; }
-    const abs = SITE + m.file;
-    const tag = '<meta property="og:url" content="' + abs + '"><link rel="canonical" href="' + abs + '">';
-    if (html.indexOf('</head>') >= 0) { html = html.replace('</head>', tag + '</head>'); await fsp.writeFile(m.file, html); urlAdded++; }
-  } catch (e) { console.log('url skip', m.file, e.message); }
-}
-console.log('og:url added', urlAdded, 'already', urlHas, 'of', manifest.length);
 
 // 6) صفحة عامة لكل لعبة (لينك يتشارك + صورة معاينة + زرار لعب)
 await fsp.mkdir('p', { recursive: true });
