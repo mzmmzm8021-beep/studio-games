@@ -43,6 +43,27 @@ for (const p of pages) {
     bad.push(out.pop() || p);
   }
 }
+// مفاتيح التقدم: كل لعبة بتكتب/تقرا مفاتيحها هي بس — ومفتاح «أحسن نتيجة» اللي الفهرس بيقراه لازم اللعبة تكتبه
+// (MISTAKES #20 و#39: لعبتين بيتشاركوا نفس المفتاح = رقم لعبة بيتنسب للتانيا)
+const keyOwner = {};
+for (const m of html.matchAll(/href="\.\/([^"]+\.html)"[\s\S]{0,2000}?data-keys='(\[[^']*\])'/g)) {
+  if (m[1] === 'quality.html') continue; // صفحة الجودة بتعرض مفاتيح كل الألعاب — مش لعبة
+  try { keyOwner[m[1]] = JSON.parse(m[2]); } catch (e) {}
+}
+for (const p of pages) {
+  let page = '';
+  try { page = await readFile(p, 'utf8'); } catch (e) { continue; }
+  const own = keyOwner[p] || [];
+  // المفتاح ممكن يتبني بالتركيب ('x_' + lv) فبنفحص وجود اسمه في الصفحة نفسها مش استدعاء localStorage حرفي
+  const touches = (k) => page.indexOf(k) >= 0 || (k.lastIndexOf('_') > 0 && page.indexOf(k.slice(0, k.lastIndexOf('_') + 1)) >= 0);
+  for (const k of own) {
+    if (!touches(k)) shimBad.push(p + ' الفهرس بيقرا ' + k + ' واللعبة مش بتلمسه');
+  }
+  for (const [other, keys] of Object.entries(keyOwner)) {
+    if (other === p) continue;
+    for (const k of keys) if (k.indexOf('_') > 0 && touches(k)) shimBad.push(p + ' بتلمس مفتاح لعبة تانية: ' + k + ' (بتاع ' + other + ')');
+  }
+}
 // صورة معاينة افتراضية = اللعبة بلا صورة خاصة بيها
 const md5 = (buf) => createHash('md5').update(buf).digest('hex');
 let defHash = null;
