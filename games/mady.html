@@ -55,6 +55,8 @@ window.addEventListener('resize',resize); resize();
 
 var S={run:false,runs:0,best:0,stars:[],got:0,walls:[],path:[],p:{x:0,y:0},
        tx:0,ty:0,finger:false,dead:0,flash:0,best:0,stuck:0};
+var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+function rm(){ return RMQ.matches || window.__forceRM===true; }
 
 var PAD=26, TOP=62, BOT=24;
 function bounds(){ return {l:PAD,r:W-PAD,t:TOP,b:H-BOT}; }
@@ -200,6 +202,7 @@ function update(dt){
     }
   }
   if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2);
+  if(rm()) S.flash=0;
 }
 
 function draw(){

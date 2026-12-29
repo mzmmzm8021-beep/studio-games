@@ -56,6 +56,9 @@ window.addEventListener('resize',resize); resize();
 
 var S={run:false,lvl:0,time:45,jars:[],walls:[],light:null,finger:{x:-999,y:-999,on:false},
        parts:[],scatter:0,done:0,best:0,flash:0,shake:0};
+// احترام «تقليل الحركة»: بنقفل الوميض والاهتزاز (بيفضلوا موجودين في الحالة عشان اللعب مايتغيرش)
+var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+function rm(){ return RMQ.matches || window.__forceRM===true; }
 
 var LEVELS=[
   { walls:[], jars:[[W*0.22,H*0.30],[W*0.78,H*0.30],[W*0.5,H*0.14]], spawn:[W*0.5,H*0.62] },
@@ -153,6 +156,7 @@ function physics(dt){
   }
   if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2.2);
   if(S.shake>0) S.shake=Math.max(0,S.shake-dt*2.4);
+  if(rm()){ S.flash=0; S.shake=0; }
 }
 
 function draw(now){

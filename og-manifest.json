@@ -18,6 +18,12 @@
   "key": "games/ink-color.html"
  },
  {
+  "file": "games/noor.html",
+  "title": "النور بيهرب من صباعك",
+  "slug": "games_noor_html",
+  "key": "games/noor.html"
+ },
+ {
   "file": "games/star-catch.html",
   "title": "اصطاد النجمة",
   "slug": "games_star_catch_html",
@@ -28,6 +34,12 @@
   "title": "برج",
   "slug": "games_tower_html",
   "key": "games/tower.html"
+ },
+ {
+  "file": "games/watar.html",
+  "title": "الوتر",
+  "slug": "games_watar_html",
+  "key": "games/watar.html"
  },
  {
   "file": "race.html",
@@ -78,22 +90,16 @@
   "key": "games/baqi.html"
  },
  {
+  "file": "games/mady.html",
+  "title": "ماضيك هو المستوى",
+  "slug": "games_mady_html",
+  "key": "games/mady.html"
+ },
+ {
   "file": "games/mohtaqeq.html",
   "title": "المحقق — ذاكرة الشاهد",
   "slug": "games_mohtaqeq_html",
   "key": "games/mohtaqeq.html"
- },
- {
-  "file": "games/noor.html",
-  "title": "النور بيهرب من صباعك",
-  "slug": "games_noor_html",
-  "key": "games/noor.html"
- },
- {
-  "file": "games/watar.html",
-  "title": "الوتر",
-  "slug": "games_watar_html",
-  "key": "games/watar.html"
  },
  {
   "file": "speed.html",
@@ -118,11 +124,5 @@
   "title": "الصباع بيهمس",
   "slug": "games_hams_html",
   "key": "games/hams.html"
- },
- {
-  "file": "games/mady.html",
-  "title": "ماضيك هو المستوى",
-  "slug": "games_mady_html",
-  "key": "games/mady.html"
  }
 ]
