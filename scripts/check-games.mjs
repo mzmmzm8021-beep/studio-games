@@ -99,6 +99,15 @@ if (defHash) {
     } catch (e) { shimBad.push(p + ' مفيش صورة معاينة'); }
   }
 }
+// بوابة اللقطة: لو صفحة الجودة اتغيّر شكلها لازم تكون فيه لقطة ٣٩٠px متسجّلة بعد التغيير (MISTAKES #51)
+try {
+  const { createHash } = await import('node:crypto');
+  const q = await readFile('quality.html', 'utf8');
+  const qh = createHash('md5').update(q.replace(/\?v=[0-9a-f]+/g, '?v=')).digest('hex').slice(0, 12);
+  const rec = JSON.parse(await readFile('qa/quality-390.json', 'utf8'));
+  if (rec.hash !== qh) shimBad.push('quality.html اتغيّر من غير لقطة ٣٩٠px جديدة (شغّل scripts/shot-record.mjs بعد اللقطة)');
+  await readFile(rec.shot);
+} catch (e) { shimBad.push('مفيش لقطة مسجّلة لصفحة الجودة: ' + e.message); }
 console.log(ok + '/' + pages.length + ' لعبة عدّت الفحص الذاتي ١٥/١٥' + (bad.length ? ' · مشاكل: ' + bad.join(' | ') : ' · صفر مشاكل'));
 if (shimBad.length) console.log('مشاكل في دالة الأرقام: ' + shimBad.join(' | '));
 if (bad.length || shimBad.length) process.exit(1);
