@@ -74,8 +74,9 @@ function size(){
   c.width=Math.round(W*DPR); c.height=Math.round(H*DPR);
   g.setTransform(DPR,0,0,DPR,0,0);
   if(S.px){ S.px=Math.min(W-12,Math.max(12,S.px)); S.py=Math.min(H-12,Math.max(12,S.py)); }
+  resetArena(); // الساحة بتتحسب جوه size() نفسها — كانت بتفضل (0,0) وr=96 واللاعب محبوس في الركن
 }
-window.addEventListener('resize',function(){ size(); resetArena(); }); size(); resetArena(); // الساحة كانت بتفضل (0,0) وr=96 → اللاعب محبوس في الركن
+window.addEventListener('resize',size); size();
 
 function resetArena(){
   S.arena.cx=W/2; S.arena.cy=H*0.52;

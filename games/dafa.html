@@ -121,6 +121,7 @@ function die(){
 
 function caught(){
   S.score++; elScore.textContent=String(S.score);
+  if(S.score>S.best){ S.best=S.score; elBest.textContent=String(S.best); try{localStorage.setItem('dafa_best',String(S.best));}catch(e){} }
   S.time=Math.min(28,S.time+5);
   S.catchT=0.6;
   for(var i=0;i<18;i++){

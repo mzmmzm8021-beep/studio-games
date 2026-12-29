@@ -133,6 +133,7 @@ function tapRing(i){
   beep(r.frozen?520:320,0.06,'square',0.03);
   if(allFrozen() && aligned()){
     S.score++; S.win=0.8; S.flash=0.4;
+    if(S.score>S.best){ S.best=S.score; elBest.textContent=String(S.best); try{localStorage.setItem('qofl_best',String(S.best));}catch(e){} }
     S.time=Math.min(38,S.time+3);
     elScore.textContent=String(S.score);
     beep(900,0.12,'triangle',0.05);

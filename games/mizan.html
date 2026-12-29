@@ -46,7 +46,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
 </div>
 
 <div id="over" style="position:fixed;inset:0;z-index:11;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;background:rgba(6,9,16,.94)">
-  <h1>مال الميزان</h1>
+  <h1 id="overTitle">مال الميزان</h1>
   <div class="score">لمّيت: <b id="final">0</b></div>
   <div class="score">أحسن: <b id="bestEnd">0</b></div>
   <button id="again">تاني</button>
@@ -93,13 +93,13 @@ function start(){
   beep(420,0.08,'triangle',0.04);
 }
 
-function die(){
+function die(reason){
   if(!S.running) return;
   S.running=false; S.over=true; S.shake=1;
   if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('mizan_best',String(S.best));}catch(e){} }
   elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
   elBest.textContent=String(S.best);
-  var h=overEl.querySelector('h1'); if(h) h.textContent=(S.reason==='lives'?'الأرواح خلصت':'مال الميزان');
+  var h=document.getElementById('overTitle'); if(h) h.textContent=(reason==='lives'?'الأرواح خلصت':'مال الميزان');
   overEl.style.display='flex';
   beep(90,0.35,'sawtooth',0.07);
 }
@@ -134,6 +134,7 @@ function update(dt){
       S.load.push({ox:b.x-S.trayX, y:0});
       S.fall.splice(i,1);
       S.score++;
+      if(S.score>S.best){ S.best=S.score; elBest.textContent=String(S.best); try{localStorage.setItem('mizan_best',String(S.best));}catch(e){} }
       elScore.textContent=String(S.score);
       beep(700,0.07,'triangle',0.04);
       continue;
@@ -142,7 +143,7 @@ function update(dt){
       S.fall.splice(i,1);
       S.lives--; S.shake=0.7; beep(160,0.16,'square',0.05);
       elLives.textContent=String(Math.max(0,S.lives));
-      if(S.lives<=0){ S.reason='lives'; die(); return; }
+      if(S.lives<=0){ die('lives'); return; }
     }
   }
 
@@ -151,7 +152,7 @@ function update(dt){
   var sens=0.35+0.06*S.load.length;
   var target=Math.max(-TILT_MAX*1.6,Math.min(TILT_MAX*1.6,(cm/(S.trayW/2))*sens));
   S.tilt+=(target-S.tilt)*Math.min(1,dt*4);
-  if(Math.abs(S.tilt)>TILT_MAX){ S.reason='tilt'; die(); return; }
+  if(Math.abs(S.tilt)>TILT_MAX){ die('tilt'); return; }
 
   // الحمل بينزلق لو الميل كبير
   for(var j=S.load.length-1;j>=0;j--){
