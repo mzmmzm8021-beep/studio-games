@@ -148,6 +148,7 @@ function update(dt){
     if(Math.hypot(S.px-o.x,S.py-o.y)<o.r+10){
       S.orbs.splice(i,1); S.score++;
       elScore.textContent=String(S.score);
+      if(S.score>S.best){ S.best=S.score; elBest.textContent=String(S.best); try{localStorage.setItem('zilli_best',String(S.best));}catch(e){} }
       S.delay=Math.max(1.6,3.0-0.12*S.score);
       elDelay.textContent=S.delay.toFixed(1);
       for(var k=0;k<14;k++){
