@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>باقي — احسب الفكة بإيدك</title>
-<meta name="game-build" content="baqi-20261229a">
+<meta name="game-build" content="baqi-20261229b">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1a;color:#eaf1ff;
@@ -107,7 +107,9 @@ var elT=document.getElementById('time'), elS=document.getElementById('served'),
 var S={running:false,served:0,best:0,time:60,price:0,paid:0,total:0,items:[],miss:0,
        level:1,daily:false,maxLv:1,goal:6};
 try{
-  S.best=parseInt(localStorage.getItem('fakka_best')||'0',10)||0;
+  // المفتاح بقى baqi_best (الفهرس بيقراه) — وقراءة احتياطية من fakka_best للمراتب القديمة، مع ترحيل مرة واحدة
+  S.best=parseInt(localStorage.getItem('baqi_best')||localStorage.getItem('fakka_best')||'0',10)||0;
+  try{ if(S.best>0 && !localStorage.getItem('baqi_best')) localStorage.setItem('baqi_best',String(S.best)); }catch(e){}
   S.maxLv=parseInt(localStorage.getItem('fakka_maxlv')||'1',10)||1;
 }catch(e){}
 elB.textContent=S.best;
@@ -260,7 +262,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
   }
   function end(won){
     S.running=false;
-    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('fakka_best',String(S.best));}catch(e){} }
+    if(S.served>S.best){ S.best=S.served; try{localStorage.setItem('baqi_best',String(S.best));}catch(e){} }
     var unlocked=false;
     if(won && S.served>=S.goal && S.level>=S.maxLv && S.maxLv<3){
       S.maxLv=S.level+1; unlocked=true;
