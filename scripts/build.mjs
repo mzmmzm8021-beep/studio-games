@@ -256,7 +256,7 @@ const MECH_SPEC = [
   { name: 'عرض نتيجة (نقاط/مجموع/مللي/أحسن)', max: 6, test: (s) => /نقاط|score|نتيجة|مجموع|مللي|أحسن|أفضل/i.test(s) },
   { name: 'أحسن نتيجة محفوظة', max: 6, test: (s) => /localStorage/i.test(s) },
   { name: 'حلقة لعب', max: 6, test: (s) => /requestAnimationFrame|setInterval/i.test(s) },
-  { name: 'نهاية/وقت', max: 6, test: (s) => /setTimeout|الوقت|timeLeft|timer/i.test(s) },
+  { name: 'نهاية/وقت', max: 6, test: (s) => /setTimeout|الوقت|timeLeft|timer|id=["']over["']|function die\(|الوقت خلص|الأرواح خلصت|لمست نفسك/i.test(s) }, // البند اسمه «نهاية/وقت» — كان بيدوّر على مؤقّت بس، فأي لعبة بتخلص بموت أو أرواح كانت بتتحسب ناقصة
   { name: 'أهداف لمس ≥٤٤px', max: 6, shared: true, test: (s) => /min-height:\s*(4[4-9]|[5-9]\d)px/i.test(s) },
   { name: 'مساحة آمنة للموبايل (safe-area)', max: 6, shared: true, test: (s) => /safe-area-inset/i.test(s) },
   { name: 'احترام تقليل الحركة (reduced-motion)', max: 6, test: (s) => /prefers-reduced-motion/i.test(s) },
