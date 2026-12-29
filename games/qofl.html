@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d15">
+<title>القفل — حلقات متشابكة</title>
+<meta name="game-build" content="qofl-20261229a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d15;color:#e9f0fb;
+  font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.card{background:rgba(18,24,36,.86);border:1px solid #2a3550;border-radius:14px;padding:5px 12px;
+  font-size:12px;color:#8ea6c9;text-align:center;min-width:88px}
+.card b{display:block;font-size:20px;color:#eaf3ff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:26px;text-align:center;background:rgba(6,9,16,.94)}
+#ov.hide{display:none}
+h1{margin:0;font-size:30px}
+p{margin:0;font-size:15px;line-height:1.9;color:#a9bcd8;max-width:330px}
+button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0;padding:14px 44px;
+  border-radius:16px;background:linear-gradient(180deg,#9ad8ff,#4aa8e8);box-shadow:0 10px 26px rgba(74,168,232,.3)}
+.score{font-size:16px;color:#cddcf0}
+.score b{direction:ltr;unicode-bidi:isolate;font-size:23px;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+<meta property="og:title" content="القفل — حلقات متشابكة"><meta property="og:description" content="العب القفل — حلقات متشابكة على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_qofl_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/qofl.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/qofl.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css"><script src="../assets/studio.js" data-numfmt></script><!--/sa--></head>
+<body>
+<div class="hud" id="hud">
+  <div class="card">أقفال<b id="score">0</b></div>
+  <div class="card">الوقت<b id="time">25.0</b></div>
+  <div class="card">أحسن<b id="best">0</b></div>
+</div>
+<canvas id="c"></canvas>
+
+<div id="ov">
+  <h1>القفل</h1>
+  <p>٣ حلقات بتلف بسرعات مختلفة. دوس على الحلقة عشان <b style="color:#9ad8ff">توقّفها</b>، ودوس تاني تشغّلها.<br>
+  وقّف التلاتة وكل علامة جوّه القوس الأخضر في نفس اللحظة.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+
+<div id="over" style="position:fixed;inset:0;z-index:11;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;background:rgba(6,9,16,.94)">
+  <h1>الوقت خلص</h1>
+  <div class="score">أقفال فتحتها: <b id="final">0</b></div>
+  <div class="score">أحسن: <b id="bestEnd">0</b></div>
+  <button id="again">تاني</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var c=document.getElementById('c'), g=c.getContext('2d');
+var elScore=document.getElementById('score'), elTime=document.getElementById('time'),
+    elBest=document.getElementById('best'), ov=document.getElementById('ov'), overEl=document.getElementById('over'),
+    elFinal=document.getElementById('final'), elBestEnd=document.getElementById('bestEnd');
+var W=0,H=0,DPR=1;
+
+var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+function rm(){ return RMQ.matches || window.__forceRM===true; }
+var S={running:false,over:false,score:0,best:0,time:25,
+  rings:[], cx:0, cy:0, base:0, flash:0, t:0, hint:5, win:0};
+try{ S.best=parseInt(localStorage.getItem('qofl_best')||'0',10)||0; }catch(e){}
+elBest.textContent=String(S.best);
+
+var STEPS=[0.42,0.30,0.22];
+
+function size(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=window.innerWidth; H=window.innerHeight;
+  c.width=Math.round(W*DPR); c.height=Math.round(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+  S.cx=W/2; S.cy=H*0.46;
+  S.base=Math.min(W*0.40,H*0.30);
+}
+window.addEventListener('resize',size); size();
+
+function newLock(){
+  var n=S.rings.length||3;
+  S.rings=[];
+  for(var i=0;i<n;i++){
+    S.rings.push({
+      a:Math.random()*6.283,
+      speed:0.9*(i+1)*(0.9+Math.random()*0.25),
+      frozen:false,
+      r:S.base*(0.42+i*0.29),
+      col:['#9ad8ff','#7ef7d4','#ffd166','#ff9ad8'][i%4],
+      hit:0
+    });
+  }
+}
+
+function near(a,b){ var d=Math.abs(((a-b)%6.283+6.283)%6.283); return Math.min(d,6.283-d); }
+function aligned(){
+  for(var i=0;i<S.rings.length;i++){
+    if(near(S.rings[i].a,0)>0.30) return false;
+  }
+  return true;
+}
+
+function start(){
+  size();
+  S.running=true; S.over=false; S.score=0; S.time=25; S.flash=0; S.t=0; S.hint=5; S.win=0;
+  S.rings=[]; newLock();
+  elScore.textContent='0'; elTime.textContent='25.0';
+  ov.classList.add('hide'); overEl.style.display='none';
+  beep(480,0.08,'triangle',0.04);
+}
+
+function die(){
+  if(!S.running) return;
+  S.running=false; S.over=true;
+  if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('qofl_best',String(S.best));}catch(e){} }
+  elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  overEl.style.display='flex';
+  beep(90,0.35,'sawtooth',0.07);
+}
+
+function allFrozen(){
+  for(var i=0;i<S.rings.length;i++) if(!S.rings[i].frozen) return false;
+  return true;
+}
+function tapRing(i){
+  if(!S.running) return;
+  var r=S.rings[i];
+  if(!r) return;
+  r.hit=0.25;
+  r.frozen=!r.frozen;
+  beep(r.frozen?520:320,0.06,'square',0.03);
+  if(allFrozen() && aligned()){
+    S.score++; S.win=0.8; S.flash=0.4;
+    S.time=Math.min(38,S.time+3);
+    elScore.textContent=String(S.score);
+    beep(900,0.12,'triangle',0.05);
+    if(S.score%3===0) S.rings.push({a:Math.random()*6.283, speed:0.9*(S.rings.length+1), frozen:false, r:S.base*(0.42+(S.rings.length)*0.29), col:'#ff9ad8', hit:0});
+    newLock();
+  }
+}
+
+function update(dt){
+  S.t+=dt;
+  S.time-=dt;
+  if(S.time<=0){ S.time=0; elTime.textContent='0.0'; die(); return; }
+  elTime.textContent=S.time.toFixed(1);
+  if(S.hint>0) S.hint-=dt;
+  if(S.flash>0) S.flash-=dt;
+  if(rm()) S.flash=0; // تقليل الحركة: مفيش وميض
+  if(S.win>0) S.win-=dt;
+  for(var i=0;i<S.rings.length;i++){
+    if(!S.rings[i].frozen) S.rings[i].a=(S.rings[i].a+S.rings[i].speed*dt)%6.283;
+    if(S.rings[i].hit>0) S.rings[i].hit-=dt;
+  }
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  var bg=g.createRadialGradient(S.cx,S.cy,40,S.cx,S.cy,Math.max(W,H)*0.8);
+  bg.addColorStop(0,'#111a2b'); bg.addColorStop(1,'#070a11');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+  // خط الهدف (فوق)
+  g.beginPath(); g.lineWidth=3; g.strokeStyle='rgba(46,230,168,.9)';
+  g.moveTo(S.cx-14,S.cy-S.base-30); g.lineTo(S.cx+14,S.cy-S.base-30); g.stroke();
+  g.beginPath(); g.lineWidth=2; g.strokeStyle='rgba(46,230,168,.35)';
+  g.arc(S.cx,S.cy,S.base+22,-Math.PI/2-0.30,-Math.PI/2+0.30); g.stroke();
+
+  // الحلقات
+  for(var i=S.rings.length-1;i>=0;i--){
+    var r=S.rings[i];
+    g.beginPath(); g.lineWidth=10; g.strokeStyle=r.frozen?'rgba(110,150,200,.75)':'rgba(60,80,110,.45)';
+    g.arc(S.cx,S.cy,r.r,0,6.283); g.stroke();
+    g.beginPath(); g.lineWidth=10; g.strokeStyle=r.col;
+    g.arc(S.cx,S.cy,r.r,r.a-0.16,r.a+0.16); g.stroke();
+    // علامة
+    var mx=S.cx+Math.cos(r.a)*r.r, my=S.cy+Math.sin(r.a)*r.r;
+    g.beginPath(); g.fillStyle=r.col; g.arc(mx,my,11+(r.hit>0?4:0),0,6.283); g.fill();
+    g.beginPath(); g.lineWidth=2; g.strokeStyle='rgba(255,255,255,.85)'; g.arc(mx,my,11,0,6.283); g.stroke();
+  }
+
+  // مركز
+  g.beginPath(); g.fillStyle='#1a2740'; g.arc(S.cx,S.cy,22,0,6.283); g.fill();
+  g.beginPath(); g.lineWidth=2; g.strokeStyle='#4b6b9a'; g.arc(S.cx,S.cy,22,0,6.283); g.stroke();
+
+  if(S.flash>0){ g.fillStyle='rgba(46,230,168,'+(S.flash*0.12)+')'; g.fillRect(0,0,W,H); }
+
+  if(S.running && S.hint>0){
+    g.globalAlpha=Math.min(1,S.hint/1.5);
+    g.direction='rtl'; g.textAlign='center';
+    g.fillStyle='#93a8c8'; g.font='600 15px "Noto Sans Arabic",sans-serif';
+    g.fillText('وقّف كل حلقة وعلامتها في القوس الأخضر',W/2,H-70);
+    g.globalAlpha=1;
+  }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.running) update(dt);
+  draw();
+}
+requestAnimationFrame(loop);
+
+function pick(x,y){
+  var best=-1, bd=1e9;
+  for(var i=0;i<S.rings.length;i++){
+    var d=Math.abs(Math.hypot(x-S.cx,y-S.cy)-S.rings[i].r);
+    if(d<bd){ bd=d; best=i; }
+  }
+  return best;
+}
+c.addEventListener('pointerdown',function(e){
+  if(!S.running) return;
+  var r=c.getBoundingClientRect();
+  var x=e.clientX-r.left, y=e.clientY-r.top;
+  tapRing(pick(x,y));
+  e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
+
+document.getElementById('startBtn').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',start);
+
+var AC=null;
+function beep(f,dur,type,vol){
+  try{
+    if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), gn=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=f; gn.gain.value=vol||0.03;
+    o.connect(gn); gn.connect(AC.destination);
+    var t0=AC.currentTime;
+    gn.gain.setValueAtTime(gn.gain.value,t0);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+
+window.__q={S:S,start:start,tapRing:tapRing,
+  get angles(){ return S.rings.map(function(r){return r.a;}); },
+  get aligned(){ return aligned(); },
+  get pickAt(){ return pick; }};
+})();
+</script>
+<!--pill--><div id="__navPill" data-share-url="https://mzmmzm8021-beep.github.io/studio-games/p/games_qofl_html.html" data-share-title="القفل — حلقات متشابكة"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><!--/pill--></body>
+</html>

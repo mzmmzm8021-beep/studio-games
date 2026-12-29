@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>ظلّي — العدو هو اللي كنت فيه</title>
+<meta name="game-build" content="zilli-20261229a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#080b12;color:#e9f0fb;
+  font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.card{background:rgba(16,22,34,.86);border:1px solid #26324a;border-radius:14px;padding:5px 12px;
+  font-size:12px;color:#8ea6c9;text-align:center;min-width:88px}
+.card b{display:block;font-size:20px;color:#eaf3ff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:26px;text-align:center;background:rgba(5,8,14,.94)}
+#ov.hide{display:none}
+h1{margin:0;font-size:30px}
+p{margin:0;font-size:15px;line-height:1.9;color:#a9bcd8;max-width:330px}
+button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0;padding:14px 44px;
+  border-radius:16px;background:linear-gradient(180deg,#4ff0c0,#19c99a);box-shadow:0 10px 26px rgba(25,201,154,.3)}
+.score{font-size:16px;color:#cddcf0}
+.score b{direction:ltr;unicode-bidi:isolate;font-size:23px;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+<meta property="og:title" content="ظلّي — العدو هو اللي كنت فيه"><meta property="og:description" content="العب ظلّي — العدو هو اللي كنت فيه على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_zilli_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/zilli.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/zilli.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css"><script src="../assets/studio.js" data-numfmt></script><!--/sa--></head>
+<body>
+<div class="hud" id="hud">
+  <div class="card">نقط<b id="score">0</b></div>
+  <div class="card">تأخير الظل<b id="delay">3.0</b></div>
+  <div class="card">أحسن<b id="best">0</b></div>
+</div>
+<canvas id="c"></canvas>
+
+<div id="ov">
+  <h1>ظلّي</h1>
+  <p>إنت الشرارة الخضرا. <b style="color:#ff6b4a">الظل الأحمر</b> هو نفس المكان اللي كنت فيه قبل ٣ ثواني.<br>
+  لو لمسته، خلصت — يعني كل حركة بتعملها بترجع تهددك بعد شوية.<br>
+  لمّ النقط الصفرا وفضل متحرك.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+
+<div id="over" style="position:fixed;inset:0;z-index:11;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;background:rgba(5,8,14,.94)">
+  <h1>لمست نفسك القديمة</h1>
+  <div class="score">نقط: <b id="final">0</b></div>
+  <div class="score">أحسن: <b id="bestEnd">0</b></div>
+  <button id="again">تاني</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var c=document.getElementById('c'), g=c.getContext('2d');
+var elScore=document.getElementById('score'), elDelay=document.getElementById('delay'),
+    elBest=document.getElementById('best'), ov=document.getElementById('ov'), overEl=document.getElementById('over'),
+    elFinal=document.getElementById('final'), elBestEnd=document.getElementById('bestEnd');
+var W=0,H=0,DPR=1;
+
+var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+function rm(){ return RMQ.matches || window.__forceRM===true; }
+var S={running:false,over:false,score:0,best:0,
+  px:0,py:0,tx:0,ty:0,press:false,
+  hist:[], delay:3.0, orbs:[], parts:[], t:0, hint:5, dead:0, arena:{cx:0,cy:0,r:0}};
+try{ S.best=parseInt(localStorage.getItem('zilli_best')||'0',10)||0; }catch(e){}
+elBest.textContent=String(S.best);
+
+function size(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=window.innerWidth; H=window.innerHeight;
+  c.width=Math.round(W*DPR); c.height=Math.round(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+  if(S.px){ S.px=Math.min(W-12,Math.max(12,S.px)); S.py=Math.min(H-12,Math.max(12,S.py)); }
+}
+window.addEventListener('resize',size); size();
+
+function resetArena(){
+  S.arena.cx=W/2; S.arena.cy=H*0.52;
+  S.arena.r=Math.min(W*0.44,(H*0.52-90));
+}
+function clampArena(x,y){
+  var a=S.arena, dx=x-a.cx, dy=y-a.cy, d=Math.hypot(dx,dy);
+  if(d<=a.r) return {x:x,y:y};
+  return {x:a.cx+dx/d*a.r, y:a.cy+dy/d*a.r};
+}
+function bounds(){ var a=S.arena; return {l:a.cx-a.r*0.8,r:a.cx+a.r*0.8,t:a.cy-a.r*0.8,b:a.cy+a.r*0.8}; }
+function randOrb(){
+  var a=S.arena, ang=Math.random()*6.283, rr=Math.random()*a.r*0.85;
+  return {x:a.cx+Math.cos(ang)*rr, y:a.cy+Math.sin(ang)*rr, r:13, ph:Math.random()*6.28};
+}
+function spawnOrbs(n){
+  for(var i=0;i<n;i++) S.orbs.push(randOrb());
+}
+
+function start(){
+  size();
+  S.running=true; S.over=false; S.score=0; S.hist=[]; S.orbs=[]; S.parts=[]; S.t=0;
+  S.delay=3.0; S.hint=5; S.dead=0;
+  S.px=W/2; S.py=H*0.55; S.tx=S.px; S.ty=S.py;
+  spawnOrbs(3);
+  elScore.textContent='0'; elDelay.textContent='3.0';
+  ov.classList.add('hide'); overEl.style.display='none';
+  beep(520,0.09,'triangle',0.04);
+}
+
+function die(){
+  if(!S.running) return;
+  S.running=false; S.over=true; S.dead=1;
+  if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('zilli_best',String(S.best));}catch(e){} }
+  elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  overEl.style.display='flex';
+  beep(90,0.35,'sawtooth',0.07);
+}
+
+function shadowAt(now){
+  var want=now-S.delay;
+  for(var i=S.hist.length-1;i>=0;i--){
+    if(S.hist[i].t<=want) return S.hist[i];
+  }
+  return null;
+}
+
+function update(dt){
+  S.t+=dt;
+  if(S.hint>0) S.hint-=dt;
+  var kf=Math.min(1,dt*20);
+  S.tx=Math.max(0,Math.min(W,S.tx)); S.ty=Math.max(0,Math.min(H,S.ty));
+  S.px+=(S.tx-S.px)*kf; S.py+=(S.ty-S.py)*kf;
+  var cl=clampArena(S.px,S.py); S.px=cl.x; S.py=cl.y;
+  S.arena.r=Math.max(96,S.arena.r-dt*1.1);
+
+  S.hist.push({x:S.px,y:S.py,t:S.t});
+  while(S.hist.length && S.t-S.hist[0].t>S.delay+1.2) S.hist.shift();
+
+  var sh=shadowAt(S.t);
+  if(sh){
+    var d=Math.hypot(S.px-sh.x,S.py-sh.y);
+    if(d<15+S.score*0.25){ die(); return; }
+  }
+
+  for(var i=S.orbs.length-1;i>=0;i--){
+    var o=S.orbs[i];
+    if(Math.hypot(S.px-o.x,S.py-o.y)<o.r+10){
+      S.orbs.splice(i,1); S.score++;
+      elScore.textContent=String(S.score);
+      S.delay=Math.max(1.6,3.0-0.12*S.score);
+      elDelay.textContent=S.delay.toFixed(1);
+      for(var k=0;k<14;k++){
+        var a=Math.random()*6.283, v=60+Math.random()*140;
+        S.parts.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.5+Math.random()*0.3});
+      }
+      beep(880,0.08,'triangle',0.045);
+      S.orbs.push(randOrb());
+    }
+  }
+
+  if(rm()) S.parts.length=0; // تقليل الحركة: مفيش جسيمات
+  for(var j=S.parts.length-1;j>=0;j--){
+    var p=S.parts[j];
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; p.life-=dt;
+    if(p.life<=0) S.parts.splice(j,1);
+  }
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  var bg=g.createRadialGradient(W/2,H*0.5,30,W/2,H*0.5,Math.max(W,H)*0.8);
+  bg.addColorStop(0,'#0c1220'); bg.addColorStop(1,'#060810');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+  // حدود الحلبة
+  g.beginPath(); g.lineWidth=3; g.strokeStyle='rgba(120,160,220,.45)';
+  g.arc(S.arena.cx,S.arena.cy,S.arena.r,0,6.283); g.stroke();
+  g.beginPath(); g.lineWidth=1; g.strokeStyle='rgba(120,160,220,.12)';
+  g.arc(S.arena.cx,S.arena.cy,S.arena.r*0.6,0,6.283); g.stroke();
+
+  // مسار الظل (آخر ٣ ثواني)
+  if(S.hist.length>2){
+    g.beginPath();
+    g.moveTo(S.hist[0].x,S.hist[0].y);
+    for(var i=1;i<S.hist.length;i++) g.lineTo(S.hist[i].x,S.hist[i].y);
+    g.strokeStyle='rgba(255,107,74,.16)'; g.lineWidth=2; g.stroke();
+  }
+
+  // النقط
+  for(var o=0;o<S.orbs.length;o++){
+    var ob=S.orbs[o];
+    var pulse=1+0.12*Math.sin(S.t*4+ob.ph);
+    var og=g.createRadialGradient(ob.x,ob.y,1,ob.x,ob.y,26*pulse);
+    og.addColorStop(0,'#fff6c9'); og.addColorStop(0.4,'#ffd166'); og.addColorStop(1,'rgba(255,209,102,0)');
+    g.fillStyle=og; g.beginPath(); g.arc(ob.x,ob.y,26*pulse,0,6.283); g.fill();
+    g.beginPath(); g.fillStyle='#ffe9a8'; g.arc(ob.x,ob.y,5.5,0,6.283); g.fill();
+  }
+
+  // الظل
+  var sh=shadowAt(S.t);
+  if(sh){
+    var sg=g.createRadialGradient(sh.x,sh.y,1,sh.x,sh.y,30);
+    sg.addColorStop(0,'rgba(255,180,160,.95)'); sg.addColorStop(0.45,'rgba(255,90,60,.7)'); sg.addColorStop(1,'rgba(255,60,40,0)');
+    g.fillStyle=sg; g.beginPath(); g.arc(sh.x,sh.y,30,0,6.283); g.fill();
+    g.beginPath(); g.lineWidth=2; g.strokeStyle='rgba(255,120,90,.9)'; g.arc(sh.x,sh.y,12,0,6.283); g.stroke();
+  }
+
+  // اللاعب
+  if(!S.over){
+    var pg=g.createRadialGradient(S.px,S.py,1,S.px,S.py,26);
+    pg.addColorStop(0,'#ffffff'); pg.addColorStop(0.4,'rgba(46,230,168,.9)'); pg.addColorStop(1,'rgba(46,230,168,0)');
+    g.fillStyle=pg; g.beginPath(); g.arc(S.px,S.py,26,0,6.283); g.fill();
+    g.beginPath(); g.lineWidth=2; g.strokeStyle='#eafff8'; g.arc(S.px,S.py,7,0,6.283); g.stroke();
+  }
+
+  for(var j=0;j<S.parts.length;j++){
+    var p=S.parts[j], al=Math.max(0,p.life/0.8);
+    g.globalAlpha=al; g.fillStyle='#ffd166';
+    g.beginPath(); g.arc(p.x,p.y,2.5,0,6.283); g.fill();
+  }
+  g.globalAlpha=1;
+
+  if(S.running && S.hint>0){
+    g.globalAlpha=Math.min(1,S.hint/1.5);
+    g.direction='rtl'; g.textAlign='center';
+    g.fillStyle='#93a8c8'; g.font='600 15px "Noto Sans Arabic",sans-serif';
+    g.fillText('فضل متحرك — الظل جاي وراك',W/2,H-54);
+    g.globalAlpha=1;
+  }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.running) update(dt);
+  draw();
+}
+requestAnimationFrame(loop);
+
+function pos(e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+c.addEventListener('pointerdown',function(e){
+  if(!S.running) return;
+  S.press=true; var p=pos(e); S.tx=p.x; S.ty=p.y;
+  try{ c.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+},{passive:false});
+c.addEventListener('pointermove',function(e){
+  if(!S.running||!S.press) return;
+  var p=pos(e); S.tx=p.x; S.ty=p.y;
+  e.preventDefault();
+},{passive:false});
+c.addEventListener('pointerup',function(){ S.press=false; });
+c.addEventListener('pointercancel',function(){ S.press=false; });
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
+
+document.getElementById('startBtn').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',start);
+
+var AC=null;
+function beep(f,dur,type,vol){
+  try{
+    if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), gn=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=f; gn.gain.value=vol||0.03;
+    o.connect(gn); gn.connect(AC.destination);
+    var t0=AC.currentTime;
+    gn.gain.setValueAtTime(gn.gain.value,t0);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+
+window.__q={S:S,start:start,get arena(){return {cx:S.arena.cx,cy:S.arena.cy,r:S.arena.r};},
+  get shadow(){ var sh=shadowAt(S.t); return sh?{x:sh.x,y:sh.y}:null; },
+  get orbs(){ return S.orbs.map(function(o){return {x:o.x,y:o.y};}); },
+  get distShadow(){ var sh=shadowAt(S.t); return sh?Math.hypot(S.px-sh.x,S.py-sh.y):9999; }};
+})();
+</script>
+<!--pill--><div id="__navPill" data-share-url="https://mzmmzm8021-beep.github.io/studio-games/p/games_zilli_html.html" data-share-title="ظلّي — العدو هو اللي كنت فيه"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><!--/pill--></body>
+</html>

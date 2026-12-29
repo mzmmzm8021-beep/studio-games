@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>الميزان — لمّ اللي بيقع من غير ما تميل</title>
+<meta name="game-build" content="mizan-20261229a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d14;color:#e9f0fb;
+  font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.card{background:rgba(18,24,36,.86);border:1px solid #2a3550;border-radius:14px;padding:5px 12px;
+  font-size:12px;color:#8ea6c9;text-align:center;min-width:88px}
+.card b{display:block;font-size:20px;color:#eaf3ff;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:26px;text-align:center;background:rgba(6,9,16,.94)}
+#ov.hide{display:none}
+h1{margin:0;font-size:30px}
+p{margin:0;font-size:15px;line-height:1.9;color:#a9bcd8;max-width:330px}
+button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0;padding:14px 44px;
+  border-radius:16px;background:linear-gradient(180deg,#ffd98a,#f0b53c);box-shadow:0 10px 26px rgba(240,181,60,.3)}
+.score{font-size:16px;color:#cddcf0}
+.score b{direction:ltr;unicode-bidi:isolate;font-size:23px;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+<meta property="og:title" content="الميزان — لمّ اللي بيقع من غير ما تميل"><meta property="og:description" content="العب الميزان — لمّ اللي بيقع من غير ما تميل على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mizan_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mizan.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mizan.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css"><script src="../assets/studio.js" data-numfmt></script><!--/sa--></head>
+<body>
+<div class="hud" id="hud">
+  <div class="card">لمّيت<b id="score">0</b></div>
+  <div class="card">أرواح<b id="lives">3</b></div>
+  <div class="card">الميل<b id="tilt">0%</b></div>
+  <div class="card">أحسن<b id="best">0</b></div>
+</div>
+<canvas id="c"></canvas>
+
+<div id="ov">
+  <h1>الميزان</h1>
+  <p>اسحب الصينية يمين وشمال عشان تلمّ اللي بيقع.<br>
+  كل حاجة بتنزل على طرف بتميّل الصينية — <b style="color:#ffd166">حرّكها تحتها</b> ترجع تتعدّل.<br>
+  لو الميل عدّى الحد، اللي على الصينية يقع كله وتخلص.</p>
+  <button id="startBtn">ابدأ</button>
+</div>
+
+<div id="over" style="position:fixed;inset:0;z-index:11;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;background:rgba(6,9,16,.94)">
+  <h1>مال الميزان</h1>
+  <div class="score">لمّيت: <b id="final">0</b></div>
+  <div class="score">أحسن: <b id="bestEnd">0</b></div>
+  <button id="again">تاني</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var c=document.getElementById('c'), g=c.getContext('2d');
+var elScore=document.getElementById('score'), elTilt=document.getElementById('tilt'), elLives=document.getElementById('lives'),
+    elBest=document.getElementById('best'), ov=document.getElementById('ov'), overEl=document.getElementById('over'),
+    elFinal=document.getElementById('final'), elBestEnd=document.getElementById('bestEnd');
+var W=0,H=0,DPR=1;
+var TILT_MAX=0.55;
+
+var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+function rm(){ return RMQ.matches || window.__forceRM===true; }
+var S={running:false,over:false,score:0,best:0,
+  trayX:0, trayTarget:0, trayW:0, trayY:0, tilt:0, load:[],
+  fall:[], nextDrop:0, dropGap:1.5, t:0, hint:5, shake:0, lives:3};
+try{ S.best=parseInt(localStorage.getItem('mizan_best')||'0',10)||0; }catch(e){}
+elBest.textContent=String(S.best);
+
+function size(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=window.innerWidth; H=window.innerHeight;
+  c.width=Math.round(W*DPR); c.height=Math.round(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+  S.trayW=Math.max(110,Math.min(170,W*0.34));
+  S.trayY=Math.round(H*0.74);
+  if(!S.trayX){ S.trayX=W/2; S.trayTarget=W/2; }
+  S.trayX=Math.max(S.trayW/2,Math.min(W-S.trayW/2,S.trayX));
+}
+window.addEventListener('resize',size); size();
+
+function start(){
+  size();
+  S.running=true; S.over=false; S.score=0; S.load=[]; S.fall=[]; S.tilt=0;
+  S.nextDrop=0.7; S.dropGap=1.5; S.t=0; S.hint=5; S.shake=0; S.lives=3;
+  elLives.textContent='3';
+  S.trayX=W/2; S.trayTarget=W/2;
+  elScore.textContent='0'; elTilt.textContent='0%';
+  ov.classList.add('hide'); overEl.style.display='none';
+  beep(420,0.08,'triangle',0.04);
+}
+
+function die(){
+  if(!S.running) return;
+  S.running=false; S.over=true; S.shake=1;
+  if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('mizan_best',String(S.best));}catch(e){} }
+  elFinal.textContent=String(S.score); elBestEnd.textContent=String(S.best);
+  overEl.style.display='flex';
+  beep(90,0.35,'sawtooth',0.07);
+}
+
+function dropBlock(){
+  var x=40+Math.random()*(W-80);
+  S.fall.push({x:x,y:-30,vy:150+Math.min(190,S.score*4),w:30});
+}
+
+function com(){
+  if(!S.load.length) return 0;
+  var s=0;
+  for(var i=0;i<S.load.length;i++) s+=S.load[i].ox;
+  return s/S.load.length;
+}
+
+function update(dt){
+  S.t+=dt;
+  S.trayX+=(S.trayTarget-S.trayX)*Math.min(1,dt*7);
+  if(S.hint>0) S.hint-=dt;
+  if(S.shake>0) S.shake=Math.max(0,S.shake-dt*2.5);
+  if(rm()) S.shake=0; // تقليل الحركة: مفيش اهتزاز
+
+  // وقوع
+  S.nextDrop-=dt;
+  if(S.nextDrop<=0){ dropBlock(); S.nextDrop=S.dropGap; S.dropGap=Math.max(0.6,1.5-S.score*0.02); }
+
+  for(var i=S.fall.length-1;i>=0;i--){
+    var b=S.fall[i];
+    b.y+=b.vy*dt;
+    if(b.y>=S.trayY-16 && b.y<=S.trayY+22 && Math.abs(b.x-S.trayX)<S.trayW/2+10){
+      S.load.push({ox:b.x-S.trayX, y:0});
+      S.fall.splice(i,1);
+      S.score++;
+      elScore.textContent=String(S.score);
+      beep(700,0.07,'triangle',0.04);
+      continue;
+    }
+    if(b.y>H+40){
+      S.fall.splice(i,1);
+      S.lives--; S.shake=0.7; beep(160,0.16,'square',0.05);
+      elLives.textContent=String(Math.max(0,S.lives));
+      if(S.lives<=0){ die(); return; }
+    }
+  }
+
+  // الميل من حمل الصينية
+  var cm=com();
+  var sens=0.35+0.06*S.load.length;
+  var target=Math.max(-TILT_MAX*1.6,Math.min(TILT_MAX*1.6,(cm/(S.trayW/2))*sens));
+  S.tilt+=(target-S.tilt)*Math.min(1,dt*4);
+  if(Math.abs(S.tilt)>TILT_MAX){ die(); return; }
+
+  // الحمل بينزلق لو الميل كبير
+  for(var j=S.load.length-1;j>=0;j--){
+    var L=S.load[j];
+    L.ox+=Math.sign(L.ox||1)*Math.abs(S.tilt)*dt*90;
+    if(Math.abs(L.ox)>S.trayW/2+6) S.load.splice(j,1);
+  }
+  elTilt.textContent=Math.round(Math.abs(S.tilt)/TILT_MAX*100)+'%';
+}
+
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  var bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0d1422'); bg.addColorStop(1,'#070a11');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+  if(S.shake>0) g.translate((Math.random()-0.5)*S.shake*10,(Math.random()-0.5)*S.shake*10);
+
+  // خط الميل المسموح
+  g.beginPath(); g.lineWidth=1; g.strokeStyle='rgba(120,150,200,.18)';
+  g.moveTo(0,S.trayY-70); g.lineTo(W,S.trayY-70); g.stroke();
+
+  // الصينية
+  g.save();
+  g.translate(S.trayX,S.trayY);
+  g.rotate(S.tilt);
+  g.fillStyle='#243349'; g.strokeStyle='#5b7bb0'; g.lineWidth=3;
+  g.beginPath();
+  g.rect(-S.trayW/2,0,S.trayW,12);
+  g.fill(); g.stroke();
+  // الحمل
+  for(var i=0;i<S.load.length;i++){
+    var L=S.load[i];
+    g.fillStyle='#ffd166'; g.strokeStyle='#a97a12';
+    g.beginPath(); g.rect(L.ox-14,-26,28,26); g.fill(); g.stroke();
+  }
+  g.restore();
+
+  // المحور
+  g.beginPath(); g.fillStyle='#31435f';
+  g.moveTo(S.trayX,S.trayY+12); g.lineTo(S.trayX-16,S.trayY+52); g.lineTo(S.trayX+16,S.trayY+52);
+  g.closePath(); g.fill();
+
+  // اللي بيقع
+  for(var k=0;k<S.fall.length;k++){
+    var b=S.fall[k];
+    g.fillStyle='#ffd166'; g.strokeStyle='#a97a12'; g.lineWidth=2;
+    g.beginPath(); g.rect(b.x-15,b.y-15,30,30); g.fill(); g.stroke();
+  }
+
+  if(S.running && S.hint>0){
+    g.globalAlpha=Math.min(1,S.hint/1.5);
+    g.direction='rtl'; g.textAlign='center';
+    g.fillStyle='#93a8c8'; g.font='600 15px "Noto Sans Arabic",sans-serif';
+    g.fillText('حرّك الصينية تحت الحمل عشان تعدّل الميل',W/2,S.trayY+96);
+    g.globalAlpha=1;
+  }
+}
+
+var last=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.running) update(dt);
+  draw();
+}
+requestAnimationFrame(loop);
+
+function pos(e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+function moveTo(x){
+  S.trayTarget=Math.max(S.trayW/2,Math.min(W-S.trayW/2,x));
+}
+c.addEventListener('pointerdown',function(e){
+  if(!S.running) return;
+  moveTo(pos(e).x); try{ c.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+},{passive:false});
+c.addEventListener('pointermove',function(e){
+  if(!S.running) return;
+  if(e.buttons===0 && e.pointerType!=='touch') return;
+  moveTo(pos(e).x); e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
+
+document.getElementById('startBtn').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',start);
+
+var AC=null;
+function beep(f,dur,type,vol){
+  try{
+    if(!AC){ var K=window.AudioContext||window.webkitAudioContext; if(!K) return; AC=new K(); }
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), gn=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=f; gn.gain.value=vol||0.03;
+    o.connect(gn); gn.connect(AC.destination);
+    var t0=AC.currentTime;
+    gn.gain.setValueAtTime(gn.gain.value,t0);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+
+window.__q={S:S,start:start,
+  get tray(){ return {x:S.trayX,y:S.trayY,w:S.trayW}; },
+  get falling(){ return S.fall.map(function(b){return {x:b.x,y:b.y};}); },
+  get tiltPct(){ return Math.abs(S.tilt)/TILT_MAX; }};
+})();
+</script>
+<!--pill--><div id="__navPill" data-share-url="https://mzmmzm8021-beep.github.io/studio-games/p/games_mizan_html.html" data-share-title="الميزان — لمّ اللي بيقع من غير ما تميل"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><!--/pill--></body>
+</html>
