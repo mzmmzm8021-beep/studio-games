@@ -84,8 +84,11 @@ try {
 }
 // نسخ اتدفعت محليًا (مش من الاستوديو) — البناء ميعيد تنزيلهاش ويسيب النسخة اللي في الريبو
 const PINNED_LOCAL = new Set(['my5vb8e0l1ilx0', 'my5v6ykg4lqoqr']);
+// ألعاب متشالة من الصفحة العامة بقرار المدير (ميكانيكا مكررة) — البناء ميعيدهاش
+const HIDDEN_IDS = new Set(['my8mv37t']);
 const okGenerated = [];
 for (const g of generated) {
+  if (HIDDEN_IDS.has(g.id)) { console.log('game hidden', g.id); continue; }
   if (PINNED_LOCAL.has(g.id)) {
     try { await readFile('game-' + g.id + '.html', 'utf8'); okGenerated.push(g); console.log('game pinned', g.id); continue; }
     catch (e) { console.log('pinned missing, downloading', g.id); }
