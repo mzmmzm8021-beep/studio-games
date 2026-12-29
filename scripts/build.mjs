@@ -257,12 +257,23 @@ let sweepHtml = '';
 try {
   const sw = JSON.parse(await (await import('node:fs/promises')).readFile('visual-sweep.json', 'utf8'));
   const failed = sw.filter((x) => x.verdict === 'fail');
+  // أسماء عربية بدل مسارات الملفات: مسار زي games/gen-game-my792avp.html مش حاجة المستخدم يقراها، وطويل بيكسر الصف
+  const nameOf = (f) => {
+    const hit = TYPES.find(([t]) => f === t + '.html');
+    if (hit) return hit[1];
+    const ex = extra.find((x) => x.file === f);
+    if (ex) return ex.title;
+    const ge = generated.find((g) => f === 'game-' + g.id + '.html');
+    if (ge) return ge.title;
+    if (f === 'quality.html') return 'صفحة الجودة';
+    return f;
+  };
   sweepHtml = '<h2 style="margin-top:34px">المسح البصري (٣٩٠px)</h2>'
     + '<p class="sub">كل صفحة اتفتحت واتقاست لايف: عرض الصفحة وتغطية الشاشة بعناصر حقيقية (نص/زرار/كانفس). '
     + sw.length + ' صفحة · <b class="' + (failed.length ? 'bad' : 'good') + '">' + (sw.length - failed.length) + ' عدّت</b>'
-    + (failed.length ? ' · ' + failed.length + ' فشلت: ' + failed.map((f) => f.page).join(' · ') : ' · صفر فشل')
-    + '</p><table><thead><tr><th>الصفحة</th><th>عرض</th><th>تغطية</th><th>النتيجة</th></tr></thead><tbody>'
-    + sw.map((x) => '<tr><td>' + x.page + '</td><td class="sc2">' + x.bodyW + '</td><td class="sc2">' + Math.round(x.cover * 100) + '%</td><td class="' + (x.verdict === 'fail' ? 'bad' : 'good') + '">' + (x.verdict === 'fail' ? 'فشل' : 'عدّت') + '</td></tr>').join('')
+    + (failed.length ? ' · ' + failed.length + ' فشلت: ' + failed.map((f) => nameOf(f.page)).join(' · ') : ' · صفر فشل')
+    + '</p><table><thead><tr><th>اللعبة</th><th>عرض</th><th>تغطية</th><th>النتيجة</th></tr></thead><tbody>'
+    + sw.map((x) => '<tr><td style="white-space:nowrap">' + nameOf(x.page) + '</td><td class="sc2">' + x.bodyW + '</td><td class="sc2">' + Math.round(x.cover * 100) + '%</td><td class="' + (x.verdict === 'fail' ? 'bad' : 'good') + '">' + (x.verdict === 'fail' ? 'فشل' : 'عدّت') + '</td></tr>').join('')
     + '</tbody></table>';
 } catch (e) { console.log('sweep skip', e.message); }
 
