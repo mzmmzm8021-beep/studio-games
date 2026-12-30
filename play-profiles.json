@@ -125,18 +125,18 @@
   "note": "شاشة النهاية لسه ماتأكدتش: ٣٠ ثانية مش كفاية — السباق محتاج سواقة"
  },
  "memory.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "pairs",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة مطابقة أزواج"
+  "note": "شاشة النهاية: «حليتها · ١٦ حركة · ١١ ثانية» — المشغّل بيقرا قيم الكروت من الـDOM ويضغط الأزواج بضغطات حقيقية"
  },
  "puzzle.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "slide-puzzle",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة حل البازل"
+  "note": "شاشة النهاية: «حليتها! المستوى ١ خلص · ١٨ حركة» — BFS بيحسب الحل من الـDOM والضغطات حقيقية"
  },
  "words.html": {
   "kind": "audited",
@@ -146,11 +146,11 @@
   "note": "شاشة النهاية لسه ماتأكدتش: محتاجة اختيار حروف"
  },
  "games/hams.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "movement",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة حركة على قد الصوت"
+  "note": "شاشة النهاية: «سمعك ٠ مستويات عديتها · أحسن ٠ · تاني» بسحب حقيقي — صفر أخطاء"
  },
  "games/ink-color.html": {
   "kind": "option-buttons",
