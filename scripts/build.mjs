@@ -151,6 +151,9 @@ for (const g of generated) {
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     // شاشة النهاية كانت شبه شفافة فالعملات بتعدي من ورا النص
     patchedFix = patched.replace('background:rgba(6,10,18,.94)', 'background:#0a0f18');
+    // توحيد زرار النهاية في الألعاب المتولّدة كمان
+    patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*تاني\s*(<\/button>)/, '$1العب تاني$2');
+    patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
     // الصفر العربي «٠» بيتقري كأنه فراغ — العدادات بتكتب «ولا واحد»
     patchedFix = patchedFix.replace('elServed.textContent=String(S.served);', "elServed.textContent=(S.served?String(S.served):'ولا واحد');");
     patchedFix = patchedFix.replace('elFinal.textContent=String(S.served);', "elFinal.textContent=(S.served?String(S.served):'ولا واحد');");
