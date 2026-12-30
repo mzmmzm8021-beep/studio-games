@@ -266,7 +266,7 @@ function start(){
 }
 function end(){
   S.run=false;
-  over.innerHTML='<h1>قفلت على نفسك</h1><div class="big">'+S.runs+'</div>'+
+  over.innerHTML='<h1>خلصت المستوى</h1><div class="big">'+S.runs+'</div>'+
     '<p>جولة قبل ما المستوى يتقفل · أحسن: '+S.best+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
