@@ -199,12 +199,19 @@ function draw(){
 }
 
 var last=0;
+var __qaN=0;
 function loop(ts){
   requestAnimationFrame(loop);
   if(!last) last=ts;
   var dt=Math.min(0.05,(ts-last)/1000); last=ts;
   if(S.running) update(dt);
   draw();
+  // حالة مقروءة من برّه للفحص الآلي (عنصر مخفي، مالوش أي تأثير على اللعب)
+  if((__qaN++ % 5)===0){
+    var q=document.getElementById('__qa');
+    if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); }
+    q.setAttribute('data-s', JSON.stringify({score:S.score,running:S.running,over:S.over,aligned:aligned(),time:Math.round(S.time*10)/10,rings:S.rings.map(function(r){return {a:Math.round(r.a*1000)/1000,r:Math.round(r.r),f:r.frozen};})}));
+  }
 }
 requestAnimationFrame(loop);
 
