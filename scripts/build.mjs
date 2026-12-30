@@ -155,6 +155,11 @@ for (const g of generated) {
     patchedFix = patchedFix.replace('elServed.textContent=String(S.served);', "elServed.textContent=(S.served?String(S.served):'ولا واحد');");
     patchedFix = patchedFix.replace('elFinal.textContent=String(S.served);', "elFinal.textContent=(S.served?String(S.served):'ولا واحد');");
     patchedFix = patchedFix.replace("elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');", "elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×٢)':'');");
+    // نفس القاعدة في القيم الابتدائية وفي reset
+    patchedFix = patchedFix.replace('elServed.textContent=\'0\';', "elServed.textContent='ولا واحد';");
+    patchedFix = patchedFix.replace('<b id="served">0</b>', '<b id="served">ولا واحد</b>');
+    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">ولا واحد</b>');
+    patchedFix = patchedFix.replace('<b id="bestEnd">0</b>', '<b id="bestEnd">ولا واحد</b>');
     // رقم النتيجة في شاشة النهاية يبقى كبير زي باقي اللعب
     if (patchedFix.indexOf('#final{') < 0) patchedFix = patchedFix.replace('h1{margin:0;font-size:30px}', 'h1{margin:0;font-size:30px}\n#final{font-size:46px;font-weight:900;color:#2ee6a8;line-height:1.1}');
 

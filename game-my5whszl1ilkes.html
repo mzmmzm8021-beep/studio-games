@@ -58,7 +58,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
 <body>
 <div id="bar"><div id="barIn"></div></div>
 <div class="hud" id="hud">
-  <div class="card">عملاء<b id="served">0</b></div>
+  <div class="card">عملاء<b id="served">ولا واحد</b></div>
   <div class="card">الوقت<b id="time">25.0</b></div>
   <div class="card">أحسن<b id="best">0</b></div>
   <div class="card">مستوى<b id="lvl">1</b></div>
@@ -87,8 +87,8 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
 
 <div id="over" class="hide">
   <h1>العميل زهق</h1>
-  <div class="score">عملاء اتخدموا: <b id="final">0</b></div>
-  <div class="score">أحسن: <b id="bestEnd">0</b></div>
+  <div class="score">عملاء اتخدموا: <b id="final">ولا واحد</b></div>
+  <div class="score">أحسن: <b id="bestEnd">ولا واحد</b></div>
   <button id="again">تاني</button>
 </div>
 
@@ -256,7 +256,7 @@ function start(){
   S.running=true; S.over=false; S.served=0; S.time=25; S.sum=0; S.speed=120; S.level=0; S.flash=0;
   S.coins.forEach(function(c){ c.el.remove(); });
   S.coins=[];
-  elServed.textContent='0';
+  elServed.textContent='ولا واحد';
   showLvl();
   var hb=document.getElementById('hint'); if(hb && S.daily) hb.textContent='عميل النهاردة — مكافأة ×٢ على أول جولة';
   overEl.classList.add('hide');
