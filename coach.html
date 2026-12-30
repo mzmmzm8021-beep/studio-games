@@ -35,21 +35,21 @@ html,body{height:100%;overflow:hidden;background:#07130d;color:#fff;font-family:
 #rScore .dash{font-size:30px;opacity:.5}
 #rStats{font-size:14px;line-height:2;opacity:.85}
 #again{padding:14px 26px;border-radius:14px;border:0;background:#22c55e;color:#04170c;font-weight:800;font-size:16px;font-family:inherit}
-.ev{position:fixed;top:44%;left:0;right:0;padding:0 14px;text-align:center;font-size:clamp(16px,3vw,24px);line-height:1.35;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 4px 18px #000}
+.ev{position:fixed;top:calc(62px + env(safe-area-inset-top));left:0;right:0;padding:6px 14px;background:rgba(4,18,10,.82);text-align:center;font-size:clamp(15px,2.8vw,20px);line-height:1.35;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 4px 18px #000}
 .ev.on{opacity:1}
-</style>
+/*__coachHud*/</style>
 <meta property="og:title" content="كرة قدم - مدرب"><meta property="og:description" content="العب كرة قدم - مدرب على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/coach_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/coach.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/coach.html"><!--sa--><link rel="stylesheet" href="assets/studio.css?v=100afa01"><script src="assets/studio.js?v=92e151f5" data-numfmt></script><!--/sa--></head>
 <body>
 <canvas id="cv"></canvas>
 <div class="hud" id="hud">
   <div class="score">
     <span id="tA">فريقي</span>
-    <b id="sA" data-keep-zero>0</b>
+    <b id="sA" data-keep-digits>0</b>
     <span class="tag">—</span>
-    <b id="sB" data-keep-zero>0</b>
+    <b id="sB" data-keep-digits>0</b>
     <span id="tB">الخصم</span>
     <span class="tag" id="clock">0:00</span>
-    <span class="tag" id="lvTag">مستوى 1</span>
+    <span class="tag" id="lvTag">مستوى <span data-keep-digits>1</span></span>
   </div>
 </div>
 <div id="panel">
@@ -94,7 +94,7 @@ var ball={x:0,z:0,vx:0,vz:0,r:0.55};
 var players=[], scoreA=0, scoreB=0, t=0, msg='', msgT=0;
 var level=1, bestDiff=null;
 try{ level=Number(localStorage.getItem('coach_level')||1)||1; var bd=localStorage.getItem('coach_best_diff'); bestDiff = (bd===null||bd==='')? null : Number(bd); }catch(e){}
-function showLevel(){ var e=document.getElementById('lvTag'); if(e) e.textContent='مستوى '+level; }
+function showLevel(){ var e=document.getElementById('lvTag'); if(e) e.innerHTML='مستوى <span data-keep-digits>'+level+'</span>'; }
 var screen='form', form='433', dragIdx=-1;
 var POS={
  '433':[[0,-.95],[-.7,-.55],[-.25,-.6],[.25,-.6],[.7,-.55],[-.5,-.18],[0,-.12],[.5,-.18],[-.55,.35],[0,.45],[.55,.35]],

@@ -133,6 +133,17 @@ try {
     ch = true;
   }
   // 1.86 — ملعب كوتش 2D + إخفاء بادج التحدي وقت الماتش
+  // 1.87 — شريط الماتش أرقام غربية + بانر الأحداث فوق الملعب
+  if (h.indexOf('__coachHud') < 0) {
+    const lv = "var e=document.getElementById('lvTag'); if(e) e.textContent='مستوى '+level;";
+    if (h.indexOf(lv) >= 0) { h = h.replace(lv, "var e=document.getElementById('lvTag'); if(e) e.innerHTML='مستوى <span data-keep-digits>'+level+'</span>';"); ch = true; }
+    const evo = '.ev{position:fixed;top:44%;left:0;right:0;padding:0 14px;text-align:center;font-size:clamp(16px,3vw,24px);';
+    const evn = '.ev{position:fixed;top:calc(62px + env(safe-area-inset-top));left:0;right:0;padding:6px 14px;background:rgba(4,18,10,.82);text-align:center;font-size:clamp(15px,2.8vw,20px);';
+    if (h.indexOf(evo) >= 0) { h = h.replace(evo, evn); ch = true; }
+    if (h.indexOf('<span class="tag" id="lvTag">') >= 0) h = h.replace('<span class="tag" id="lvTag">مستوى 1</span>', '<span class="tag" id="lvTag">مستوى <span data-keep-digits>1</span></span>');
+    h = h.replace('</style>', '/*__coachHud*/</style>');
+    console.log('coach hud digits + banner');
+  }
   if (h.indexOf('__mpos') < 0) {
     const at = 'function tickClock(){';
     const add = [
@@ -748,7 +759,7 @@ for (const f of htmlFiles) {
   // زرار النهاية موحّد في كل الصفحات — حتى اللي بتتولّد من قوالب الاستوديو (سباق · كوتش)
   html = html.replace(/(<button[^>]*id="again"[^>]*>)\s*(?:تاني|ابدأ|ابدأ الماتش|ماتش جديد)\s*(<\/button>)/g, '$1العب تاني$2');
   // النتيجة في كوتش رقم مش كلمة — الصفر يفضل «٠» زي باقي الأرقام في نفس الشاشة
-  html = html.replace(/<b id="(sA|sB)"(?: data-keep-digits)?>/g, '<b id="$1" data-keep-zero>');
+  html = html.replace(/<b id="(sA|sB)"(?: data-keep-digits| data-keep-zero)?>/g, '<b id="$1" data-keep-digits>');
   // سطر النتيجة في الماتشات بأرقام غربية (العُرف) — الصفر العربي بيتقري نقطة
   html = html.replace(/<b id="(rA|rB)"(?: data-keep-digits| data-keep-zero)?>/g, '<b id="$1" data-keep-digits>');
   // رقم المستوى بأرقام غربية كمان (العربي «٤» بيتقري «٠» على الحجم ده)
