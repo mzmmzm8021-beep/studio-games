@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%}
 #over .big{font-size:44px;font-weight:800;color:#ffd166;direction:ltr}
 #btn{background:#2f6bff;color:#fff;border:0;border-radius:16px;padding:14px 42px;font-size:17px;font-weight:800;font-family:inherit}
 </style>
-<meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mady_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css?v=100afa01"><script src="../assets/studio.js?v=b5085eaa" data-numfmt></script><!--/sa--></head>
+<meta property="og:title" content="ماضيك هو المستوى"><meta property="og:description" content="العب ماضيك هو المستوى على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mady_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mady.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css?v=100afa01"><script src="../assets/studio.js?v=fd1e8fbe" data-numfmt></script><!--/sa--></head>
 <body>
 <div class="hud" id="hud">
   <span>نجوم: <b id="stars">0/3</b></span>
@@ -251,6 +251,12 @@ function loop(ts){
   if(!last) last=ts;
   var dt=Math.min(0.05,(ts-last)/1000); last=ts;
   if(S.run) update(dt);
+  window.__qaT=(window.__qaT||0)+1;
+  if(window.__qaT%5===0){
+    var q=document.getElementById('__qa');
+    if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); }
+    q.setAttribute('data-s', JSON.stringify({run:S.run,runs:S.runs,got:S.got,dead:S.dead,tx:Math.round(S.tx),ty:Math.round(S.ty),px:Math.round(S.p.x),py:Math.round(S.p.y),walls:S.walls.length,stars:S.stars.map(function(s){return [Math.round(s.x),Math.round(s.y),s.got?1:0];})}));
+  }
   draw();
 }
 function start(){

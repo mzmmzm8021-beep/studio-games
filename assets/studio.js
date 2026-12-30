@@ -7,6 +7,10 @@
     return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
   }
   window.arNum = arNum;
+  // شاشة النهاية معتمة في كل الصفحات — الأرقام اللي ورا النص بتخليها تتقري غلط
+  var st = document.createElement('style');
+  st.textContent = '#over{background:#0a0f18 !important;background-image:none !important}';
+  (document.head || document.documentElement).appendChild(st);
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
   function allowed(node) {
     var p = node.parentNode;
