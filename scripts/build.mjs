@@ -641,6 +641,8 @@ for (const f of htmlFiles) {
   const P = '../'.repeat(f.split('/').length - 1);
   html = html.replace(/<!--sa-->[\s\S]*?<!--\/sa-->\s*/g, '');
   html = html.replace(/<script data-numfmt>[\s\S]*?<\/script>\s*/g, '');
+  // زرار النهاية موحّد في كل الصفحات — حتى اللي بتتولّد من قوالب الاستوديو (سباق · كوتش)
+  html = html.replace(/(<button[^>]*id="again"[^>]*>)\s*(?:تاني|ابدأ|ابدأ الماتش|ماتش جديد)\s*(<\/button>)/g, '$1العب تاني$2');
   const css = html.indexOf('__navPill') >= 0 ? '<link rel="stylesheet" href="' + P + 'assets/studio.css' + ASSET_V.css + '">' : '';
   const block = '<!--sa-->' + css + '<script src="' + P + 'assets/studio.js' + ASSET_V.js + '" data-numfmt></script><!--/sa-->';
   if (html.indexOf('</head>') >= 0) html = html.replace('</head>', block + '</head>');
