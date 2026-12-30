@@ -64,9 +64,9 @@
  "games/big-fish.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «خلصت القلوب · نقاطك ٦» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «خلصت القلوب · نقاطك ٦ · أحسن ٩» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "games/dafa.html": {
   "kind": "audited",
@@ -78,9 +78,9 @@
  "games/mizan.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «الأرواح خلصت» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «الأرواح خلصت · لمّيت ١» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "games/mohtaqeq.html": {
   "kind": "audited",
@@ -99,23 +99,23 @@
  "games/tower.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «البرج وقع · أدوارك ٢» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «البرج وقع · أدوارك ٢» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "games/zilli.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «لمست نفسك القديمة» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «لمست نفسك القديمة · نقاط ١» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "games/gen-game-my792avp.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «انتهى الوقت!» اتأكدت منها قبل كده في نفس اليوم"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «انتهى الوقت · نتيجتك ٢» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "race.html": {
   "kind": "drive",
@@ -176,15 +176,15 @@
  "games/star-catch.html": {
   "kind": "pointer-move",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «خلص الوقت · نتيجتك ٨ · أحسن ٢٠» بحركة صباع حقيقية — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «خلص الوقت · نتيجتك ٨» — بضغطات/سحب حقيقي وصفر أخطاء"
  },
  "games/watar.html": {
   "kind": "drag-out",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «الوتر قطع · ٤١ نقطة · أحسن ٤١ · تاني» بسحب حقيقي من المركز — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: «الوتر قطع · ٤١ نقطة» — بضغطات/سحب حقيقي وصفر أخطاء"
  }
 }
