@@ -738,10 +738,12 @@ for (const route of ['rank', 'account', 'write']) {
     const b = h;
     h = h.replace("'وصلت 🏁'", "'وصلت'").replace("'خبطة 💥'", "'خبطة'");
     const drift = 'playerX-=seg.curve*(speed/maxSpeed)*dt*0.42;';
+    const pullVal = '0.35';
+    h = h.replace(/playerX-=playerX\*[0-9.]+\*dt; \/\*__centerPull\*\//, 'playerX-=playerX*' + pullVal + '*dt; /*__centerPull*/');
     if (h.indexOf('__centerPull') < 0 && h.indexOf(drift) >= 0) {
-      h = h.replace(drift, drift + ' playerX-=playerX*0.8*dt; /*__centerPull*/');
-      console.log('race center pull');
+      h = h.replace(drift, drift + ' playerX-=playerX*' + pullVal + '*dt; /*__centerPull*/');
     }
+    if (h.indexOf('__centerPull') >= 0) console.log('race center pull', pullVal);
     if (h !== b) { await writeFile('race.html', h); console.log('race emoji removed'); }
   }
   const targets = ['coach.html', 'race.html', 'games/qofl.html'];
