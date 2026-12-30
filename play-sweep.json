@@ -1,6 +1,15 @@
 {
- "at": "2026-12-29T22:58:56.798Z",
+ "at": "2026-12-30T00:55:24.476Z",
  "rows": [
+  {
+   "page": "game-my5vb8e0l1ilx0.html",
+   "started": true,
+   "endScreen": true,
+   "score": 0,
+   "errs": 0,
+   "verdict": "skip",
+   "why": "شاشة النهاية ظهرت، بس المشغّل مابيسرقش (مكان الحارس مش مكشوف)"
+  },
   {
    "page": "game-my5whszl1ilkes.html",
    "started": true,
@@ -8,43 +17,16 @@
    "score": 0,
    "errs": 0,
    "verdict": "skip",
-   "why": "شاشة النهاية ظهرت فعلاً («العميل زهق») بس مشغّلي خدم ٠ عملاء: محتاج قاعدة «رجّع عملة» لما الباقي يبقى أصغر من أصغر عملة"
-  },
-  {
-   "page": "coach.html",
-   "started": true,
-   "endScreen": false,
-   "score": 0,
-   "errs": 0,
-   "verdict": "skip",
-   "why": "ماتش ~٢ دقيقة سحب وشوت"
-  },
-  {
-   "page": "game-my5v6ykg4lqoqr.html",
-   "started": true,
-   "endScreen": false,
-   "score": 2,
-   "errs": 0,
-   "verdict": "skip",
-   "why": "سحب دايرة مستمر"
-  },
-  {
-   "page": "game-my5vb8e0l1ilx0.html",
-   "started": false,
-   "endScreen": false,
-   "score": 0,
-   "errs": 0,
-   "verdict": "skip",
-   "why": "لسه ماتجربش"
+   "why": "شاشة النهاية ظهرت، بس ماخدمش عميل (تكوين الباقي بدقة)"
   },
   {
    "page": "games/baqi.html",
-   "started": false,
-   "endScreen": false,
-   "score": 0,
+   "started": true,
+   "endScreen": true,
+   "score": 6,
    "errs": 0,
-   "verdict": "skip",
-   "why": "لسه ماتجربش"
+   "verdict": "pass",
+   "why": ""
   }
  ]
 }
