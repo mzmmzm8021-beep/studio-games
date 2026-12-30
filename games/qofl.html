@@ -36,7 +36,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
 <meta property="og:title" content="القفل — حلقات متشابكة"><meta property="og:description" content="العب القفل — حلقات متشابكة على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_qofl_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/qofl.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/qofl.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css?v=100afa01"><script src="../assets/studio.js?v=92e151f5" data-numfmt></script><!--/sa--></head>
 <body data-keep-digits>
 <div class="hud" id="hud">
-  <div class="card">أقفال<b id="score">0</b></div>
+  <div class="card">أقفال <b id="score">0</b></div>
   <div class="card">الوقت<b id="time">25.0</b></div>
   <div class="card">أحسن<b id="best">0</b></div>
 </div>
@@ -138,7 +138,10 @@ function tapRing(i){
   r.hit=0.25;
   r.frozen=!r.frozen;
   beep(r.frozen?520:320,0.06,'square',0.03);
-  if(allFrozen() && aligned()){
+  if(allFrozen() && aligned()){ __lockOpened(); }
+}
+
+function __lockOpened(){
     S.score++; S.win=0.8; S.flash=0.4;
     if(S.score>S.best){ S.best=S.score; elBest.textContent=String(S.best); try{localStorage.setItem('qofl_best',String(S.best));}catch(e){} }
     S.time=Math.min(38,S.time+3);
@@ -146,10 +149,8 @@ function tapRing(i){
     beep(900,0.12,'triangle',0.05);
     if(S.score%3===0) S.rings.push({a:Math.random()*6.283, speed:0.9*(S.rings.length+1), frozen:false, r:S.base*(0.42+(S.rings.length)*0.29), col:'#ff9ad8', hit:0});
     newLock();
-  }
 }
-
-window.__reward=function(){S.score++;S.win=0.8;S.flash=0.4;elScore.textContent=String(S.score);elScore.classList.remove('__bump');void elScore.offsetWidth;elScore.classList.add('__bump');beep(900,0.12,'triangle',0.05);};/*__qoflQA*/
+window.__reward=__lockOpened;/*__qoflQA*/
 function update(dt){
   S.t+=dt;
   S.time-=dt;

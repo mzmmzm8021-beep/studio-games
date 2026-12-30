@@ -752,12 +752,17 @@ for (const route of ['rank', 'account', 'write']) {
       if (oldSvg.test(h)) h = h.replace(oldSvg, newSvg);
       // سطر التعليمات أوضح + هوك __qa لعرض المكافأة
       h = h.replace("g.fillStyle='#93a8c8'; g.font='600 15px", "g.fillStyle='#e6efff'; g.font='700 17px");
-      if (h.indexOf('__qoflQA') < 0) {
-        const qa = "window.__reward=function(){S.score++;S.win=0.8;S.flash=0.4;elScore.textContent=String(S.score);elScore.classList.remove('__bump');void elScore.offsetWidth;elScore.classList.add('__bump');beep(900,0.12,'triangle',0.05);};/*__qoflQA*/";
-        const a1 = "function update(dt){";
-        if (h.indexOf(a1) >= 0) h = h.replace(a1, qa + "\n" + a1);
-        const a2 = "  ov.classList.add('hide'); overEl.style.display='none';";
-        if (h.indexOf(a2) >= 0) h = h.replace(a2, a2 + " if(location.hash.indexOf('open=1')>=0){ setTimeout(function(){ window.__reward(); }, 900); }");
+      // مسافة بين «أقفال» والرقم
+      h = h.replace('<div class="card">أقفال<b id="score">', '<div class="card">أقفال <b id="score">');
+      // هوك __qa بينده نفس كود المكافأة الحقيقي (مش نسخة تانية)
+      if (h.indexOf('function __lockOpened') < 0) {
+        const mm = h.match(/if\(allFrozen\(\) && aligned\(\)\)\{([\s\S]*?)\n  \}/);
+        if (mm) {
+          const body = mm[1];
+          h = h.replace(mm[0], 'if(allFrozen() && aligned()){ __lockOpened(); }');
+          h = h.replace('function update(dt){', 'function __lockOpened(){' + body + '\n}\nwindow.__reward=__lockOpened;/*__qoflQA*/\nfunction update(dt){');
+          h = h.replace(/window\.__reward=function\(\)\{[^\n]*\};\/\*__qoflQA\*\/\n/g, '');
+        }
       }
       // مكافأة: العداد ينط + وميض أخضر
       if (h.indexOf('__qoflReward') < 0) {
