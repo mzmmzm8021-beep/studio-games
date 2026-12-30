@@ -122,7 +122,7 @@ const STATES = {
   'coach.html': async () => { await page.evaluate(() => { const f = document.querySelector('.fb[data-f="433"]'); if (f) f.click(); const s = document.getElementById('startBtn'); if (s) s.click(); }); await new Promise((r) => setTimeout(r, 1200)); },
   'race.html': async () => { await page.evaluate(() => { const b = document.getElementById('playBtn'); if (b) b.click(); }); await new Promise((r) => setTimeout(r, 1200)); },
   'games/qofl.html': async () => { await page.evaluate(() => { const b = document.getElementById('startBtn'); if (b) b.click(); }); await new Promise((r) => setTimeout(r, 800)); },
-  'games/watar.html': async () => { await page.evaluate(() => { const b = document.getElementById('startBtn'); if (b) b.click(); }); await new Promise((r) => setTimeout(r, 800)); },
+  'games/watar.html': async () => { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /ابدأ|العب/.test(x.textContent || '')); if (b) b.click(); }); await new Promise((r) => setTimeout(r, 800)); },
 };
 
 // ١) الاختبار الذاتي: الحاجز لازم يوقع على حالة مصطنعة
@@ -139,7 +139,10 @@ for (const p of pages) {
   for (const o of r.overlaps) problems.push(p + ' · تقاطع: ' + o.a + ' × ' + o.b + ' (' + o.area + 'px²)');
   for (const c of r.clips) problems.push(p + ' · قص: ' + c.el + ' — ' + c.why);
   if (STATES[p]) {
+    const sig1 = await page.evaluate(() => document.body.innerText.length + '|' + document.querySelectorAll('body *').length);
     await STATES[p]();
+    const sig2 = await page.evaluate(() => document.body.innerText.length + '|' + document.querySelectorAll('body *').length);
+    if (sig1 === sig2) problems.push(p + ' · حالة اللعب ما اشتغلتش (' + sig1 + ') — فحص التقاطع وقت اللعب إلزامي مش اختياري');
     const r2 = await page.evaluate(probe);
     for (const o of r2.overlaps) problems.push(p + ' (بعد اللعب) · تقاطع: ' + o.a + ' × ' + o.b + ' (' + o.area + 'px²)');
     for (const c of r2.clips) problems.push(p + ' (بعد اللعب) · قص: ' + c.el + ' — ' + c.why);
