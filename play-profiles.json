@@ -150,11 +150,11 @@
   "note": "شاشة النهاية لسه ماتأكدتش: محتاجة حركة على قد الصوت"
  },
  "games/ink-color.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "option-buttons",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة ضغط اللون الصح"
+  "note": "شاشة النهاية: «خلص الوقت · نتيجتك ٠ · أحسن ٩٤» بضغط خيارات — صفر أخطاء"
  },
  "games/mady.html": {
   "kind": "audited",
@@ -171,17 +171,17 @@
   "note": "شاشة النهاية لسه ماتأكدتش: محتاجة سحب النور"
  },
  "games/star-catch.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "pointer-move",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة تحريك مستمر"
+  "note": "شاشة النهاية: «خلص الوقت · نتيجتك ٨ · أحسن ٢٠» بحركة صباع حقيقية — صفر أخطاء"
  },
  "games/watar.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "drag-out",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة سحب من المركز"
+  "note": "شاشة النهاية: «الوتر قطع · ٤١ نقطة · أحسن ٤١ · تاني» بسحب حقيقي من المركز — صفر أخطاء"
  }
 }
