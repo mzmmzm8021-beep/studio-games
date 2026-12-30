@@ -70,6 +70,19 @@ for (const [t] of TYPES) {
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     // زرار شاشة النهاية «ابدأ» مابيوصّفش إن دي إعادة لعب
     fixed = fixed.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
+    // شاشة النهاية: رسالة «أحسن» واحدة بس، ووحدات موحّدة، وصفر بدري تتحول لكلام
+    if (t === 'memory') {
+      fixed = fixed.replace("extra=' · أحسن زمن جديد ⏱';", "extra='';");
+      fixed = fixed.replace("'الوقت: '+secs+' ثانية · أحسن زمن: '+(bestTime||secs)+' ث'+extra",
+        "'الوقت: '+secs+' ثانية · أحسن زمن: '+(bestTime||secs)+' ثانية'");
+    }
+    if (t === 'speed') {
+      fixed = fixed.replace("'<br>محاولات بدري: '+early", "(early? '<br>محاولات بدري: '+early : '<br>ولا محاولة بدري')");
+    }
+    if (t === 'puzzle') {
+      fixed = fixed.replace("'حليتها! المستوى '+(li+1)+' خلص — جاي '+(SIZES[li+1])+'×'+(SIZES[li+1])",
+        "'حليتها! '+(SIZES[li])+'×'+(SIZES[li])+' خلص — جاي '+(SIZES[li+1])+'×'+(SIZES[li+1])");
+    }
     if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
   // شاشة النهاية: «أحسن نتيجة» مايعديش سقف الجولة (MISTAKES #57)، وجملة النتيجة تبقى قصيرة ومقروءة
   if (t === 'words' || t === 'quiz') {

@@ -109,7 +109,7 @@ function finish(){
   document.getElementById('sum').innerHTML =
     'أسرع محاولة: '+(ok.length?Math.round(ok[0])+' مللي':'—')+
     '<br>المتوسط: '+(best5.length?Math.round(total/best5.length)+' مللي':'—')+
-    '<br>محاولات بدري: '+early;
+    (early? '<br>محاولات بدري: '+early : '<br>ولا محاولة بدري');
   var r = total && total<1200?'ممتاز 🔥':(total<1500?'كويس جدًا':(total<1900?'مقبول':'محتاج تدريب'));
   document.getElementById('rating').textContent = total? ('تقييمك: '+r) : 'مفيش محاولات صالحة';
   if(total && (!bestTotal || total<bestTotal)){ bestTotal=total; try{ localStorage.setItem('speed_total_best',String(bestTotal)); }catch(e){} showBest(); }

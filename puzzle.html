@@ -113,7 +113,7 @@ function win(){
   document.getElementById('msg').textContent=msg+' · الوقت: '+secs+' ث';
   showBest();
   var next=li<SIZES.length-1;
-  document.getElementById('ttl').textContent = next? ('حليتها! المستوى '+(li+1)+' خلص — جاي '+(SIZES[li+1])+'×'+(SIZES[li+1])) : 'خلصت التلات مستويات! 🏆';
+  document.getElementById('ttl').textContent = next? ('حليتها! '+(SIZES[li])+'×'+(SIZES[li])+' خلص — جاي '+(SIZES[li+1])+'×'+(SIZES[li+1])) : 'خلصت التلات مستويات! 🏆';
   var btn=document.getElementById('again');
   btn.textContent = next? 'المستوى التالي' : 'من الأول';
   over.classList.remove('hide');

@@ -112,8 +112,8 @@ function win(){
   var secs=Math.round((performance.now()-t0)/1000);
   document.getElementById('res').textContent=moves+' حركة';
   var extra='';
-  if(!bestTime||secs<bestTime){ bestTime=secs; try{ localStorage.setItem('memory_best_time',String(bestTime)); }catch(e){} extra=' · أحسن زمن جديد ⏱'; }
-  document.getElementById('best').textContent='الوقت: '+secs+' ثانية · أحسن زمن: '+(bestTime||secs)+' ث'+extra;
+  if(!bestTime||secs<bestTime){ bestTime=secs; try{ localStorage.setItem('memory_best_time',String(bestTime)); }catch(e){} extra=''; }
+  document.getElementById('best').textContent='الوقت: '+secs+' ثانية · أحسن زمن: '+(bestTime||secs)+' ثانية';
   var msg='';
   if(!bestMoves||moves<bestMoves){
     bestMoves=moves;
