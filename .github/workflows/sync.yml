@@ -20,6 +20,23 @@ jobs:
           node-version: '20'
       - name: verify — بناء + درجات + لينكات + يتيمة + فحص كل لعبة
         run: node scripts/verify.mjs
+
+      - name: announce red gate
+        if: failure()
+        run: |
+          git config user.name "studio-gate"
+          git config user.email "studio-gate@users.noreply.github.com"
+          {
+            echo '# البوابة حمراء'
+            echo
+            echo 'فحص `scripts/verify.mjs` فشل، فخطوة النشر ما اشتغلتش.'
+            echo
+            echo "- آخر تحديث: $(date -u +%FT%TZ)"
+            echo '- التفاصيل: Actions → sync-studio → verify → السطر اللي بيبدأ بـ⛔'
+          } > GATE.md
+          git add GATE.md
+          git commit -m "gate: أحمر $(date -u +%FT%TZ)" || true
+          git push || true
   publish:
     needs: verify
     runs-on: ubuntu-latest
@@ -28,6 +45,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: clear gate
+        run: |
+          git config user.name "studio-sync"
+          git config user.email "studio-sync@users.noreply.github.com"
+          if [ -f GATE.md ]; then git rm -q GATE.md && git commit -m "gate: أخضر" || true; fi
+
       - name: build
         run: node scripts/build.mjs
 

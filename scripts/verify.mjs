@@ -25,4 +25,7 @@ for (const [name, args] of steps) {
   }
 }
 console.log('الطقم: ' + ok + '/' + steps.length + ' نجح' + (bad.length ? ' · فشل: ' + bad.join('، ') : ' · كله تمام'));
-if (bad.length) process.exit(1);
+if (bad.length) {
+  console.log('⛔ البوابة حمراء: ' + bad.join('، ') + ' — النشر متوقف لحد ما تتصلح (التفاصيل في سطور ✗ فوق).');
+  process.exit(1);
+}

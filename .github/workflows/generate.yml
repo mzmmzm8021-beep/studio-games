@@ -1,7 +1,7 @@
 name: generate-game
 on:
-  schedule:
-    - cron: '40 3 * * *'
+  # اتوقف التوليد التلقائي 2026-12-30 بقرار المدير: مفيش ألعاب جديدة لحد ما قرار الشورت.
+  # للتشغيل اليدوي: Actions → generate-game → Run workflow
   workflow_dispatch:
     inputs:
       prompt:
