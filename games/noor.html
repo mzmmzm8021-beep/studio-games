@@ -136,7 +136,7 @@ function physics(dt){
       var jar=S.jars[j];
       if(jar.lit) continue;
       if(Math.hypot(L.x-jar.x,L.y-jar.y) < jar.r*0.85){
-        jar.lit=true; S.flash=1;
+        jar.lit=true; S.flash=1; S.litTotal=(S.litTotal||0)+1;
         var lit=S.jars.filter(function(q){return q.lit;}).length;
         elJ.textContent=lit+'/'+S.jars.length;
         if(lit===S.jars.length){
@@ -234,7 +234,7 @@ function loop(ts){
   if(S.run){
     S.time-=dt;
     if(S.time<=0){ S.time=0; end(); }
-    elT.textContent=String(Math.ceil(S.time));
+    elT.textContent=(Math.ceil(S.time)>0?String(Math.ceil(S.time)):'—');
     physics(dt);
   }
   // حالة مخفية للفحص الآلي — مش بتأثر على اللعب
@@ -248,7 +248,7 @@ function loop(ts){
 }
 
 function start(){
-  S.run=true; S.lvl=0; S.done=0; S.time=45; S.parts=[]; S.flash=0; S.shake=0;
+  S.run=true; S.lvl=0; S.done=0; S.litTotal=0; S.time=45; S.parts=[]; S.flash=0; S.shake=0;
   elT.textContent='45'; elL.textContent='1';
   loadLevel(0);
   over.classList.add('hide');
@@ -257,8 +257,8 @@ function start(){
 function end(){
   S.run=false;
   if(S.done>S.best){ S.best=S.done; try{localStorage.setItem('noor_best',String(S.best));}catch(e){} }
-  over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+S.done+'</div>'+
-    '<p>فوانيس نوّرتها · أحسن: '+S.best+'</p><button id="btn">العب تاني</button>';
+  over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+(S.litTotal?S.litTotal:'ولا واحد')+'</div>'+
+    '<p>فوانيس نوّرتها · أحسن: '+(S.best?S.best:'ولا واحد')+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
