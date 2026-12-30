@@ -6,9 +6,9 @@
 <title>لون الحبر</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%;background:#0a0f1e;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1e;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
   body{display:flex;flex-direction:column;min-height:100vh;overflow:hidden;touch-action:manipulation}
-  #hud{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;font-size:15px;font-weight:700;direction:rtl}
+  #hud{display:flex;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;font-size:15px;font-weight:700;direction:rtl}
   #hud span{background:rgba(255,255,255,.08);padding:7px 13px;border-radius:999px}
   #bar{height:6px;background:#16203a;margin:0 14px;border-radius:999px;overflow:hidden}
   #barIn{height:100%;width:100%;background:#22c55e;transition:width .2s linear}
@@ -23,10 +23,10 @@
   #opts button:active{background:#1b2740}
   .chip{width:18px;height:18px;border-radius:5px;display:inline-block}
   #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    background:rgba(6,10,20,.92);z-index:5;text-align:center;padding:24px}
+    background:#0a0f1e;z-index:5;text-align:center;padding:24px}
   #over.hide{display:none}
   #over h1{font-size:26px;margin:0}
-  #over p{margin:0;color:#9fb2d4;font-size:15px;line-height:1.7}
+  #over p{margin:0;color:#cfdcf2;font-size:16px;line-height:1.8}
   #again{background:#2f6bff;color:#fff;border:0;border-radius:14px;padding:15px 38px;font-size:17px;font-weight:800;font-family:inherit;min-height:52px}
   #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
     background:rgba(6,10,20,.94);z-index:6;text-align:center;padding:24px}
@@ -78,7 +78,8 @@
   var opts=document.getElementById('opts'), intro=document.getElementById('intro'), over=document.getElementById('over');
   var msg=document.getElementById('msg'), flash=document.getElementById('flash');
   var best=0; try{ best=parseInt(localStorage.getItem('stroop_best')||'0',10)||0; }catch(e){}
-  bsEl.textContent=best;
+  if(!(best>=0&&best<=TOTAL)){ best=0; try{ localStorage.removeItem('stroop_best'); }catch(e){} }
+  bsEl.textContent=(best>0?best:'—');
 
   var score=0, left=TOTAL, running=false, timer=null, ink=null, text=null, mode='ink';
 
