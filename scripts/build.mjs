@@ -136,6 +136,9 @@ try {
     const a0 = '  t+=dt;';
     const b0 = "  t+=dt;\n  // __halfTime: قرار واحد في نص الشوط\n  if(screen==='match' && t>=15 && !document.getElementById('orders').getAttribute('data-half')){ document.getElementById('orders').setAttribute('data-half','1'); document.getElementById('orders').classList.remove('hide'); flash('نص الشوط — تقدر تغيّر الخطة'); }";
     if (h.indexOf(a0) >= 0) { h = h.replace(a0, b0); ch = true; }
+    const a2 = "  document.getElementById('orders').classList.remove('hide');\n  screen='match';";
+    const b2 = "  document.getElementById('orders').classList.remove('hide');\n  document.getElementById('orders').removeAttribute('data-half');\n  screen='match';";
+    if (h.indexOf(a2) >= 0) { h = h.replace(a2, b2); ch = true; }
     const a1 = '    order=b.getAttribute(\'data-o\');';
     const b1 = a1 + "\n    if(document.getElementById('orders').getAttribute('data-half')==='1') document.getElementById('orders').classList.add('hide');";
     if (h.indexOf(a1) >= 0) { h = h.replace(a1, b1); ch = true; }

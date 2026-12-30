@@ -472,6 +472,7 @@ document.getElementById('startBtn').addEventListener('click',function(){
   document.getElementById('foot').style.display='block';
   document.getElementById('panel').classList.add('hide');
   document.getElementById('orders').classList.remove('hide');
+  document.getElementById('orders').removeAttribute('data-half');
   screen='match';
   reset(0);
   setTimeout(function(){ flash('اسحب صباعك على الشاشة — كده بتجري بالكورة'); }, 400);
