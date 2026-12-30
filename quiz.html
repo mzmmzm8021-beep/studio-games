@@ -21,6 +21,7 @@ html,body{height:100%;overflow:hidden;background:#0b1220;color:#fff;font-family:
 #over{position:fixed;inset:0;background:#08111e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 #over.hide{display:none}
 #msg{color:#cfdcf2;font-size:16px;line-height:1.8}
+#res{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .big{font-size:46px;font-weight:800}
 button{border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:800;font-family:inherit;background:#22c55e;color:#04170c}
 #over button{flex:none;width:auto;align-self:center;min-height:48px;padding:12px 30px;font-size:16px}
@@ -131,7 +132,7 @@ function finish(){
   document.getElementById('res').textContent=score+'/'+QS.length;
   var msg='';
   if(!best||score>best){ best=score; try{ localStorage.setItem('quiz_best',String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
-  else msg='أحسن نتيجة: '+best+'/'+QS.length;
+  else msg=best>0? ('أحسن نتيجة: '+best+'/'+QS.length) : 'أول جولة';
   document.getElementById('msg').textContent=msg;
   showBest();
   over.classList.remove('hide');

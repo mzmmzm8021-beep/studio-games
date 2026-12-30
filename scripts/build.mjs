@@ -85,10 +85,12 @@ for (const [t] of TYPES) {
         h = h.replace("  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }\n  else msg = best? ('أحسن نتيجة: '+best+' نقطة') : 'لسه مفيش نتيجة محفوظة';\n  document.getElementById('msg').textContent=msg;",
           "  if(!(best>=0&&best<=ROUND)) best=0;\n  var fresh=false;\n  if(net>0 && net>best){ best=net; fresh=true; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} }\n  var msg=(hintsUsed? hintsUsed+' تلميح' : 'بدون تلميح');\n  if(best>0) msg+=' · أحسن: '+best+' من '+ROUND;\n  if(fresh) msg='أحسن نتيجة جديدة 🎉 · '+msg;\n  document.getElementById('msg').textContent=msg;");
       } else {
+        h = h.replace('#over.hide{display:none}', '#over.hide{display:none}\n#res{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}');
         h = h.replace("try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}",
           "try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}\nif(!(best>=0&&best<=ROUND_SIZE)){ best=0; try{ localStorage.removeItem('quiz_best'); }catch(e){} }");
       }
       h = h.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
+      h = h.replace("  else msg='أحسن نتيجة: '+best+'/'+QS.length;", "  else msg=best>0? ('أحسن نتيجة: '+best+'/'+QS.length) : 'أول جولة';");
       if (h.indexOf('#over.hide{display:none}') >= 0 && h.indexOf('cfdcf2') < 0)
         h = h.replace('#over.hide{display:none}', '#over.hide{display:none}\n#msg{color:#cfdcf2;font-size:16px;line-height:1.8}');
       if (h !== b0) { await fsp.writeFile(t + '.html', h); console.log('end-screen patch', t); }
