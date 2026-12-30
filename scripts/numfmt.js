@@ -1,10 +1,7 @@
 /* تنسيق الأرقام: أي رقم بيتعرض للمستخدم (نص في الصفحة أو على canvas) بيتحوّل بأرقام عربية من هنا وبس */
 (function () {
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  function arNum(v) {
-    if (v === null || v === undefined) return v;
-    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
-  }
+  function arNum(v) { return v; } // التحويل اتلغى 2026-12-30 — الأرقام غربية
   window.arNum = arNum;
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
   function allowed(node) {
@@ -34,7 +31,7 @@
       if (!orig) return;
       proto[k] = function (text) {
         if (this.canvas && this.canvas.closest && this.canvas.closest('[data-keep-digits]')) return orig.apply(this, arguments);
-        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
         return orig.apply(this, arguments);
       };
     });

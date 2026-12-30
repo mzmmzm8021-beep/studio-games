@@ -2,10 +2,8 @@
    فيه: ١) تنسيق الأرقام (نفس دالة scripts/numfmt.js) ٢) زرار المشاركة ٣) الحبّة بتتحرك لو غطّت زر ٤) Enter/مسافة يكبس الأزرار */
 (function () {
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  function arNum(v) {
-    if (v === null || v === undefined) return v;
-    return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; });
-  }
+  // 2026-12-30 (قرار المدير): التحويل للأرقام العربية اتلغى — كل الأرقام غربية، ستيل واحد.
+  function arNum(v) { return v; }
   window.arNum = arNum;
   // شاشة النهاية معتمة في كل الصفحات — الأرقام اللي ورا النص بتخليها تتقري غلط
   var st = document.createElement('style');
@@ -21,8 +19,6 @@
   function fixText(node) {
     var t = node.nodeValue;
     if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
-    // الصفر العربي «٠» بيتقري كأنه فراغ — أي عداد قيمته صفر بيتكتب «ولا واحد»
-    if (/^\s*0\s*$/.test(t) && !(node.parentNode.closest && node.parentNode.closest('[data-keep-zero]'))) { node.nodeValue = 'ولا واحد'; return; }
     node.nodeValue = arNum(t);
   }
   function walk(root) {
@@ -40,7 +36,7 @@
       var orig = proto[k];
       if (!orig) return;
       proto[k] = function (text) {
-        if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
+        return orig.apply(this, arguments);
         return orig.apply(this, arguments);
       };
     });
