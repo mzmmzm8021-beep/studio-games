@@ -99,9 +99,13 @@
  "games/qofl.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «الوقت خلص · أقفال ٠» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة ٣٠ ديسمبر ٩:١٤: توقيت كل حلقة عند القمة (زمن الانتظار = ((-π/2−a) mod 2π)/sp) وضغط على نصف قطرها → «الوقت خلص · أقفال فتحتها: ٤ · أحسن: ٤ · العب تاني» · صفر أخطاء · ٣٩٠px",
+  "start": "#startBtn",
+  "end": "العب تاني",
+  "minScore": 1,
+  "criterion": "قفل واحد يتفتح (كل الحلقات متجمدة ومتصطفة فوق)"
  },
  "games/tower.html": {
   "kind": "audited",
