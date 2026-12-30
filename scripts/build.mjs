@@ -132,7 +132,7 @@ try {
   let h = await readFile('race.html', 'utf8');
   if (h.indexOf('__qa') < 0) {
     const a0 = '  update(dt);\n  render();\n  requestAnimationFrame(loop);';
-    const hk = "  update(dt);\n  render();\n  window.__qaT=(window.__qaT||0)+1;\n  if(window.__qaT%5===0){ var q=document.getElementById('__qa'); if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); } q.setAttribute('data-s', JSON.stringify({state:state,pos:Math.round(position),px:Math.round(playerX*100)/100,speed:Math.round(speed),elapsed:Math.round(elapsed*10)/10,best:Math.round(best*10)/10,cars:cars.length})); }\n  requestAnimationFrame(loop);";
+    const hk = "  update(dt);\n  render();\n  window.__qaT=(window.__qaT||0)+1;\n  if(window.__qaT%5===0){ var q=document.getElementById('__qa'); if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); } q.setAttribute('data-s', JSON.stringify({state:state,pos:Math.round(position),len:Math.round(raceLen),px:Math.round(playerX*100)/100,speed:Math.round(speed),elapsed:Math.round(elapsed*10)/10,best:Math.round(best*10)/10,cars:cars.length,near:cars.filter(function(c){return Math.abs(c.z-position)<2600;}).map(function(c){return [Math.round(c.offset*100)/100, Math.round(c.z-position)];})})); }\n  requestAnimationFrame(loop);";
     if (h.indexOf(a0) >= 0) { h = h.replace(a0, hk); await writeFile('race.html', h); console.log('qa hook race'); }
     else console.log('qa hook race: anchor not found');
   }
