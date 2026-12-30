@@ -315,7 +315,7 @@ function endRun(finished){
     best=t; isBest=true;
     try{ localStorage.setItem('race_best_'+diff,String(t)); }catch(e){}
   }
-  elResTitle.textContent = finished? 'وصلت 🏁' : 'خبطة 💥';
+  elResTitle.textContent = finished? 'وصلت' : 'خبطة';
   elResTime.textContent = t.toFixed(1)+' ث';
   elResBest.innerHTML = isBest? '<span class="badge">أحسن وقت جديد</span>' : (best? ('أحسن وقت: '+best.toFixed(1)+' ث') : '');
   elOver.classList.remove('hide');

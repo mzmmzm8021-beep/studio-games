@@ -732,6 +732,13 @@ for (const route of ['rank', 'account', 'write']) {
 }
 // 1.95 — أرقام الواجهة غربية في ألعاب اللعب (كوتش · سباق · القفل) + مكافأة القفل + صورة ٣ حلقات
 {
+  // إيموجي مش متحقق الرسم على أي جهاز — سباق بيستخدم كلمات بدل الرموز
+  {
+    let h = await readFile('race.html', 'utf8');
+    const b = h;
+    h = h.replace("'وصلت 🏁'", "'وصلت'").replace("'خبطة 💥'", "'خبطة'");
+    if (h !== b) { await writeFile('race.html', h); console.log('race emoji removed'); }
+  }
   const targets = ['coach.html', 'race.html', 'games/qofl.html'];
   for (const f of targets) {
     let h = await readFile(f, 'utf8');
