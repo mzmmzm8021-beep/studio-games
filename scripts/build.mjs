@@ -873,3 +873,22 @@ for (const f of htmlFiles) {
   if (html !== before) { await fsp.writeFile(f, html); numInjected++; }
 }
 console.log('shared assets', numInjected, 'of', htmlFiles.length);
+
+// 1.98 — مفيش نص مقصوص على 390px: سطر القدم في كوتش كان تحت شريط المشاركة، وتلميح سباق كان تحت العربية
+try {
+  let h = await readFile('coach.html', 'utf8');
+  const a = "#foot{position:fixed;left:0;right:0;bottom:calc(122px + env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.75;pointer-events:none}";
+  const b = "#foot{position:fixed;left:0;right:0;bottom:calc(200px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#eaf6ff;opacity:.95;text-shadow:0 1px 3px #000;pointer-events:none}";
+  if (h.indexOf(a) >= 0) { h = h.replace(a, b); await writeFile('coach.html', h); console.log('coach foot clear of nav'); }
+} catch (e) { console.log('coach foot skip', e.message); }
+try {
+  let h = await readFile('race.html', 'utf8');
+  const a = "#hint{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.9;pointer-events:none;transition:opacity .4s}";
+  const b = "#hint{position:fixed;left:28px;right:28px;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#dff1ff;background:rgba(8,13,22,.72);border-radius:99px;padding:5px 10px;opacity:.95;pointer-events:none;transition:opacity .4s}";
+  if (h.indexOf(a) >= 0) { h = h.replace(a, b); }
+  // التلميح يتخفي طول ما شاشة البداية ظاهرة — مش نص ورا العربية
+  if (h.indexOf('__hintGate') < 0 && h.indexOf('</body>') >= 0) {
+    h = h.replace('</body>', '<script>/*__hintGate*/(function(){var o=document.getElementById("over"),t=document.getElementById("hint");if(!o||!t)return;function s(){var hid=o.classList.contains("hide")||getComputedStyle(o).display==="none";t.style.visibility=hid?"visible":"hidden";}new MutationObserver(s).observe(o,{attributes:true,attributeFilter:["class","style"]});s();})();</script>\n</body>');
+  }
+  await writeFile('race.html', h); console.log('race hint moved up + gate');
+} catch (e) { console.log('race hint skip', e.message); }
