@@ -22,7 +22,7 @@
     var t = node.nodeValue;
     if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
     // الصفر العربي «٠» بيتقري كأنه فراغ — أي عداد قيمته صفر بيتكتب «ولا واحد»
-    if (/^\s*0\s*$/.test(t)) { node.nodeValue = 'ولا واحد'; return; }
+    if (/^\s*0\s*$/.test(t) && !(node.parentNode.closest && node.parentNode.closest('[data-keep-zero]'))) { node.nodeValue = 'ولا واحد'; return; }
     node.nodeValue = arNum(t);
   }
   function walk(root) {
