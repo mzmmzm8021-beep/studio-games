@@ -118,11 +118,11 @@
   "note": "شاشة النهاية: «انتهى الوقت!» اتأكدت منها قبل كده في نفس اليوم"
  },
  "race.html": {
-  "kind": "audited",
+  "kind": "drive",
   "endVerified": false,
-  "coverage": "none",
+  "coverage": "manual",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: ٣٠ ثانية مش كفاية — السباق محتاج سواقة"
+  "note": "يدوي: الوقت بيعدّ طالع، الدورة بتخلص لما توصل أو تخبط — محتاج سواقة"
  },
  "memory.html": {
   "kind": "pairs",
@@ -139,11 +139,11 @@
   "note": "شاشة النهاية: «حليتها! المستوى ١ خلص · ١٨ حركة» — BFS بيحسب الحل من الـDOM والضغطات حقيقية"
  },
  "words.html": {
-  "kind": "audited",
-  "endVerified": false,
+  "kind": "letters",
+  "endVerified": true,
   "coverage": "none",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة اختيار حروف"
+  "note": "شاشة النهاية: «خلصت الكلمات · ٠ نقطة من ٨» — الكلمة كانت «تلفوني» وجاوبت غلط، وباقي الجولات بتخطي. الشاشة ظهرت بصفر أخطاء، بس النتيجة صفر."
  },
  "games/hams.html": {
   "kind": "movement",
@@ -160,18 +160,18 @@
   "note": "شاشة النهاية: «خلص الوقت · نتيجتك ٠ · أحسن ٩٤» بضغط خيارات — صفر أخطاء"
  },
  "games/mady.html": {
-  "kind": "audited",
+  "kind": "movement",
   "endVerified": false,
-  "coverage": "none",
+  "coverage": "manual",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة حركة في المسار"
+  "note": "يدوي: مستويات بلا مؤقت — ٤٠ ثانية سحب مستمر = نجمة واحدة من ٣"
  },
  "games/noor.html": {
-  "kind": "audited",
+  "kind": "drag-chase",
   "endVerified": false,
-  "coverage": "none",
+  "coverage": "manual",
   "proven": false,
-  "note": "شاشة النهاية لسه ماتأكدتش: محتاجة سحب النور"
+  "note": "يدوي: النور بيهرب من الصباع — محتاج تحويشه على ٣ فوانيس بعين بشرية"
  },
  "games/star-catch.html": {
   "kind": "pointer-move",
