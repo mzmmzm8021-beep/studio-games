@@ -137,7 +137,7 @@ try {
   if (h.indexOf('__coachHud') < 0) {
     const lv = "var e=document.getElementById('lvTag'); if(e) e.textContent='مستوى '+level;";
     if (h.indexOf(lv) >= 0) { h = h.replace(lv, "var e=document.getElementById('lvTag'); if(e) e.innerHTML='مستوى <span data-keep-digits>'+level+'</span>';"); ch = true; }
-    if (h.indexOf('<span id="clock">') >= 0) { h = h.replace('<span id="clock">', '<span id="clock" data-keep-digits>'); ch = true; }
+    if (h.indexOf('id="clock">') >= 0) { h = h.replace('id="clock">', 'id="clock" data-keep-digits>'); ch = true; }
     const evo = '.ev{position:fixed;top:44%;left:0;right:0;padding:0 14px;text-align:center;font-size:clamp(16px,3vw,24px);';
     const evn = '.ev{position:fixed;top:calc(62px + env(safe-area-inset-top));left:0;right:0;padding:9px 14px;background:#ffd166;color:#171100;text-align:center;font-size:clamp(17px,3.4vw,23px);font-weight:800;text-shadow:none;';
     if (h.indexOf(evo) >= 0) { h = h.replace(evo, evn); ch = true; }
