@@ -210,7 +210,7 @@ function loop(ts){
   if((__qaN++ % 5)===0){
     var q=document.getElementById('__qa');
     if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); }
-    q.setAttribute('data-s', JSON.stringify({score:S.score,running:S.running,over:S.over,aligned:aligned(),time:Math.round(S.time*10)/10,rings:S.rings.map(function(r){return {a:Math.round(r.a*1000)/1000,r:Math.round(r.r),f:r.frozen};})}));
+    q.setAttribute('data-s', JSON.stringify({score:S.score,running:S.running,over:S.over,aligned:aligned(),time:Math.round(S.time*10)/10,rings:S.rings.map(function(r){return {a:Math.round(r.a*1000)/1000,r:Math.round(r.r),f:r.frozen,sp:Math.round((r.speed||0)*1000)/1000};})}));
   }
 }
 requestAnimationFrame(loop);
