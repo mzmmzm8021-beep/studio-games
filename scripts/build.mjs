@@ -69,6 +69,31 @@ for (const [t] of TYPES) {
     fixed = fixed.replace(/(position:fixed;left:0;right:0;bottom:)calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)/g,
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
+  // شاشة النهاية: «أحسن نتيجة» مايعديش سقف الجولة (MISTAKES #57)، وجملة النتيجة تبقى قصيرة ومقروءة
+  if (t === 'words' || t === 'quiz') {
+    try {
+      const fsp = await import('node:fs/promises');
+      let h = await fsp.readFile(t + '.html', 'utf8');
+      const b0 = h;
+      if (t === 'words') {
+        h = h.replace("try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){}",
+          "try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){}\nif(!(best>=0&&best<=ROUND)){ best=0; try{ localStorage.removeItem('words_best_'+TIER); }catch(e){} }");
+        h = h.replace("elBs.textContent = best? best+' نقطة' : '—';",
+          "elBs.textContent = (best>0&&best<=ROUND)? best+' من '+ROUND : '—';");
+        h = h.replace("document.getElementById('res').textContent=net+' نقطة ('+score+' صح − '+hintsUsed+' تلميح) من '+WORDS.length;",
+          "document.getElementById('res').textContent=net+' من '+WORDS.length;");
+        h = h.replace("  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }\n  else msg = best? ('أحسن نتيجة: '+best+' نقطة') : 'لسه مفيش نتيجة محفوظة';\n  document.getElementById('msg').textContent=msg;",
+          "  if(!(best>=0&&best<=ROUND)) best=0;\n  var fresh=false;\n  if(net>0 && net>best){ best=net; fresh=true; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} }\n  var msg=(hintsUsed? hintsUsed+' تلميح' : 'بدون تلميح');\n  if(best>0) msg+=' · أحسن: '+best+' من '+ROUND;\n  if(fresh) msg='أحسن نتيجة جديدة 🎉 · '+msg;\n  document.getElementById('msg').textContent=msg;");
+      } else {
+        h = h.replace("try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}",
+          "try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}\nif(!(best>=0&&best<=ROUND_SIZE)){ best=0; try{ localStorage.removeItem('quiz_best'); }catch(e){} }");
+      }
+      if (h.indexOf('#over.hide{display:none}') >= 0 && h.indexOf('cfdcf2') < 0)
+        h = h.replace('#over.hide{display:none}', '#over.hide{display:none}\n#msg{color:#cfdcf2;font-size:16px;line-height:1.8}');
+      if (h !== b0) { await fsp.writeFile(t + '.html', h); console.log('end-screen patch', t); }
+    } catch (e) { console.log('end-screen skip', t, e.message); }
+  }
+
   } catch (e) { console.log('a11y skip', t, e.message); }
 }
 

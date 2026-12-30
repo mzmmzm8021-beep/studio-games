@@ -23,6 +23,7 @@ button{border:0;border-radius:14px;padding:12px 20px;font-size:15px;font-weight:
 button.ghost{background:#16263c;color:#cfe0f2}
 #over{position:fixed;inset:0;background:#08111e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 #over.hide{display:none}
+#msg{color:#cfdcf2;font-size:16px;line-height:1.8}
 .big{font-size:44px;font-weight:800}
 #over button{flex:none;width:auto;align-self:center;min-height:48px;padding:12px 30px;font-size:16px}
 #clear,#skip{min-height:44px}
@@ -102,7 +103,8 @@ var i=0, score=0, best=0, letters=[], answer=[], locked=false, hintsUsed=0, hint
 var elSlots=document.getElementById('slots'), elPool=document.getElementById('pool'), elHint=document.getElementById('hint'),
     elQn=document.getElementById('qn'), elSc=document.getElementById('sc'), elBs=document.getElementById('bs'), over=document.getElementById('over');
 try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){}
-function showBest(){ try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){ best=0; } elBs.textContent = best? best+' نقطة' : '—'; }
+if(!(best>=0&&best<=ROUND)){ best=0; try{ localStorage.removeItem('words_best_'+TIER); }catch(e){} }
+function showBest(){ try{ best=Number(localStorage.getItem('words_best_'+TIER)||0)||0; }catch(e){ best=0; } elBs.textContent = (best>0&&best<=ROUND)? best+' من '+ROUND : '—'; }
 function drawRound(){ WORDS=shuffle(bank().slice()).slice(0,ROUND); }
 function netScore(){ return Math.max(0, score-hintsUsed); }
 
@@ -163,10 +165,14 @@ function next(){
 
 function finish(){
   var net=netScore();
-  document.getElementById('res').textContent=net+' نقطة ('+score+' صح − '+hintsUsed+' تلميح) من '+WORDS.length;
+  document.getElementById('res').textContent=net+' من '+WORDS.length;
   var msg='';
-  if(net>0 && (!best||net>best)){ best=net; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} msg='أحسن نتيجة جديدة 🎉'; }
-  else msg = best? ('أحسن نتيجة: '+best+' نقطة') : 'لسه مفيش نتيجة محفوظة';
+  if(!(best>=0&&best<=ROUND)) best=0;
+  var fresh=false;
+  if(net>0 && net>best){ best=net; fresh=true; try{ localStorage.setItem('words_best_'+TIER,String(best)); }catch(e){} }
+  var msg=(hintsUsed? hintsUsed+' تلميح' : 'بدون تلميح');
+  if(best>0) msg+=' · أحسن: '+best+' من '+ROUND;
+  if(fresh) msg='أحسن نتيجة جديدة 🎉 · '+msg;
   document.getElementById('msg').textContent=msg;
   showBest();
   over.classList.remove('hide');
