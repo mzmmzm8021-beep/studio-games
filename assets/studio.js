@@ -16,16 +16,22 @@
     if (p.closest && p.closest('[data-keep-digits]')) return false;
     return true;
   }
+  // سلاسل فيها شرطة أرقام (4-3-3 · 3:00-4:00) بتتقلب جوه نص عربي — LRM حوالين السلسلة يثبّتها
+  var LRM = '\u200e';
+  function bidi(t) {
+    return t.replace(/\u200e/g, '').replace(/(\d+(?:-\d+)+)/g, LRM + '$1' + LRM);
+  }
   function fixText(node) {
     var t = node.nodeValue;
-    if (!t || !/[0-9]/.test(t) || !allowed(node)) return;
-    node.nodeValue = arNum(t);
+    if (!t) return;
+    var out = /[0-9]/.test(t) && allowed(node) ? arNum(t) : t;
+    out = bidi(out);
+    if (out !== t) node.nodeValue = out;
   }
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) { fixText(root); return; }
     if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
-    if (root.closest && root.closest('[data-keep-digits]')) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) fixText(n);
   }
@@ -36,7 +42,9 @@
       var orig = proto[k];
       if (!orig) return;
       proto[k] = function (text) {
-        return orig.apply(this, arguments);
+        if (typeof text === 'string' && /\d-\d/.test(text)) {
+          arguments[0] = bidi(text);
+        }
         return orig.apply(this, arguments);
       };
     });
