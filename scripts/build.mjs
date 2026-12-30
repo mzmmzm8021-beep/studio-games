@@ -328,9 +328,12 @@ let profiles = {};
 try { profiles = JSON.parse(await (await import('node:fs/promises')).readFile('play-profiles.json', 'utf8')); } catch (e) {}
 const coverOf = (f) => {
   const p = profiles[f];
-  if (!p || !p.coverage || p.coverage === 'none') return { txt: 'مش مغطّى', cls: 'bad' };
-  if (p.coverage === 'manual') return { txt: 'يدوي (مرة/شهر)', cls: 'mid' };
-  return { txt: p.proven ? 'آلي' : 'آلي (لسه)', cls: p.proven ? 'good' : 'mid' };
+  // أربع حالات: دورة كاملة مجرّبة · شاشة نهاية متأكدة بس · يدوي · مش مغطّى
+  if (p && p.coverage === 'auto' && p.proven) return { txt: 'آلي مجرّب', cls: 'good' };
+  if (p && p.coverage === 'manual') return { txt: 'يدوي', cls: 'mid' };
+  if (p && p.endVerified) return { txt: 'نهاية متأكدة', cls: 'good' };
+  if (p && p.coverage === 'auto') return { txt: 'آلي (لسه)', cls: 'mid' };
+  return { txt: 'مش مغطّى', cls: 'bad' };
 };
 scored.sort((a, b) => b.score - a.score);
 const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
