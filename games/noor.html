@@ -237,6 +237,13 @@ function loop(ts){
     elT.textContent=String(Math.ceil(S.time));
     physics(dt);
   }
+  // حالة مخفية للفحص الآلي — مش بتأثر على اللعب
+  window.__qaT=(window.__qaT||0)+1;
+  if(window.__qaT%5===0){
+    var q=document.getElementById('__qa');
+    if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); }
+    q.setAttribute('data-s', JSON.stringify({lx:S.light?Math.round(S.light.x):null,ly:S.light?Math.round(S.light.y):null,lr:S.light?Math.round(S.light.r):null,fx:Math.round(S.finger.x),fy:Math.round(S.finger.y),on:S.finger.on,scatter:Math.round(S.scatter*100)/100,done:S.done,time:Math.round(S.time*10)/10,lvl:S.lvl,jars:S.jars.map(function(j){return [Math.round(j.x),Math.round(j.y),Math.round(j.r),j.lit?1:0];})}));
+  }
   draw(ts);
 }
 
