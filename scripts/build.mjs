@@ -799,6 +799,14 @@ for (const route of ['rank', 'account', 'write']) {
     let h = await readFile(rel, 'utf8');
     const b = h;
     h = h.replace(/^(\s*)localStorage\.setItem\(([^;\n]+)\);/gm, (m, ind, args) => (ind + 'try{localStorage.setItem(' + args + ')}catch(e){}'));
+    // أرقام الواجهة غربية + الصفر يفضل «0» (مش «ولا واحد») — النص العربي بره الواجهة مش بيتأثر
+    h = h.replace(/<body([^>]*)>/, (m, a) => {
+      if (a.indexOf('data-keep-digits') >= 0 && a.indexOf('data-keep-zero') >= 0) return m;
+      let na = a;
+      if (na.indexOf('data-keep-digits') < 0) na += ' data-keep-digits';
+      if (na.indexOf('data-keep-zero') < 0) na += ' data-keep-zero';
+      return '<body' + na + '>';
+    });
     if (h !== b) { await writeFile(rel, h); console.log('storage try', rel); }
   }
 }
