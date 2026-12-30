@@ -88,6 +88,7 @@ for (const [t] of TYPES) {
         h = h.replace("try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}",
           "try{ best=Number(localStorage.getItem('quiz_best')||0)||0; }catch(e){}\nif(!(best>=0&&best<=ROUND_SIZE)){ best=0; try{ localStorage.removeItem('quiz_best'); }catch(e){} }");
       }
+      h = h.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
       if (h.indexOf('#over.hide{display:none}') >= 0 && h.indexOf('cfdcf2') < 0)
         h = h.replace('#over.hide{display:none}', '#over.hide{display:none}\n#msg{color:#cfdcf2;font-size:16px;line-height:1.8}');
       if (h !== b0) { await fsp.writeFile(t + '.html', h); console.log('end-screen patch', t); }

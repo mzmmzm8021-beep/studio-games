@@ -135,7 +135,7 @@
     running=false; clearInterval(timer);
     if(score>best){ best=score; try{ localStorage.setItem('stroop_best',String(best)); }catch(e){} }
     bsEl.textContent=best;
-    msg.textContent='نتيجتك: '+score+' · أحسن نتيجة: '+best;
+    msg.textContent='نتيجتك: '+score+' · أحسن نتيجة: '+(best>0?best:'—');
     over.classList.remove('hide');
   }
 
