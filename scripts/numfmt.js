@@ -33,6 +33,7 @@
       var orig = proto[k];
       if (!orig) return;
       proto[k] = function (text) {
+        if (this.canvas && this.canvas.closest && this.canvas.closest('[data-keep-digits]')) return orig.apply(this, arguments);
         if (typeof text === 'string') { var a = [].slice.call(arguments); a[0] = arNum(text); return orig.apply(this, a); }
         return orig.apply(this, arguments);
       };

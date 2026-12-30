@@ -730,6 +730,38 @@ for (const route of ['rank', 'account', 'write']) {
   await mkdir('shaer/' + route, { recursive: true });
   await writeFile('shaer/' + route + '/index.html', html);
 }
+// 1.95 — أرقام الواجهة غربية في ألعاب اللعب (كوتش · سباق · القفل) + مكافأة القفل + صورة ٣ حلقات
+{
+  const targets = ['coach.html', 'race.html', 'games/qofl.html'];
+  for (const f of targets) {
+    let h = await readFile(f, 'utf8');
+    const before = h;
+    h = h.replace(/<body([^>]*)>/, (m, a) => (a.indexOf('data-keep-digits') >= 0 ? m : '<body' + a + ' data-keep-digits>'));
+    if (f === 'games/qofl.html') {
+      // صورة البداية: تلات حلقات بدل واحدة
+      const oldSvg = /<svg class="arcpic"[\s\S]*?<\/svg>/;
+      const newSvg = '<svg class="arcpic" viewBox="0 0 120 120" width="104" height="104" aria-hidden="true">'
+        + '<circle cx="60" cy="62" r="40" fill="none" stroke="#22304a" stroke-width="5"/>'
+        + '<circle cx="60" cy="62" r="28" fill="none" stroke="#22304a" stroke-width="5"/>'
+        + '<circle cx="60" cy="62" r="16" fill="none" stroke="#22304a" stroke-width="5"/>'
+        + '<path d="M37 29 A40 40 0 0 1 83 29" fill="none" stroke="#2ee6a8" stroke-width="5" stroke-linecap="round"/>'
+        + '<circle cx="60" cy="22" r="5" fill="#9ad8ff"/>'
+        + '<circle cx="60" cy="34" r="4.5" fill="#ff9ad8"/>'
+        + '<circle cx="60" cy="46" r="4" fill="#ffd166"/>'
+        + '</svg>';
+      if (oldSvg.test(h)) h = h.replace(oldSvg, newSvg);
+      // مكافأة: العداد ينط + وميض أخضر
+      if (h.indexOf('__qoflReward') < 0) {
+        h = h.replace('</style>', '@keyframes __qBump{0%{transform:scale(1)}35%{transform:scale(1.7);color:#2ee6a8}100%{transform:scale(1)}}#score{display:inline-block;transform-origin:center}#score.__bump{animation:__qBump .5s ease-out}/*__qoflReward*/</style>');
+        const a1 = "elScore.textContent=String(S.score);";
+        if (h.indexOf(a1) >= 0) h = h.replace(a1, a1 + " elScore.classList.remove('__bump'); void elScore.offsetWidth; elScore.classList.add('__bump');");
+        const a2 = "  // مركز";
+        if (h.indexOf(a2) >= 0) h = h.replace(a2, "  if(S.flash>0){ g.fillStyle='rgba(46,230,168,'+(0.30*Math.min(1,S.flash/0.4)).toFixed(3)+')'; g.fillRect(0,0,W,H); }\n" + a2);
+      }
+    }
+    if (h !== before) { await writeFile(f, h); console.log('play-ui digits', f); }
+  }
+}
 console.log('done');
 
 // 7) الكود المشترك: ملف واحد متخزّن (assets/studio.js + assets/studio.css) بيتحمّل مرة واحدة ويفضل في الكاش
