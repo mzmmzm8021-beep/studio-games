@@ -141,13 +141,16 @@ for (const g of generated) {
     catch (e) { console.log('pinned missing, downloading', g.id); }
   }
   try {
+    let patchedFix;
     const html = await get(STUDIO + '/g/' + g.id);
     if (/jsdelivr|three\.min|three\.js|cdn\./i.test(html)) { console.log('game blocked(cdn)', g.id); continue; }
     if (html.indexOf('اللعبة دي اتشالت') >= 0) { console.log('game removed', g.id); continue; }
     // نفس قاعدة الحبّة: أي نص مثبّت تحت أقل من ٦٤px بيترفع فوقها (البناء بينزّل الصفحة كل مرة فالتعديل لازم هنا)
     const patched = html.replace(/(position:fixed;left:0;right:0;bottom:)calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)/g,
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
-    await writeFile('game-' + g.id + '.html', patched);
+    // شاشة النهاية كانت شبه شفافة فالعملات بتعدي من ورا النص
+    patchedFix = patched.replace('background:rgba(6,10,18,.94)', 'background:#0a0f18');
+    await writeFile('game-' + g.id + '.html', typeof patchedFix === 'string' ? patchedFix : patched);
     okGenerated.push(g);
     console.log('game', g.id, patched.length);
   } catch (e) {
