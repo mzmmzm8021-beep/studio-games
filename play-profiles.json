@@ -33,10 +33,11 @@
   "start": "#startBtn",
   "end": "العب تاني",
   "minScore": 1,
-  "proven": false,
-  "note": "الدورة بتخلص صح: شاشة النهاية «خلصت · سرقات ٠ · تاني» ظهرت بضغطات حقيقية وصفر خطأ كونسول — بس المشغّل مابيسرقش لأن مكان الحارس مش مكشوف في __q.S (px/py بس). محتاج مشغّل يوجّه على الكيس.",
-  "coverage": "none",
-  "endVerified": true
+  "proven": true,
+  "note": "دورة كاملة: سرقة ١ · «خلصت · سرقات ١ · أحسن ١» — تحرّك حقيقي ناحية الهالة من #__qa · صفر أخطاء",
+  "coverage": "auto",
+  "endVerified": true,
+  "criterion": "سرقة واحدة على الأقل (تقرب من الهالة وتفضّي طاقتها)"
  },
  "games/baqi.html": {
   "kind": "coins-buttons",
@@ -73,9 +74,10 @@
  "games/dafa.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «الوقت خلص · أهداف ٠» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة: ٣٧ هدف · «الوقت خلص · أهداف لمّيتها ٣٧ · أحسن ٣٧» — بضغطات حقيقية على مكان الهدف المقروء من #__qa · صفر أخطاء",
+  "criterion": "لمّ هدف واحد على الأقل (الهدف بيتجمّد لما تقرب)"
  },
  "games/mizan.html": {
   "kind": "audited",

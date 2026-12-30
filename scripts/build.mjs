@@ -152,6 +152,12 @@ for (const g of generated) {
     // شاشة النهاية كانت شبه شفافة فالعملات بتعدي من ورا النص
     patchedFix = patched.replace('background:rgba(6,10,18,.94)', 'background:#0a0f18');
     // توحيد زرار النهاية في الألعاب المتولّدة كمان
+    patchedFix = patchedFix.replace(/(<button id="againBtn"[^>]*>)\s*(?:تاني|ابدأ)\s*(<\/button>)/, '$1العب تاني$2');
+    patchedFix = patchedFix.replace('elFinal.textContent=String(S.steals);', "elFinal.textContent=(S.steals?String(S.steals):'ولا واحد');");
+    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">ولا واحد</b>');
+    patchedFix = patchedFix.replace('<b id="best">0</b>', '<b id="best">ولا واحد</b>');
+    patchedFix = patchedFix.replace('<b id="st">0</b>', '<b id="st">ولا واحد</b>');
+
     patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*تاني\s*(<\/button>)/, '$1العب تاني$2');
     patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
     // الصفر العربي «٠» بيتقري كأنه فراغ — العدادات بتكتب «ولا واحد»
