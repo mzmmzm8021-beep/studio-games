@@ -132,6 +132,11 @@ try {
     h = h.replace("if(t*1.5>=90 && screen==='match')", "if(t*1.5>=45 && screen==='match')");
     ch = true;
   }
+  if (h.indexOf('__coachRole') < 0) {
+    const ah = '<div class="hint">اسحب اللاعبين في الملعب وحدد مراكزهم</div>';
+    const bh = '<div class="hint" style="font-size:15px;color:#eaf6ff;font-weight:800">إنت المدرب: اختار خطة، اسحب اللاعبين لو عايز، واضغط «ابدأ الماتش».</div>\n  <div class="hint">اسحب اللاعبين في الملعب وحدد مراكزهم</div>';
+    if (h.indexOf(ah) >= 0) { h = h.replace(ah, bh); ch = true; console.log('coach role line'); }
+  }
   if (h.indexOf('__halfTime') < 0) {
     const a0 = '  t+=dt;';
     const b0 = "  t+=dt;\n  // __halfTime: قرار واحد في نص الشوط\n  if(screen==='match' && t>=15 && !document.getElementById('orders').getAttribute('data-half')){ document.getElementById('orders').setAttribute('data-half','1'); document.getElementById('orders').classList.remove('hide'); flash('نص الشوط — تقدر تغيّر الخطة'); }";
