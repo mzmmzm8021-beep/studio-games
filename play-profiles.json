@@ -57,9 +57,9 @@
  "quiz.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «خلصت الأسئلة ٠/١٠» ظهرت — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: ٣/١٠ صح — «خلصت الأسئلة · ٣/١٠» — ١٠ ضغطات حقيقية على الخيارات، صفر أخطاء"
  },
  "games/big-fish.html": {
   "kind": "audited",
@@ -141,9 +141,9 @@
  "words.html": {
   "kind": "letters",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «خلصت الكلمات · ٠ نقطة من ٨» — والحساب اتأكد: كلمة «قهوة» من الحروف ق ه و ة اتحسبت صح (صح: ٠ → ١) واللعبة عدّت لكلمة ٢/٨. صفر أخطاء."
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: ٨ من ٨ — «خلصت الكلمات · ٨ نقطة (٨ صح − ٠ تلميح) من ٨» — ٨ كلمات محلولة ضغط حرف حرف"
  },
  "games/hams.html": {
   "kind": "movement",
@@ -155,9 +155,9 @@
  "games/ink-color.html": {
   "kind": "option-buttons",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «خلص الوقت · نتيجتك ٠ · أحسن ٩٤» بضغط خيارات — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة بنتيجة > ٠: ٦ — «خلص الوقت · نتيجتك: ٦ · أحسن ٩٤» — ٣٠ ثانية ضغط على لون الحبر الصح، صفر أخطاء"
  },
  "games/mady.html": {
   "kind": "movement",
