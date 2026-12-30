@@ -790,6 +790,18 @@ for (const route of ['rank', 'account', 'write']) {
     if (h !== before) { await writeFile(f, h); console.log('play-ui digits', f); }
   }
 }
+// 1.97 — try/catch حول كتابة localStorage في الألعاب المولّدة (كراش في الوضع الخاص)
+{
+  const { readdir } = await import('node:fs/promises');
+  for (const f of await readdir('games').catch(() => [])) {
+    if (!/^gen-game-.*\.html$/.test(f)) continue;
+    const rel = 'games/' + f;
+    let h = await readFile(rel, 'utf8');
+    const b = h;
+    h = h.replace(/^(\s*)localStorage\.setItem\(([^;\n]+)\);/gm, (m, ind, args) => (ind + 'try{localStorage.setItem(' + args + ')}catch(e){}'));
+    if (h !== b) { await writeFile(rel, h); console.log('storage try', rel); }
+  }
+}
 console.log('done');
 
 // 7) الكود المشترك: ملف واحد متخزّن (assets/studio.js + assets/studio.css) بيتحمّل مرة واحدة ويفضل في الكاش

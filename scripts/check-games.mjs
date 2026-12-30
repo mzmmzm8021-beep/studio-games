@@ -58,9 +58,13 @@ for (const p of pages) {
 // مفاتيح التقدم: كل لعبة بتكتب/تقرا مفاتيحها هي بس — ومفتاح «أحسن نتيجة» اللي الفهرس بيقراه لازم اللعبة تكتبه
 // (MISTAKES #20 و#39: لعبتين بيتشاركوا نفس المفتاح = رقم لعبة بيتنسب للتانيا)
 const keyOwner = {};
-for (const m of html.matchAll(/href="\.\/([^"]+\.html)"[\s\S]{0,2000}?data-keys='(\[[^']*\])'/g)) {
-  if (m[1] === 'quality.html') continue; // صفحة الجودة بتعرض مفاتيح كل الألعاب — مش لعبة
-  try { keyOwner[m[1]] = JSON.parse(m[2]); } catch (e) {}
+for (const card of html.matchAll(/<a class="card"[\s\S]*?<\/a>/g)) {
+  const blk = card[0];
+  const h = blk.match(/href="\.\/([^"]+\.html)"/);
+  const k = blk.match(/data-keys='(\[[^']*\])'/);
+  if (!h || !k) continue;
+  if (h[1] === 'quality.html') continue; // صفحة الجودة بتعرض مفاتيح كل الألعاب — مش لعبة
+  try { keyOwner[h[1]] = JSON.parse(k[1]); } catch (e) {}
 }
 for (const p of pages) {
   let page = '';
