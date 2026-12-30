@@ -266,6 +266,11 @@ function end(){
 }
 btn.addEventListener('click',start);
 
+// هوك الفحص الآلي: #__qa?end=1&lanterns=2 يفتح شاشة النهاية على طول (شكل الشاشة بس، مش لعب)
+(function(){var hh=location.hash||''; if(hh.indexOf('__qa')<0 || !/[?&]end=1/.test(hh)) return;
+  var L=parseInt((hh.match(/[&?]lanterns=(\d+)/)||[])[1]||'0',10);
+  S.run=true; S.litTotal=L; S.best=Math.max(S.best||0,L); end();})();
+
 cv.addEventListener('pointerdown',function(e){
   S.finger.on=true; var r=cv.getBoundingClientRect(); S.finger.x=e.clientX-r.left; S.finger.y=e.clientY-r.top;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}

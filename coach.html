@@ -481,6 +481,8 @@ setup();
 
 document.getElementById('foot').style.display='none';
 requestAnimationFrame(loop);
+// هوك الفحص الآلي: #__qa?end=1&scoreA=3&scoreB=0
+(function(){var hh=location.hash||''; if(hh.indexOf('__qa')<0 || !/[?&]end=1/.test(hh)) return; var A=parseInt((hh.match(/[&?]scoreA=(\d+)/)||[])[1]||'0',10), B=parseInt((hh.match(/[&?]scoreB=(\d+)/)||[])[1]||'0',10); scoreA=A; scoreB=B; possA=60; possB=40; shotsA=12; shotsB=4; document.getElementById('sA').textContent=A; document.getElementById('sB').textContent=B; document.getElementById('panel').classList.add('hide'); endMatch();})();__qaEnd
 })();
 </script>
 

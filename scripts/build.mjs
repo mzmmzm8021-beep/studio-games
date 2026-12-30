@@ -116,6 +116,17 @@ for (const [t] of TYPES) {
   } catch (e) { console.log('a11y skip', t, e.message); }
 }
 
+// 1.85) كوتش: هوك يفتح شاشة النهاية على طول (شكل الشاشة بس)
+try {
+  let h = await readFile('coach.html', 'utf8');
+  if (h.indexOf('__qaEnd') < 0) {
+    const a1 = '\n})();\n</script>';
+    const hk = "\n// هوك الفحص الآلي: #__qa?end=1&scoreA=3&scoreB=0\n(function(){var hh=location.hash||''; if(hh.indexOf('__qa')<0 || !/[?&]end=1/.test(hh)) return; var A=parseInt((hh.match(/[&?]scoreA=(\\d+)/)||[])[1]||'0',10), B=parseInt((hh.match(/[&?]scoreB=(\\d+)/)||[])[1]||'0',10); scoreA=A; scoreB=B; possA=60; possB=40; shotsA=12; shotsB=4; document.getElementById('sA').textContent=A; document.getElementById('sB').textContent=B; document.getElementById('panel').classList.add('hide'); endMatch();})();__qaEnd\n})();\n</script>";
+    if (h.indexOf(a1) >= 0) { h = h.replace(a1, hk); await writeFile('coach.html', h); console.log('qa hook coach'); }
+    else console.log('qa hook coach: anchor not found');
+  }
+} catch (e) { console.log('qa hook coach skip', e.message); }
+
 // 1.9) حالة مخفية للفحص الآلي في «سباق» (بيتولّد من قالب، فالتعديل لازم هنا)
 try {
   let h = await readFile('race.html', 'utf8');
