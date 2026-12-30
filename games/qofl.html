@@ -113,7 +113,7 @@ function start(){
   S.running=true; S.over=false; S.score=0; S.time=25; S.flash=0; S.t=0; S.hint=5; S.win=0;
   S.rings=[]; newLock();
   elScore.textContent='0'; elTime.textContent='25.0';
-  ov.classList.add('hide'); overEl.style.display='none';
+  ov.classList.add('hide'); overEl.style.display='none'; if(location.hash.indexOf('open=1')>=0){ setTimeout(function(){ window.__reward(); }, 900); }
   beep(480,0.08,'triangle',0.04);
 }
 
@@ -149,6 +149,7 @@ function tapRing(i){
   }
 }
 
+window.__reward=function(){S.score++;S.win=0.8;S.flash=0.4;elScore.textContent=String(S.score);elScore.classList.remove('__bump');void elScore.offsetWidth;elScore.classList.add('__bump');beep(900,0.12,'triangle',0.05);};/*__qoflQA*/
 function update(dt){
   S.t+=dt;
   S.time-=dt;
@@ -200,7 +201,7 @@ function draw(){
   if(S.running && S.hint>0){
     g.globalAlpha=Math.min(1,S.hint/1.5);
     g.direction='rtl'; g.textAlign='center';
-    g.fillStyle='#93a8c8'; g.font='600 15px "Noto Sans Arabic",sans-serif';
+    g.fillStyle='#e6efff'; g.font='700 17px "Noto Sans Arabic",sans-serif';
     g.fillText('وقّف كل حلقة وعلامتها في القوس الأخضر',W/2,H-70);
     g.globalAlpha=1;
   }

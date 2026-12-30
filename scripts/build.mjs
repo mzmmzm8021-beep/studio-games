@@ -750,6 +750,15 @@ for (const route of ['rank', 'account', 'write']) {
         + '<circle cx="60" cy="46" r="4" fill="#ffd166"/>'
         + '</svg>';
       if (oldSvg.test(h)) h = h.replace(oldSvg, newSvg);
+      // سطر التعليمات أوضح + هوك __qa لعرض المكافأة
+      h = h.replace("g.fillStyle='#93a8c8'; g.font='600 15px", "g.fillStyle='#e6efff'; g.font='700 17px");
+      if (h.indexOf('__qoflQA') < 0) {
+        const qa = "window.__reward=function(){S.score++;S.win=0.8;S.flash=0.4;elScore.textContent=String(S.score);elScore.classList.remove('__bump');void elScore.offsetWidth;elScore.classList.add('__bump');beep(900,0.12,'triangle',0.05);};/*__qoflQA*/";
+        const a1 = "function update(dt){";
+        if (h.indexOf(a1) >= 0) h = h.replace(a1, qa + "\n" + a1);
+        const a2 = "  ov.classList.add('hide'); overEl.style.display='none';";
+        if (h.indexOf(a2) >= 0) h = h.replace(a2, a2 + " if(location.hash.indexOf('open=1')>=0){ setTimeout(function(){ window.__reward(); }, 900); }");
+      }
       // مكافأة: العداد ينط + وميض أخضر
       if (h.indexOf('__qoflReward') < 0) {
         h = h.replace('</style>', '@keyframes __qBump{0%{transform:scale(1)}35%{transform:scale(1.7);color:#2ee6a8}100%{transform:scale(1)}}#score{display:inline-block;transform-origin:center}#score.__bump{animation:__qBump .5s ease-out}/*__qoflReward*/</style>');
