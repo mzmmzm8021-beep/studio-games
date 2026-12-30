@@ -132,6 +132,53 @@ try {
     h = h.replace("if(t*1.5>=90 && screen==='match')", "if(t*1.5>=45 && screen==='match')");
     ch = true;
   }
+  // 1.86 — ملعب كوتش 2D + إخفاء بادج التحدي وقت الماتش
+  if (h.indexOf('__mpos') < 0) {
+    const at = 'function tickClock(){';
+    const add = [
+"function mrect(){ return {x0:W*0.06,x1:W*0.94,y0:H*0.18,y1:H-140}; }",
+"function __mpos(x,z){",
+"  var r=mrect(), cy=(r.y0+r.y1)/2, cx=(r.x0+r.x1)/2;",
+"  var sy=(r.y1-r.y0)/2/L;",
+"  var sx=Math.min((r.x1-r.x0)/2/Wd, sy*1.5);",
+"  return {x:cx+x*sx, y:cy-z*sy};",
+"}",
+"render = function(){",
+"  var cb0=document.getElementById('__chBtn'); if(cb0) cb0.style.display='none';",
+"  var i, p;",
+"  ctx.clearRect(0,0,W,H);",
+"  ctx.fillStyle='#07130d'; ctx.fillRect(0,0,W,H);",
+"  var a=__mpos(-Wd,L), b=__mpos(Wd,-L);",
+"  var g=ctx.createLinearGradient(0,a.y,0,b.y); g.addColorStop(0,'#1a5f34'); g.addColorStop(1,'#0d3a20');",
+"  ctx.fillStyle=g; ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);",
+"  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.5;",
+"  ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);",
+"  var m1=__mpos(-Wd,0), m2=__mpos(Wd,0), c0=__mpos(0,0);",
+"  ctx.beginPath(); ctx.moveTo(m1.x,m1.y); ctx.lineTo(m2.x,m2.y); ctx.stroke();",
+"  var hh=(b.y-a.y)/2, ww=(b.x-a.x)/2;",
+"  ctx.beginPath(); ctx.ellipse(c0.x,c0.y,ww*0.176,hh*0.176,0,0,Math.PI*2); ctx.stroke();",
+"  ctx.strokeRect(c0.x-ww*0.28,a.y,ww*0.56,hh*0.20);",
+"  ctx.strokeRect(c0.x-ww*0.28,b.y-hh*0.20,ww*0.56,hh*0.20);",
+"  for(i=0;i<players.length;i++){",
+"    p=players[i]; var q=__mpos(p.x,p.z);",
+"    ctx.beginPath(); ctx.ellipse(q.x,q.y+4,6,2.4,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fill();",
+"    ctx.beginPath(); ctx.arc(q.x,q.y,7,0,Math.PI*2);",
+"    ctx.fillStyle = p.team===0?'#3ddc84':'#ff6b5b'; ctx.fill();",
+"    ctx.strokeStyle='#04170c'; ctx.lineWidth=2; ctx.stroke();",
+"  }",
+"  var bp=__mpos(ball.x,ball.z);",
+"  ctx.beginPath(); ctx.arc(bp.x,bp.y,4,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();",
+"  ctx.strokeStyle='#c9c9c9'; ctx.lineWidth=1; ctx.stroke();",
+"};",
+""
+    ].join('\n');
+    if (h.indexOf(at) >= 0) { h = h.replace(at, add + at); ch = true; console.log('coach 2d field'); }
+    const df = 'function drawForm(){';
+    if (h.indexOf(df) >= 0) h = h.replace(df, "function drawForm(){\n  var cb1=document.getElementById('__chBtn'); if(cb1) cb1.style.display='';");
+    const fo = '#foot{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));';
+    const fn = '#foot{position:fixed;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));';
+    if (h.indexOf(fo) >= 0) h = h.replace(fo, fn);
+  }
   if (h.indexOf('__coachRole') < 0) {
     const ah = '<div class="hint">اسحب اللاعبين في الملعب وحدد مراكزهم</div>';
     const bh = '<div class="hint" style="font-size:15px;color:#eaf6ff;font-weight:800">إنت المدرب: اختار خطة، اسحب اللاعبين لو عايز، واضغط «ابدأ الماتش».</div>\n  <div class="hint">اسحب اللاعبين في الملعب وحدد مراكزهم</div>';
