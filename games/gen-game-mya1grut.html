@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ردّ الفعل</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#0b1120;color:#f8fafc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0%,#1e1b4b 0%,#0b1120 72%)}
+.hud{width:100%;padding:14px 14px 10px;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);z-index:5}
+.stat{flex:1;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 4px}
+.stat span{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
+.stat strong{font-size:23px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#score{color:#fb923c}
+#time{color:#38bdf8}
+#best{color:#a78bfa}
+.bar{height:4px;width:100%;background:rgba(255,255,255,.08);z-index:5}
+#barFill{height:100%;width:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .1s linear}
+#arena{position:relative;flex:1;width:100%;overflow:hidden}
+#target{position:absolute;top:0;left:0;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fda4af,#f43f5e 55%,#e11d48);box-shadow:0 0 0 6px rgba(244,63,94,.18),0 0 28px rgba(244,63,94,.55);cursor:pointer;will-change:transform,opacity;opacity:0}
+.plus{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:20px;color:#fde047;pointer-events:none;animation:float .55s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+@keyframes float{to{transform:translate(-50%,-165%);opacity:0}}
+.touch-dot{position:fixed;width:42px;height:42px;border:2px solid rgba(255,255,255,.55);border-radius:50%;transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;z-index:20;transition:opacity .12s,transform .12s}
+.touch-dot.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#overlay{position:absolute;inset:0;background:rgba(11,17,32,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:30;transition:opacity .22s}
+#overlay.hide{opacity:0;pointer-events:none}
+.card{width:calc(100% - 40px);max-width:320px;background:linear-gradient(160deg,rgba(30,27,75,.96),rgba(15,23,42,.96));border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.card h1{font-size:28px;margin-bottom:10px;background:linear-gradient(90deg,#fb923c,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{font-size:14px;color:#cbd5e1;line-height:1.7;margin-bottom:6px}
+.card .sub{color:#fde047;font-weight:700;min-height:24px;margin:14px 0 18px}
+button{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,#f43f5e,#fb923c);color:#fff;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(244,63,94,.35);transition:transform .1s}
+button:active{transform:scale(.96)}
+</style>
+<meta property="og:title" content="ردّ الفعل"><meta property="og:description" content="العب ردّ الفعل على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_gen_game_mya1grut_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-mya1grut.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/gen-game-mya1grut.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css?v=100afa01"><script src="../assets/studio.js?v=92e151f5" data-numfmt></script><!--/sa--></head>
+<body>
+<div class="hud" id="hud">
+  <div class="stat"><span>النتيجة</span><strong id="score">0</strong></div>
+  <div class="stat"><span>الوقت</span><strong id="time">30</strong></div>
+  <div class="stat"><span>الأفضل</span><strong id="best">0</strong></div>
+</div>
+<div class="bar"><div id="barFill"></div></div>
+<div id="arena">
+  <div id="target"></div>
+  <div id="overlay">
+    <div class="card">
+      <h1>ردّ الفعل</h1>
+      <p>اضغط الدايرة اللي تظهر بسرعة</p>
+      <p>عندك ٣٠ ثانية… جهّز إيدك!</p>
+      <p class="sub" id="finalMsg"></p>
+      <button id="startBtn">ابدأ (٣٠ ثانية)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY='hy_reaction_best_v1';
+  const SIZE=72, PAD=22, DURATION=30;
+  const $=id=>document.getElementById(id);
+  const scoreEl=$('score'), timeEl=$('time'), bestEl=$('best');
+  const arena=$('arena'), target=$('target'), overlay=$('overlay');
+  const barFill=$('barFill'), btn=$('startBtn'), finalMsg=$('finalMsg');
+
+  let best=parseInt(localStorage.getItem(KEY)||'0',10)||0;
+  bestEl.textContent=best;
+
+  let score=0,left=DURATION,running=false,raf=0,last=0;
+  let curX=0,curY=0,pop=null;
+
+  const dot=document.createElement('div');
+  dot.className='touch-dot';
+  document.body.appendChild(dot);
+
+  function place(){
+    const r=arena.getBoundingClientRect();
+    const mx=Math.max(PAD,r.width-SIZE-PAD);
+    const my=Math.max(PAD,r.height-SIZE-PAD);
+    curX=PAD+Math.random()*(mx-PAD);
+    curY=PAD+Math.random()*(my-PAD);
+    if(pop)pop.cancel();
+    pop=target.animate([
+      {transform:`translate(${curX}px,${curY}px) scale(.35)`,opacity:0},
+      {transform:`translate(${curX}px,${curY}px) scale(1)`,opacity:1}
+    ],{duration:110,easing:'cubic-bezier(.2,.9,.3,1.25)',fill:'forwards'});
+  }
+
+  function plus(x,y){
+    const p=document.createElement('div');
+    p.className='plus';p.textContent='+1';
+    p.style.left=x+'px';p.style.top=y+'px';
+    arena.appendChild(p);
+    setTimeout(()=>p.remove(),560);
+  }
+
+  function tick(ts){
+    if(!running)return;
+    if(!last)last=ts;
+    left=Math.max(0,left-(ts-last)/1000);
+    last=ts;
+    timeEl.textContent=Math.ceil(left);
+    barFill.style.width=(left/DURATION*100)+'%';
+    if(left<=0)return finish();
+    raf=requestAnimationFrame(tick);
+  }
+
+  function start(){
+    score=0;left=DURATION;last=0;running=true;
+    scoreEl.textContent='0';timeEl.textContent=DURATION;
+    finalMsg.textContent='';
+    overlay.classList.add('hide');
+    place();
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(tick);
+  }
+
+  function finish(){
+    running=false;
+    cancelAnimationFrame(raf);
+    if(pop)pop.cancel();
+    target.style.opacity='0';
+    if(score>best){
+      best=score;
+      localStorage.setItem(KEY,String(best));
+      bestEl.textContent=best;
+      finalMsg.textContent='🎯 رقم قياسي جديد! '+score;
+    }else{
+      finalMsg.textContent='نتيجتك: '+score+'  |  الأفضل: '+best;
+    }
+    btn.textContent='العب مجدداً';
+    overlay.classList.remove('hide');
+  }
+
+  function near(clientX,clientY){
+    const r=arena.getBoundingClientRect();
+    return Math.hypot((clientX-r.left)-(curX+SIZE/2),(clientY-r.top)-(curY+SIZE/2))<=SIZE/2+18;
+  }
+
+  arena.addEventListener('pointerdown',e=>{
+    if(!running)return;
+    e.preventDefault();
+    dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';
+    dot.classList.add('show');
+    if(near(e.clientX,e.clientY)){
+      score++;
+      scoreEl.textContent=score;
+      const r=arena.getBoundingClientRect();
+      plus(e.clientX-r.left,e.clientY-r.top-18);
+      place();
+    }
+  });
+
+  arena.addEventListener('pointermove',e=>{
+    if(!running)return;
+    dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';
+    target.style.filter=near(e.clientX,e.clientY)?'brightness(1.28)':'';
+  });
+
+  function release(){
+    dot.classList.remove('show');
+    target.style.filter='';
+  }
+  arena.addEventListener('pointerup',release);
+  arena.addEventListener('pointercancel',release);
+  window.addEventListener('blur',release);
+
+  btn.addEventListener('click',start);
+})();
+</script>
+<!--pill--><div id="__navPill" data-share-url="https://mzmmzm8021-beep.github.io/studio-games/p/games_gen_game_mya1grut_html.html" data-share-title="ردّ الفعل"><a id="__homeBtn" href="../index.html" aria-label="كل الألعاب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></a><button id="__shareBtn" type="button" aria-label="شارك اللعبة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4"/><path d="M8.4 13.2 15.6 17.6"/></svg><span id="__shareLbl">شارك</span></button></div><!--/pill--></body>
+</html>

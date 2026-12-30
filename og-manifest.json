@@ -148,5 +148,11 @@
   "title": "كلمات عربية",
   "slug": "words_html",
   "key": "tpl-words"
+ },
+ {
+  "file": "games/gen-game-mya1grut.html",
+  "title": "ردّ الفعل",
+  "slug": "games_gen_game_mya1grut_html",
+  "key": "games/gen-game-mya1grut.html"
  }
 ]
