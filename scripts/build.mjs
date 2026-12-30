@@ -888,7 +888,7 @@ try {
   if (h.indexOf(a) >= 0) { h = h.replace(a, b); }
   // التلميح يتخفي طول ما شاشة البداية ظاهرة — مش نص ورا العربية
   if (h.indexOf('__hintGate') < 0 && h.indexOf('</body>') >= 0) {
-    h = h.replace('</body>', '<script>/*__hintGate*/(function(){var o=document.getElementById("over"),t=document.getElementById("hint");if(!o||!t)return;function s(){var hid=o.classList.contains("hide")||getComputedStyle(o).display==="none";t.style.visibility=hid?"visible":"hidden";}new MutationObserver(s).observe(o,{attributes:true,attributeFilter:["class","style"]});s();})();</script>\n</body>');
+    h = h.replace('</body>', '<script>/*__hintGate*/(function(){var o=document.getElementById("start"),t=document.getElementById("hint");if(!o||!t)return;function s(){var hid=o.classList.contains("hide")||getComputedStyle(o).display==="none";t.style.visibility=hid?"visible":"hidden";}new MutationObserver(s).observe(o,{attributes:true,attributeFilter:["class","style"]});s();})();</script>\n</body>');
   }
   await writeFile('race.html', h); console.log('race hint moved up + gate');
 } catch (e) { console.log('race hint skip', e.message); }
