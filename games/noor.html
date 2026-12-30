@@ -251,7 +251,7 @@ function end(){
   S.run=false;
   if(S.done>S.best){ S.best=S.done; try{localStorage.setItem('noor_best',String(S.best));}catch(e){} }
   over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+S.done+'</div>'+
-    '<p>فوانيس نوّرتها · أحسن: '+S.best+'</p><button id="btn">تاني</button>';
+    '<p>فوانيس نوّرتها · أحسن: '+S.best+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }

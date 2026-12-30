@@ -86,7 +86,7 @@ function end(caught){
   if(S.lvl-1>S.best){ S.best=S.lvl-1; try{localStorage.setItem('hams_best',String(S.best));}catch(e){} }
   over.innerHTML='<h1>'+(caught?'سمعك':'خلصت المستويات')+'</h1>'+
     '<div class="big">'+(S.lvl-1)+'</div>'+
-    '<p>مستويات عديتها · أحسن: '+S.best+'</p><button id="btn">تاني</button>';
+    '<p>مستويات عديتها · أحسن: '+S.best+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }

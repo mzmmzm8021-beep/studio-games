@@ -86,7 +86,7 @@ function snap(){
   S.run=false; S.snapped=1; S.flash=1;
   save();
   over.innerHTML='<h1>الوتر قطع</h1><div class="big">'+Math.floor(S.score)+'</div>'+
-    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">تاني</button>';
+    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
@@ -94,7 +94,7 @@ function finish(){
   S.run=false;
   save();
   over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+Math.floor(S.score)+'</div>'+
-    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">تاني</button>';
+    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
