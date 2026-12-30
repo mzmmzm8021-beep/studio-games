@@ -288,6 +288,8 @@ function loop(ts){
   if(dt>0.05) dt=0.05;
   update(dt);
   render();
+  window.__qaT=(window.__qaT||0)+1;
+  if(window.__qaT%5===0){ var q=document.getElementById('__qa'); if(!q){ q=document.createElement('div'); q.id='__qa'; q.style.display='none'; document.body.appendChild(q); } q.setAttribute('data-s', JSON.stringify({state:state,pos:Math.round(position),px:Math.round(playerX*100)/100,speed:Math.round(speed),elapsed:Math.round(elapsed*10)/10,best:Math.round(best*10)/10,cars:cars.length})); }
   requestAnimationFrame(loop);
 }
 
