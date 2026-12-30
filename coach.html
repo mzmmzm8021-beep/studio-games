@@ -170,7 +170,7 @@ function applyForm(){
   }
   var names={'433':'4-3-3','4231':'4-2-3-1','352':'3-5-2'};
   var f=document.getElementById('foot');
-  if(f) f.textContent='تشكيلة '+(names[form]||form)+' · الماتش شغال';
+  if(f) f.innerHTML='تشكيلة <span dir="ltr">'+(names[form]||form)+'</span> · الماتش شغال';
 }
 
 function frect(){

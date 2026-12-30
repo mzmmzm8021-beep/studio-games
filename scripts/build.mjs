@@ -138,6 +138,10 @@ try {
     const fm = "var names={'433':'٤-٣-٣','4231':'٤-٢-٣-١','352':'٣-٥-٢'}";
     const fmNew = "var names={'433':'4-3-3','4231':'4-2-3-1','352':'3-5-2'}";
     if (h.indexOf(fm) >= 0) { h = h.replace(fm, fmNew); ch = true; }
+    // الأرقام الغربية جوه نص عربي بتتقلب في العرض (4-3-3 ظهرت 3-3-4) — لازم dir=ltr
+    const fo = "if(f) f.textContent='تشكيلة '+(names[form]||form)+' · الماتش شغال';";
+    const fn = "if(f) f.innerHTML='تشكيلة <span dir=\"ltr\">'+(names[form]||form)+'</span> · الماتش شغال';";
+    if (h.indexOf(fo) >= 0) { h = h.replace(fo, fn); ch = true; }
     const lv = "var e=document.getElementById('lvTag'); if(e) e.textContent='مستوى '+level;";
     if (h.indexOf(lv) >= 0) { h = h.replace(lv, "var e=document.getElementById('lvTag'); if(e) e.innerHTML='مستوى <span data-keep-digits>'+level+'</span>';"); ch = true; }
     if (h.indexOf('id="clock">') >= 0) { h = h.replace('id="clock">', 'id="clock" data-keep-digits>'); ch = true; }
