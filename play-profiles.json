@@ -6,7 +6,8 @@
   "minScore": 0,
   "proven": true,
   "note": "شاشة النهاية بتظهر (العميل زهق) بس المشغّل ماخدمش عميل: محتاج مجموعة عملات بتكوّن الباقي بالظبط — السير بيدي ٥ عملات في اللحظة، والتكوين الدقيق مش دايمًا متاح.",
-  "coverage": "auto"
+  "coverage": "auto",
+  "endVerified": true
  },
  "coach.html": {
   "kind": "match",
@@ -33,7 +34,8 @@
   "minScore": 1,
   "proven": false,
   "note": "الدورة بتخلص صح: شاشة النهاية «خلصت · سرقات ٠ · تاني» ظهرت بضغطات حقيقية وصفر خطأ كونسول — بس المشغّل مابيسرقش لأن مكان الحارس مش مكشوف في __q.S (px/py بس). محتاج مشغّل يوجّه على الكيس.",
-  "coverage": "none"
+  "coverage": "none",
+  "endVerified": true
  },
  "games/baqi.html": {
   "kind": "coins-buttons",
@@ -42,7 +44,8 @@
   "minScore": 1,
   "proven": true,
   "note": "دورة كاملة بفوز: ٦ عملاء (الهدف ٦) بضغطات حقيقية → «خلصت المستوى» + «تاني»/«المستويات»، صفر خطأ كونسول. اتصلح فيها عيبين: #over المخفي وزراير النهاية.",
-  "coverage": "auto"
+  "coverage": "auto",
+  "endVerified": true
  },
  "speed.html": {
   "kind": "audited",
