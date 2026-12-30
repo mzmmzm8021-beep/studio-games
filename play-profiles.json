@@ -126,10 +126,14 @@
  },
  "race.html": {
   "kind": "drive",
-  "endVerified": false,
-  "coverage": "manual",
-  "proven": false,
-  "note": "يدوي: الوقت بيعدّ طالع، الدورة بتخلص لما توصل أو تخبط — محتاج سواقة"
+  "endVerified": true,
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة ٣٠ ديسمبر ٩:٠٥ (سهل): مسافة ٢٠٠٠٣١/٢٠٠٠٠٠ بسحب حقيقي بعيد عن العربيات → «وصلت · ٣٢.٥ ث · أحسن وقت جديد · العب تاني» · صفر أخطاء · ٣٩٠px",
+  "start": "#playBtn",
+  "end": "العب تاني",
+  "minScore": 1,
+  "criterion": "تعدية خط النهاية (٢٠٠٠٠٠ وحدة) بشاشة «وصلت»"
  },
  "memory.html": {
   "kind": "pairs",
