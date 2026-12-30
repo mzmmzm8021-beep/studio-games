@@ -177,10 +177,14 @@
  },
  "games/noor.html": {
   "kind": "drag-chase",
-  "endVerified": false,
-  "coverage": "manual",
-  "proven": false,
-  "note": "يدوي: النور بيهرب من الصباع — محتاج تحويشه على ٣ فوانيس بعين بشرية"
+  "endVerified": true,
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة ٣٠ ديسمبر ٨:٣٢: زقّيت النور في ٣ فوانيس → المستوى ١ خلص وبدأ ٢ · «خلص الوقت · ٤ · فوانيس نوّرتها · أحسن: ١ · العب تاني» · ساعة الهيدر «—» · صفر أخطاء · ٣٩٠px",
+  "start": "#btn",
+  "end": "العب تاني",
+  "minScore": 1,
+  "criterion": "فانوس واحد على الأقل يتنوّر بزقّ النور (مش لمسه)"
  },
  "games/star-catch.html": {
   "kind": "pointer-move",
