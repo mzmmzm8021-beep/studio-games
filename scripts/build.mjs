@@ -342,7 +342,7 @@ const rowsHtml = scored.map((g, i) => {
   return '<tr><td><a href="./' + g.file + '">' + g.title + '</a><div class="k">' + g.kind + '</div><div class="k"><b class="' + coverOf(g.file).cls + '">' + coverOf(g.file).txt + '</b></div></td>' +
     '<td class="sc ' + (g.score >= 90 ? 'good' : (g.score >= 70 ? 'mid' : 'bad')) + '">' + arNum(g.score) + '</td>' +
     '<td class="sc2">' + (mgrScore(g.key) != null ? arNum(mgrScore(g.key)) : '—') + '</td>' +
-    '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'كامل') + '</td>' +
+    '<td class="k">' + (weak.length ? 'ناقص: ' + weak.join(' · ') : 'مفيش') + '</td>' +
     '</tr>';
 }).join('\n');
 const quality = `<!doctype html>
