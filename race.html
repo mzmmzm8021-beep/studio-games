@@ -254,7 +254,7 @@ function update(dt){
   if(speed>maxSpeed) speed=maxSpeed;
 
   var seg=segments[Math.floor(position/segLen)%segments.length];
-  playerX-=seg.curve*(speed/maxSpeed)*dt*0.42;
+  playerX-=seg.curve*(speed/maxSpeed)*dt*0.42; playerX-=playerX*0.8*dt; /*__centerPull*/
   lean+= ((playerX*1.0)-lean)*Math.min(1,dt*8);
 
   if(Math.abs(playerX)>1){

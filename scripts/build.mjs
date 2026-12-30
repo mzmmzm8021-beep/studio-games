@@ -737,6 +737,11 @@ for (const route of ['rank', 'account', 'write']) {
     let h = await readFile('race.html', 'utf8');
     const b = h;
     h = h.replace("'وصلت 🏁'", "'وصلت'").replace("'خبطة 💥'", "'خبطة'");
+    const drift = 'playerX-=seg.curve*(speed/maxSpeed)*dt*0.42;';
+    if (h.indexOf('__centerPull') < 0 && h.indexOf(drift) >= 0) {
+      h = h.replace(drift, drift + ' playerX-=playerX*0.8*dt; /*__centerPull*/');
+      console.log('race center pull');
+    }
     if (h !== b) { await writeFile('race.html', h); console.log('race emoji removed'); }
   }
   const targets = ['coach.html', 'race.html', 'games/qofl.html'];
