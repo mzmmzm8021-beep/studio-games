@@ -9,20 +9,20 @@
 <meta property="og:title" content="المحقق — ذاكرة الشاهد"><meta property="og:description" content="العب المحقق — ذاكرة الشاهد على طول من غير تحميل."><meta property="og:image" content="https://mzmmzm8021-beep.github.io/studio-games/og/games_mohtaqeq_html.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html"><link rel="canonical" href="https://mzmmzm8021-beep.github.io/studio-games/games/mohtaqeq.html"><!--sa--><link rel="stylesheet" href="../assets/studio.css?v=100afa01"><script src="../assets/studio.js?v=fdd8e4fb" data-numfmt></script><!--/sa--></head>
 <body>
 <div id="hud">
-  <span>ذاكرة الشاهد: <b id="memTxt">١٠٠٪</b></span>
-  <span>سؤال: <b id="qno">١</b>/١٢</span>
+  <span>ذاكرة الشاهد: <b id="memTxt">100٪</b></span>
+  <span>سؤال: <b id="qno">1</b>/12</span>
   <span>أحسن: <b id="best">—</b></span>
 </div>
 <div id="barWrap"><div id="bar"></div></div>
 
 <div id="scene">
-  <h1>غرفة ٣٠٦ — سليم عبد الرحمن</h1>
-  <p>الراجل لقيته مرمية أرضًا الساعة ١١:٤٠ بالليل. مفيش كسر في الباب، ومفيش حاجة اتقلبت. إنت عندك دقايق قليلة تسأله قبل ما ذاكرته تسيبك.</p>
+  <h1>غرفة 306 — سليم عبد الرحمن</h1>
+  <p>الراجل لقيته مرمية أرضًا الساعة 11:40 بالليل. مفيش كسر في الباب، ومفيش حاجة اتقلبت. إنت عندك دقايق قليلة تسأله قبل ما ذاكرته تسيبك.</p>
   <div id="facts">
     <div class="fact" data-min="88">لون المعطف: <b>أحمر</b></div>
     <div class="fact" data-min="72">الصوت اللي سمعه: <b>موسيقى</b></div>
     <div class="fact" data-min="56">اللي كان معاه: <b>نبيل</b></div>
-    <div class="fact" data-min="40">الوقت: <b>١١:٤٠</b></div>
+    <div class="fact" data-min="40">الوقت: <b>11:40</b></div>
     <div class="fact" data-min="24">الناقص: <b>ساعة الإيد</b></div>
   </div>
 </div>
@@ -36,7 +36,7 @@
 <div id="intro">
   <h1>المحقق</h1>
   <p>ذاكرة الشاهد هي كل حاجة عندك. كل سؤال بياخد منها، والسؤال الغلط بياخد أكتر — وكل ما تقل، تفصيلة بتضيع من قدامك للأبد.</p>
-  <p>١٢ سؤال · ٣ مشتبهين · إدانة واحدة. لو ذاكرته خلصت قبل ما تسأل، القضية بتتقفل بلا إدانة.</p>
+  <p>12 سؤال · 3 مشتبهين · إدانة واحدة. لو ذاكرته خلصت قبل ما تسأل، القضية بتتقفل بلا إدانة.</p>
   <button id="startBtn">ابدأ التحقيق</button>
 </div>
 
@@ -54,7 +54,7 @@
 (function(){
 var QS = [
 {q:'سألته: مين كان آخر واحد قعد معاك؟', o:['نبيل، أخويا','البواب فتحي','محدش، كنت لوحدي'], a:0, f:'نبيل كان آخر واحد قعد معاه — ده اللي ذاكرته لسه ماسكاه.'},
-{q:'الساعة كام لما حسّ إن في حاجة غلط؟', o:['١١:٤٠','١٢:١٠','مش فاكر'], a:0, f:'١١:٤٠ — نفس وقت ما البواب لقاه.'},
+{q:'الساعة كام لما حسّ إن في حاجة غلط؟', o:['11:40','12:10','مش فاكر'], a:0, f:'11:40 — نفس وقت ما البواب لقاه.'},
 {q:'إيه اللي كان لابسه؟', o:['معطف أحمر','جاكت أسود','قميص أبيض'], a:0, f:'المعطف الأحمر هو اللي خلّى البواب يشوفه من آخر السيب.'},
 {q:'سمعت إيه قبل ما تحس بالضربة؟', o:['موسيقى عالية','صوت خناقة','باب بيتقفل'], a:0, f:'موسيقى عالية — اللي غطّت على أي صوت تاني.'},
 {q:'كان في إيده حاجة؟', o:['ساعة الإيد','كوباية شاي','مفاتيح'], a:0, f:'كانت في إيده ساعة الإيد — ومحدش لقاها بعد كده.'},
@@ -63,7 +63,7 @@ var QS = [
 {q:'حد من الجيران سمع حاجة؟', o:['هدى سمعت خطوتين','محدش سمع','سمعوا خناقة'], a:0, f:'هدى سمعت خطوتين، واحدة منهم بتجري.'},
 {q:'الفلوس كانت في مكانها؟', o:['أيوه، مفيش حاجة اتاخدت','لأ، الدرج مفتوح','مش متأكد'], a:0, f:'الفلوس في مكانها — اللي جه كان عايز حاجة واحدة بس.'},
 {q:'اللي جه كان بيلبس إيه في إيده؟', o:['ساعة غالية','مفيش حاجة','قفاز'], a:0, f:'مفيش حاجة في إيده — عشان كده مفيش أثر على الباب.'},
-{q:'سألته: كان في حد بينتظرك بره؟', o:['أيوه، عربية واقفة','محدش','مش فاكر'], a:0, f:'عربية واقفة تحت — ومحدش شافها تتحرك بعد ١١:٤٠.'},
+{q:'سألته: كان في حد بينتظرك بره؟', o:['أيوه، عربية واقفة','محدش','مش فاكر'], a:0, f:'عربية واقفة تحت — ومحدش شافها تتحرك بعد 11:40.'},
 {q:'آخر حاجة قالها قبل ما يسكت؟', o:['«الساعة… نبيل»','«ساعدوني»','«مش هو»'], a:0, f:'آخر كلمة: «الساعة… نبيل».'}
 ];
 var MEM_MAX = 100, MEM_RIGHT = 6, MEM_WRONG = 15, TOTAL = QS.length;
@@ -91,7 +91,7 @@ q.order = order;
 q.ansAt = order.indexOf(q.a);
 });
 var facts = [].slice.call(document.querySelectorAll('#facts .fact'));
-var ar = function(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+var ar = function(v){ return String(v).replace(/[0-9]/g, function(d){ return '0123456789'[+d]; }); };
 var best = 0;
 try { best = parseInt(localStorage.getItem('det_best') || '0', 10) || 0; } catch(e){ best = 0; }
 function paintHud(){

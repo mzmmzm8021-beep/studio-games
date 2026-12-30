@@ -140,7 +140,7 @@ function newCustomer(){
   if(!paid) paid=20000;
   if(lv>=2 && !S.daily && Math.random()<0.4 && paid>=10000){ paid=paid+5000; }  // دفع مختلط
   S.price=price; S.paid=paid; S.total=0; S.items=[]; S.needNotes=(lv>=3)?minNotes(paid-price):0;
-  elClbl.textContent=(S.daily&&S.served===0)?'عميل النهاردة (×٢)':(items.length>1?'الفاتورة ('+items.length+' أصناف)':'الفاتورة');
+  elClbl.textContent=(S.daily&&S.served===0)?'عميل النهاردة (×2)':(items.length>1?'الفاتورة ('+items.length+' أصناف)':'الفاتورة');
   elItems.innerHTML=items.length>1?items.map(function(v){return '<div>'+fmt(v)+'</div>';}).join(''):'';
   elP.textContent=fmt(price); elPaid.textContent=fmt(paid);
   render();
@@ -212,7 +212,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
   clr.addEventListener('click',function(){ if(!S.running) return; S.items=[]; S.total=0; F.render(); });
 
   var GOAL={1:6,2:5,3:4};
-  var NAME={1:'مستوى ١ — فاتورة واحدة',2:'مستوى ٢ — صنفين ودفع مختلط',3:'مستوى ٣ — فكة بأقل ورق'};
+  var NAME={1:'مستوى 1 — فاتورة واحدة',2:'مستوى 2 — صنفين ودفع مختلط',3:'مستوى 3 — فكة بأقل ورق'};
   var elLevels=document.getElementById('levels'), elGoal=document.getElementById('goalTxt'),
       menuBox=document.getElementById('menuBox'), endBox=document.getElementById('endBox');
 
@@ -232,7 +232,7 @@ window.__fakka={S:S,DEN:DEN,CLS:CLS,LBL:LBL,elT:elT,elS:elS,elB:elB,elTill:elTil
     }
     var d=document.createElement('button');
     d.id='daily';
-    d.textContent=dailyDone()?'عميل النهاردة ✓ (اتعمل)':'عميل النهاردة (مكافأة ×٢)';
+    d.textContent=dailyDone()?'عميل النهاردة ✓ (اتعمل)':'عميل النهاردة (مكافأة ×2)';
     d.disabled=dailyDone();
     elLevels.appendChild(d);
     elGoal.textContent='أعلى مستوى: '+S.maxLv+' · أحسن نتيجة: '+S.best;

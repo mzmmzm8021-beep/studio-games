@@ -38,7 +38,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
 
 <div id="ov">
   <h1>ظلّي</h1>
-  <p>إنت الشرارة الخضرا. <b style="color:#ff6b4a">الظل الأحمر</b> هو نفس المكان اللي كنت فيه قبل ٣ ثواني.<br>
+  <p>إنت الشرارة الخضرا. <b style="color:#ff6b4a">الظل الأحمر</b> هو نفس المكان اللي كنت فيه قبل 3 ثواني.<br>
   لو لمسته، خلصت — يعني كل حركة بتعملها بترجع تهددك بعد شوية.<br>
   لمّ النقط الصفرا وفضل متحرك.</p>
   <button id="startBtn">ابدأ</button>
@@ -181,7 +181,7 @@ function draw(){
   g.beginPath(); g.lineWidth=1; g.strokeStyle='rgba(120,160,220,.12)';
   g.arc(S.arena.cx,S.arena.cy,S.arena.r*0.6,0,6.283); g.stroke();
 
-  // مسار الظل (آخر ٣ ثواني)
+  // مسار الظل (آخر 3 ثواني)
   if(S.hist.length>2){
     g.beginPath();
     g.moveTo(S.hist[0].x,S.hist[0].y);

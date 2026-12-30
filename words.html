@@ -34,7 +34,7 @@ button.ghost{background:#16263c;color:#cfe0f2}
   <div class="hud" id="hud"><span>كلمة <b id="qn">1</b>/8</span><span>صح: <b id="sc">0</b></span><span>أحسن: <b id="bs">—</b></span></div>
   <div class="hint" id="hint"></div>
   <div style="display:flex;gap:8px;justify-content:center;margin:8px 0 0"><button class="ghost" id="tEasy" style="flex:none;min-height:44px;padding:10px 16px;font-size:14px">سهل</button><button class="ghost" id="tHard" style="flex:none;min-height:44px;padding:10px 16px;font-size:14px">صعب</button></div>
-  <button class="ghost" id="hintBtn" style="flex:none;align-self:center;width:auto;height:auto;min-height:44px;margin:8px auto 0;padding:10px 16px;font-size:14px;line-height:1.2">اكشف التلميح (−١ نقطة)</button>
+  <button class="ghost" id="hintBtn" style="flex:none;align-self:center;width:auto;height:auto;min-height:44px;margin:8px auto 0;padding:10px 16px;font-size:14px;line-height:1.2">اكشف التلميح (−1 نقطة)</button>
   <div class="slots" id="slots"></div>
   <div class="pool" id="pool"></div>
   <div class="row">
@@ -117,7 +117,7 @@ function load(){
   hintShown=false;
   elHint.textContent='';
   var hb=document.getElementById('hintBtn');
-  if(hb){ hb.style.display='block'; hb.disabled=false; hb.textContent='اكشف التلميح (−١ نقطة)'; }
+  if(hb){ hb.style.display='block'; hb.disabled=false; hb.textContent='اكشف التلميح (−1 نقطة)'; }
   answer=[];
   letters=shuffle(it.w.split(''));
   if(letters.join('')===it.w && it.w.length>2){ letters=shuffle(letters); }
@@ -198,7 +198,7 @@ document.getElementById('hintBtn').addEventListener('click',function(){
   if(hintShown||locked) return;
   hintShown=true; hintsUsed++;
   elHint.textContent='تلميح: '+WORDS[i].h;
-  var hb=document.getElementById('hintBtn'); hb.disabled=true; hb.textContent='التلميح اتكشف (−١)';
+  var hb=document.getElementById('hintBtn'); hb.disabled=true; hb.textContent='التلميح اتكشف (−1)';
   elSc.textContent=netScore();
 });
 document.getElementById('again').addEventListener('click',function(){

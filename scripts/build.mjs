@@ -40,7 +40,8 @@ try {
 // مفاتيح أحسن نتيجة لكل لعبة متولّدة (زي ما اللعبة نفسها بتكتبها)
 const GEN_BEST = { my5whszl1ilkes: ['fakka_best'], my5vb8e0l1ilx0: ['qareb_best'], my5v6ykg4lqoqr: ['dynamo_best'] };
 // أرقام الدرجات بنفس شكل باقي الموقع (٠-٩) بدل ما تختلط في نفس السطر
-const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+// الأرقام كلها غربية في كل حاجة (قرار محمود 14:48) — مفيش تحويل لأرقام عربية
+const arNum = (n) => String(n);
 const mgrScore = (k) => (SCORES[k] != null ? SCORES[k] : null);
 
 const slug = (f) => String(f).replace(/[^a-zA-Z0-9]/g, '_');
@@ -139,6 +140,18 @@ try {
     const fmNew = "var names={'433':'4-3-3','4231':'4-2-3-1','352':'3-5-2'}";
     if (h.indexOf(fm) >= 0) { h = h.replace(fm, fmNew); ch = true; }
     // الأرقام الغربية جوه نص عربي بتتقلب في العرض (4-3-3 ظهرت 3-3-4) — لازم dir=ltr
+    const fb = '<button class="fb" data-f="433">\u0664-\u0663-\u0663</button>';
+    const fbN = '<button class="fb" data-f="433"><span dir="ltr">4-3-3</span></button>';
+    if (h.indexOf(fb) >= 0) { h = h.replace(fb, fbN); ch = true; }
+    const fb2 = '<button class="fb" data-f="4231">\u0664-\u0662-\u0663-\u0661</button>';
+    const fb2N = '<button class="fb" data-f="4231"><span dir="ltr">4-2-3-1</span></button>';
+    if (h.indexOf(fb2) >= 0) { h = h.replace(fb2, fb2N); ch = true; }
+    const fb3 = '<button class="fb" data-f="352">\u0663-\u0665-\u0662</button>';
+    const fb3N = '<button class="fb" data-f="352"><span dir="ltr">3-5-2</span></button>';
+    if (h.indexOf(fb3) >= 0) { h = h.replace(fb3, fb3N); ch = true; }
+    const fs = '<div id="foot">تشكيلة \u0664-\u0663-\u0663 · الماتش شغال</div>';
+    const fsN = '<div id="foot">تشكيلة <span dir="ltr">4-3-3</span> · الماتش شغال</div>';
+    if (h.indexOf(fs) >= 0) { h = h.replace(fs, fsN); ch = true; }
     const fo = "if(f) f.textContent='تشكيلة '+(names[form]||form)+' · الماتش شغال';";
     const fn = "if(f) f.innerHTML='تشكيلة <span dir=\"ltr\">'+(names[form]||form)+'</span> · الماتش شغال';";
     if (h.indexOf(fo) >= 0) { h = h.replace(fo, fn); ch = true; }
@@ -855,6 +868,8 @@ for (const f of htmlFiles) {
   const css = html.indexOf('__navPill') >= 0 ? '<link rel="stylesheet" href="' + P + 'assets/studio.css' + ASSET_V.css + '">' : '';
   const block = '<!--sa-->' + css + '<script src="' + P + 'assets/studio.js' + ASSET_V.js + '" data-numfmt></script><!--/sa-->';
   if (html.indexOf('</head>') >= 0) html = html.replace('</head>', block + '</head>');
+  // أي رقم عربي-هندي (٠-٩) في أي صفحة يتحوّل لغربي — نفس قاعدة الشاشات، مفيش استايلين
+  html = html.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
   if (html !== before) { await fsp.writeFile(f, html); numInjected++; }
 }
 console.log('shared assets', numInjected, 'of', htmlFiles.length);

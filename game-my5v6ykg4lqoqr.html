@@ -113,7 +113,7 @@ function reset(){
 function nextPitAt0(){ return 700; }
 function gapNow(){ var secs=Math.max(3.6, 6.0 - dist*0.006) + Math.random()*0.9; return Math.max(320, speed*secs); }
 function update(dt,now){
-  // قوة الدوران من آخر ٠٫٧ ثانية
+  // قوة الدوران من آخر 0٫7 ثانية
   while(spinHist.length && now-spinHist[0].t>700) spinHist.shift();
   var sum=0; for(var i=0;i<spinHist.length;i++) sum+=spinHist[i].a;
   var turns=sum/(2*Math.PI*0.7); turnsPerSec=turns;
@@ -143,7 +143,7 @@ function update(dt,now){
     p.y += speed*dt;
     if(p.safe>0) p.safe-=dt;
     if(!p.passed && p.y+HALF > H*BIKE_Y && p.y-HALF < H*BIKE_Y){
-      if(speed>SAFE || slowT<0.6){ die(speed>SAFE?'لسه سريع عند الحفرة':'فرملت متأخر — محتاج ٠٫٦ ثانية هادي قبلها'); return; }
+      if(speed>SAFE || slowT<0.6){ die(speed>SAFE?'لسه سريع عند الحفرة':'فرملت متأخر — محتاج 0٫6 ثانية هادي قبلها'); return; }
       p.passed=true; p.safe=0.5; flash=1; safeCount++;
       var bonus=Math.max(0,Math.round((speed-(SAFE-60))/6));   // الحد الأدنى للمكافأة مشتق من SAFE
       if(bonus>0){ dist+=bonus; bonusTxt=bonus; bonusAt=1; }

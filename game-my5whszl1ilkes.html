@@ -81,7 +81,7 @@ button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0
   <h1>الفكة</h1>
   <p>العميل دفع ورقة كبيرة، وإنت تحسب <b style="color:#2ee6a8">الباقي بنفسك</b> وتلمّه من السير.<br>
   دوس على العملة تاخدها، ودوس عليها في الطبق ترجّعها.<br>
-  لما تتأكد إن المجموع = الباقي، اضغط <b style="color:#ffd166">سلّم</b>. التسليم الغلط بيكلّفك ٣ ثواني.</p>
+  لما تتأكد إن المجموع = الباقي، اضغط <b style="color:#ffd166">سلّم</b>. التسليم الغلط بيكلّفك 3 ثواني.</p>
   <button id="startBtn">ابدأ</button>
 </div>
 
@@ -247,7 +247,7 @@ function die(){
   showLvl();
   if(S.daily){ try{ localStorage.setItem('fakka_daily',todayKey()); S.dailyUsed=true; }catch(e){} }
   elFinal.textContent=(S.served?String(S.served):'ولا واحد');
-  elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×٢)':'');
+  elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×2)':'');
   overEl.classList.remove('hide');
   beep(90,0.35,'sawtooth',0.07);
 }
@@ -258,7 +258,7 @@ function start(){
   S.coins=[];
   elServed.textContent='ولا واحد';
   showLvl();
-  var hb=document.getElementById('hint'); if(hb && S.daily) hb.textContent='عميل النهاردة — مكافأة ×٢ على أول جولة';
+  var hb=document.getElementById('hint'); if(hb && S.daily) hb.textContent='عميل النهاردة — مكافأة ×2 على أول جولة';
   overEl.classList.add('hide');
   hintEl.style.opacity='1';
   setTimeout(function(){ hintEl.style.opacity='0'; },4000);
