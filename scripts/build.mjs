@@ -70,6 +70,7 @@ for (const [t] of TYPES) {
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     // زرار شاشة النهاية «ابدأ» مابيوصّفش إن دي إعادة لعب
     fixed = fixed.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
+    fixed = fixed.replace(/(<button id="again"[^>]*>)\s*تاني\s*(<\/button>)/, '$1العب تاني$2');
     // شاشة النهاية: رسالة «أحسن» واحدة بس، ووحدات موحّدة، وصفر بدري تتحول لكلام
     if (t === 'memory') {
       fixed = fixed.replace("extra=' · أحسن زمن جديد ⏱';", "extra='';");
@@ -150,6 +151,13 @@ for (const g of generated) {
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
     // شاشة النهاية كانت شبه شفافة فالعملات بتعدي من ورا النص
     patchedFix = patched.replace('background:rgba(6,10,18,.94)', 'background:#0a0f18');
+    // الصفر العربي «٠» بيتقري كأنه فراغ — العدادات بتكتب «ولا واحد»
+    patchedFix = patchedFix.replace('elServed.textContent=String(S.served);', "elServed.textContent=(S.served?String(S.served):'ولا واحد');");
+    patchedFix = patchedFix.replace('elFinal.textContent=String(S.served);', "elFinal.textContent=(S.served?String(S.served):'ولا واحد');");
+    patchedFix = patchedFix.replace("elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');", "elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×٢)':'');");
+    // رقم النتيجة في شاشة النهاية يبقى كبير زي باقي اللعب
+    if (patchedFix.indexOf('#final{') < 0) patchedFix = patchedFix.replace('h1{margin:0;font-size:30px}', 'h1{margin:0;font-size:30px}\n#final{font-size:46px;font-weight:900;color:#2ee6a8;line-height:1.1}');
+
     await writeFile('game-' + g.id + '.html', typeof patchedFix === 'string' ? patchedFix : patched);
     okGenerated.push(g);
     console.log('game', g.id, patched.length);

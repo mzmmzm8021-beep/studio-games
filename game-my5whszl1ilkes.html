@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0f18;color:#e9f0fb;
   gap:12px;padding:26px;text-align:center;background:#0a0f18}
 #intro.hide,#over.hide{display:none}
 h1{margin:0;font-size:30px}
+#final{font-size:46px;font-weight:900;color:#2ee6a8;line-height:1.1}
 p{margin:0;font-size:15px;line-height:1.9;color:#a9bcd8;max-width:330px}
 button{font-family:inherit;font-size:18px;font-weight:800;color:#04121a;border:0;padding:14px 44px;
   border-radius:16px;background:linear-gradient(180deg,#4ff0c0,#19c99a);box-shadow:0 10px 26px rgba(25,201,154,.3)}
@@ -220,7 +221,7 @@ function serve(){
   S.time=Math.min(30,S.time+5);
   S.level=S.served;
   if(S.served%4===0) S.speed*=1.14;
-  elServed.textContent=String(S.served);
+  elServed.textContent=(S.served?String(S.served):'ولا واحد');
   beep(880,0.1,'triangle',0.05);
   S.flash=0.35;
   newCustomer();
@@ -245,8 +246,8 @@ function die(){
   if(lv>S.maxLv){ S.maxLv=lv; try{localStorage.setItem('fakka_maxlv',String(S.maxLv));}catch(e){} }
   showLvl();
   if(S.daily){ try{ localStorage.setItem('fakka_daily',todayKey()); S.dailyUsed=true; }catch(e){} }
-  elFinal.textContent=String(S.served);
-  elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');
+  elFinal.textContent=(S.served?String(S.served):'ولا واحد');
+  elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×٢)':'');
   overEl.classList.remove('hide');
   beep(90,0.35,'sawtooth',0.07);
 }
