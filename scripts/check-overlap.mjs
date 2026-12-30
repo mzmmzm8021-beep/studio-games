@@ -40,6 +40,9 @@ function probe() {
     return r.width > vw * 0.7 && r.height > vh * 0.55 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
   };
   const els = [...document.querySelectorAll('body *')].filter(visible);
+  // طبقة معتمة بتغطي أغلب الشاشة = اللي تحتها مش ظاهر أصلاً، فالتقاطع تحتها مش عيب
+  const covers = els.filter((e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); const bg = cs.backgroundColor; const m = bg.match(/rgba?\(([^)]+)\)/); const op = m ? (m[1].split(',').length < 4 ? 1 : parseFloat(m[1].split(',')[3])) : 0; return r.width > vw * 0.6 && r.height > vh * 0.5 && op >= 0.6; });
+  const coveredBy = (ra, rb) => covers.some((c) => { if (c === ra.el || c === rb.el) return false; const rc = c.getBoundingClientRect(); const hit = (r) => Math.min(rc.right, r.right) > Math.max(rc.left, r.left) && Math.min(rc.bottom, r.bottom) > Math.max(rc.top, r.top); return hit(ra.r) && hit(rb.r); });
   const out = { overlaps: [], clips: [] };
 
   // العنصر «خارج التدفق» لو هو أو أي أب ليه position fixed/absolute — ده اللي بيقع فوق غيره فعلاً
@@ -67,7 +70,7 @@ function probe() {
       const rb = b.getBoundingClientRect();
       const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
       const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-      if (w > 4 && h > 4) out.overlaps.push({ a: label(a), b: label(b), area: Math.round(w * h) });
+      if (w > 4 && h > 4 && !coveredBy({ el: a, r: ra }, { el: b, r: rb })) out.overlaps.push({ a: label(a), b: label(b), area: Math.round(w * h) });
     }
   }
   // شريط التنقل (__navPill · __homeBtn · __shareBtn) ممنوع أي نص يقع تحته
@@ -147,7 +150,7 @@ await browser.close();
 server.close();
 
 if (problems.length) {
-  console.log(problems.slice(0, 12).join('\n'));
+  console.log(problems.join('\n'));
   console.log('⛔ البوابة حمراء: تقاطع وقص — ' + problems.length + ' عيب على 390px');
   process.exit(1);
 }

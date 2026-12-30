@@ -892,3 +892,21 @@ try {
   }
   await writeFile('race.html', h); console.log('race hint moved up + gate');
 } catch (e) { console.log('race hint skip', e.message); }
+
+// 1.99 — مساحة آمنة تحت: شريط المشاركة كان مدفون فوق أزرار آخر الصفحة (بوابة التقاطع)
+try {
+  const SAFE = {
+    'coach.html': '#panel{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}',
+    'games/baqi.html': '#till{margin-bottom:calc(56px + env(safe-area-inset-bottom))!important} .tot{transform:translateX(16px)}',
+    'games/ink-color.html': '#opts{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}',
+    'games/star-catch.html': '#tip{bottom:calc(64px + env(safe-area-inset-bottom))!important}',
+  };
+  for (const [f, css] of Object.entries(SAFE)) {
+    let h = await readFile(f, 'utf8');
+    if (h.indexOf('</head>') < 0) continue;
+    h = h.replace(/<style id="__safeBottom">[\s\S]*?<\/style>/g, '');
+    h = h.replace('</head>', '<style id="__safeBottom">' + css + '</style></head>');
+    await writeFile(f, h);
+    console.log('safe bottom', f);
+  }
+} catch (e) { console.log('safe bottom skip', e.message); }
