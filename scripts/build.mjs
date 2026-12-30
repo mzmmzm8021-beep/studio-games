@@ -116,6 +116,14 @@ for (const [t] of TYPES) {
   } catch (e) { console.log('a11y skip', t, e.message); }
 }
 
+// 1.8) سباق: تيسير المستوى الأول — عربيات أقل وانحناء أخف (قرار المدير ٣٠ ديسمبر ٩:١٨)
+try {
+  let h = await readFile('race.html', 'utf8');
+  const a0 = "easy:{max:7200, accel:2500, traffic:6, curve:2.0}";
+  const a1 = "easy:{max:7200, accel:2500, traffic:3, curve:1.3}";
+  if (h.indexOf(a0) >= 0) { h = h.replace(a0, a1); await writeFile('race.html', h); console.log('race easy tuned'); }
+} catch (e) { console.log('race easy skip', e.message); }
+
 // 1.85) كوتش: هوك يفتح شاشة النهاية على طول (شكل الشاشة بس)
 try {
   let h = await readFile('coach.html', 'utf8');
