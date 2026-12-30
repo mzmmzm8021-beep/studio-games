@@ -132,16 +132,16 @@
   "key": "games/mohtaqeq.html"
  },
  {
-  "file": "speed.html",
-  "title": "تحدي السرعة",
-  "slug": "speed_html",
-  "key": "tpl-speed"
- },
- {
   "file": "quiz.html",
   "title": "أسئلة كرة القدم",
   "slug": "quiz_html",
   "key": "tpl-quiz"
+ },
+ {
+  "file": "speed.html",
+  "title": "تحدي السرعة",
+  "slug": "speed_html",
+  "key": "tpl-speed"
  },
  {
   "file": "words.html",

@@ -68,6 +68,8 @@ for (const [t] of TYPES) {
     // بنرفعه لفوق الحبّة — الحل في البناء مش تعديل بإيدي على القالب (MISTAKES #35)
     fixed = fixed.replace(/(position:fixed;left:0;right:0;bottom:)calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)/g,
       (m, pre, n) => pre + 'calc(' + Math.max(64, +n) + 'px + env(safe-area-inset-bottom))');
+    // زرار شاشة النهاية «ابدأ» مابيوصّفش إن دي إعادة لعب
+    fixed = fixed.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
     if (fixed !== before) { await writeFile(t + '.html', fixed); console.log('a11y patch', t); }
   // شاشة النهاية: «أحسن نتيجة» مايعديش سقف الجولة (MISTAKES #57)، وجملة النتيجة تبقى قصيرة ومقروءة
   if (t === 'words' || t === 'quiz') {

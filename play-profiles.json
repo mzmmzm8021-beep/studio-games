@@ -50,9 +50,10 @@
  "speed.html": {
   "kind": "audited",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «النتيجة النهائية» ظهرت (٤٤٨٢ مللي) — صفر أخطاء"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة: ١٠٤٨ مللي · أسرع ١٦٧ · متوسط ٢١٠ · محاولات بدري ٠ · «تقييمك: ممتاز» · صفر أخطاء",
+  "criterion": "إكمال الـ٦ جولات بزمن إجمالي مسجّل"
  },
  "quiz.html": {
   "kind": "audited",
@@ -127,16 +128,18 @@
  "memory.html": {
   "kind": "pairs",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «حليتها · ١٦ حركة · ١١ ثانية» — المشغّل بيقرا قيم الكروت من الـDOM ويضغط الأزواج بضغطات حقيقية"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة: ١٦ حركة · ٨ أزواج · ١٩ ثانية — المحرّك بيقرا قيم الكروت من الـDOM فالحل أمثل مش لعب بشري · صفر أخطاء",
+  "criterion": "المستوى كامل في أقل من ٤٠ حركة"
  },
  "puzzle.html": {
   "kind": "slide-puzzle",
   "endVerified": true,
-  "coverage": "none",
-  "proven": false,
-  "note": "شاشة النهاية: «حليتها! المستوى ١ خلص · ١٨ حركة» — BFS بيحسب الحل من الـDOM والضغطات حقيقية"
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة: BFS من حالة اللوح → ٢٤ حركة · «حليتها! المستوى ١ خلص» · صفر أخطاء",
+  "criterion": "حل المستوى الأول في أقل من ٢٥ حركة"
  },
  "words.html": {
   "kind": "letters",
