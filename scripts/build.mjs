@@ -124,6 +124,25 @@ try {
   if (h.indexOf(a0) >= 0) { h = h.replace(a0, a1); await writeFile('race.html', h); console.log('race easy tuned'); }
 } catch (e) { console.log('race easy skip', e.message); }
 
+// 1.82) كوتش: ماتش ٣٠ ثانية + قرار واحد في نص الشوط (قرار المدير ٣٠ ديسمبر ٩:١٨)
+try {
+  let h = await readFile('coach.html', 'utf8');
+  let ch = false;
+  if (h.indexOf("if(t*1.5>=90 && screen==='match')") >= 0) {
+    h = h.replace("if(t*1.5>=90 && screen==='match')", "if(t*1.5>=45 && screen==='match')");
+    ch = true;
+  }
+  if (h.indexOf('__halfTime') < 0) {
+    const a0 = '  t+=dt;';
+    const b0 = "  t+=dt;\n  // __halfTime: قرار واحد في نص الشوط\n  if(screen==='match' && t>=15 && !document.getElementById('orders').getAttribute('data-half')){ document.getElementById('orders').setAttribute('data-half','1'); document.getElementById('orders').classList.remove('hide'); flash('نص الشوط — تقدر تغيّر الخطة'); }";
+    if (h.indexOf(a0) >= 0) { h = h.replace(a0, b0); ch = true; }
+    const a1 = '    order=b.getAttribute(\'data-o\');';
+    const b1 = a1 + "\n    if(document.getElementById('orders').getAttribute('data-half')==='1') document.getElementById('orders').classList.add('hide');";
+    if (h.indexOf(a1) >= 0) { h = h.replace(a1, b1); ch = true; }
+  }
+  if (ch) { await writeFile('coach.html', h); console.log('coach halftime + 30s'); }
+} catch (e) { console.log('coach patch skip', e.message); }
+
 // 1.85) كوتش: هوك يفتح شاشة النهاية على طول (شكل الشاشة بس)
 try {
   let h = await readFile('coach.html', 'utf8');

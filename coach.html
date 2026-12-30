@@ -218,6 +218,8 @@ function nearest(team){
 var cooldown=0;
 function step(dt){
   t+=dt;
+  // __halfTime: قرار واحد في نص الشوط
+  if(screen==='match' && t>=15 && !document.getElementById('orders').getAttribute('data-half')){ document.getElementById('orders').setAttribute('data-half','1'); document.getElementById('orders').classList.remove('hide'); flash('نص الشوط — تقدر تغيّر الخطة'); }
   var tz2 = Math.max(-104, Math.min(0, ball.z-44));
   var tx2 = ball.x*0.35;
   var k = Math.min(1, dt*3.2);
@@ -279,7 +281,7 @@ function step(dt){
   var f = Math.pow(0.35, dt);
   ball.vx *= f; ball.vz *= f;
 
-  if(t*1.5>=90 && screen==='match'){ endMatch(); return; }
+  if(t*1.5>=45 && screen==='match'){ endMatch(); return; }
   if(Math.abs(ball.x)>Wd+2 || Math.abs(ball.z)>L+2){
     if(Math.abs(ball.x)<8 && Math.abs(ball.z)>L){
       if(ball.z>0){ scoreA++; flash('جووول!'); } else { scoreB++; flash('هدف للخصم'); }
@@ -446,6 +448,7 @@ cv.addEventListener('pointercancel',function(){ dragIdx=-1; });
 document.querySelectorAll('.ob').forEach(function(b){
   b.addEventListener('click',function(){
     order=b.getAttribute('data-o');
+    if(document.getElementById('orders').getAttribute('data-half')==='1') document.getElementById('orders').classList.add('hide');
     var all=document.querySelectorAll('.ob');
     for(var i=0;i<all.length;i++) all[i].className='ob'+(all[i].getAttribute('data-o')===order?' on':'');
   });
