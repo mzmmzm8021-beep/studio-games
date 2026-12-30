@@ -174,10 +174,14 @@
  },
  "games/mady.html": {
   "kind": "movement",
-  "endVerified": false,
-  "coverage": "manual",
-  "proven": false,
-  "note": "يدوي: مستويات بلا مؤقت — ٤٠ ثانية سحب مستمر = نجمة واحدة من ٣"
+  "endVerified": true,
+  "coverage": "auto",
+  "proven": true,
+  "note": "دورة كاملة ٣٠ ديسمبر ٩:٠٧: ٣ جولات بسحب اللاعب على النجوم (نجمة اتلمّت) → المستوى قفل «قفلت على نفسك · ٣ · أحسن: ٣ · العب تاني» · صفر أخطاء · ٣٩٠px",
+  "start": "#btn",
+  "end": "العب تاني",
+  "minScore": 1,
+  "criterion": "المستوى يتقفل بشاشة نتيجة بعد ٣ جولات + نجمة واحدة على الأقل"
  },
  "games/noor.html": {
   "kind": "drag-chase",
