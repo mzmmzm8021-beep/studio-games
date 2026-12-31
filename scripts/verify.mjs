@@ -9,6 +9,7 @@ const steps = [
   ['صفحات يتيمة', ['scripts/check-orphans.mjs']],
   ['فحص كل لعبة', ['scripts/check-games.mjs']],
   ['تقاطع وقص', ['scripts/check-overlap.mjs']],
+  ['أرقام بالحروف', ['scripts/check-numwords.mjs']],
 ];
 if (process.argv.includes('--online')) steps.push(['معاينات لايف', ['scripts/check-og.mjs']]);
 
