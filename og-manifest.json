@@ -73,13 +73,13 @@
  },
  {
   "file": "race.html",
-  "title": "سباق سيارات",
+  "title": "سباق الطريق",
   "slug": "race_html",
   "key": "tpl-race"
  },
  {
   "file": "coach.html",
-  "title": "كرة قدم - مدرب",
+  "title": "كرة المدرب",
   "slug": "coach_html",
   "key": "tpl-coach"
  },
@@ -91,7 +91,7 @@
  },
  {
   "file": "puzzle.html",
-  "title": "بازل ترتيب",
+  "title": "بازل الترتيب",
   "slug": "puzzle_html",
   "key": "tpl-puzzle"
  },
