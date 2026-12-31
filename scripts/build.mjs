@@ -361,6 +361,12 @@ const DESC = {
 // مؤلف الكارت: تصحيح بالدليل لما سجل الاستوديو غلط (MISTAKES #٣٦)
 // الدليل على my5whszl1ilkes: عنوان الصفحة «الفكة — لمّ الباقي قبل ما العميل يزهق» + مفتاح fakka_best + نص «احسب الباقي بنفسك»،
 // ونسخة وكيل الأفكار المنفصلة هي games/baqi.html «باقي — احسب الفكة بإيدك».
+// أي معرّف داخلي (agent-/todo-/wake-) بيتشال من أي نص بيتعرض للجمهور
+const noIds = (s) => String(s == null ? '' : s)
+  .replace(/\s*\(\s*(?:agent|todo|wake|wakeschedule)-[0-9A-Za-z]{10,}\s*\)/g, '')
+  .replace(/\b(?:agent|todo|wakeschedule)-[0-9A-Z]{26}\b/g, '')
+  .trim();
+
 const BUILDER_OVERRIDE = { 'my5whszl1ilkes': 'وكيل منافس الألعاب' };
 const EXTRA_DESC = { 'games/mohtaqeq.html': 'غرفة واحدة و١٢ سؤال — ذاكرة الشاهد هي شريط الطاقة', 'games/star-catch.html': 'حرّك صباعك واجمع النجوم في ٤٥ ثانية', 'games/ink-color.html': 'دوس على لون الحبر مش على الكلمة', 'games/big-fish.html': 'كُل الأصغر منك واهرب من الأكبر', 'games/tower.html': 'دوس في الوقت الصح وكبّر البرج', 'games/baqi.html': 'احسب الباقي وكوّنه من أزرار الفلوس', 'games/noor.html': 'النور بيهرب من صباعك — نوّر ٣ فوانيس', 'games/mady.html': 'مسارك القديم بيبقى جدار في الجولة اللي بعدها', 'games/hams.html': 'اتحرك على قد ما تسمع — الجري بيفضحك', 'games/watar.html': 'اسحب من المركز — كل ما الشد يزيد النقاط أسرع', 'games/gen-game-my792avp.html': 'اضغط الدايرة فور ما تظهر — ٣٠ ثانية', 'games/dafa.html': 'الحاجة اللي بتدور عليها مش شايفها — دوّر بالصوت', 'games/zilli.html': 'العدو هو اللي كنت فيه — اهرب من ماضيك', 'games/mizan.html': 'لمّ اللي بيقع من غير ما تميل', 'games/qofl.html': 'حلقات متشابكة — افتح القفل' };
 const EXTRA_BEST = { 'games/mohtaqeq.html': ['det_best'], 'games/star-catch.html': ['star_best'], 'games/ink-color.html': ['stroop_best'], 'games/big-fish.html': ['fish_best'], 'games/tower.html': ['tower_best'], 'games/baqi.html': ['baqi_best'], 'games/noor.html': ['noor_best'], 'games/mady.html': ['madi_best'], 'games/hams.html': ['hams_best'], 'games/watar.html': ['watar_best'], 'games/gen-game-my792avp.html': ['rx_best'], 'games/dafa.html': ['dafa_best_v2'], 'games/zilli.html': ['zilli_best'], 'games/mizan.html': ['mizan_best'], 'games/qofl.html': ['qofl_best'] };
@@ -410,7 +416,7 @@ const gcards = (await Promise.all(generated.map(async (g) => {
   <img class="thumb" src="./thumb/${slug('game-' + g.id + '.html')}.jpg${await thumbV(slug('game-' + g.id + '.html'))}" alt="${g.title}" loading="lazy" decoding="async" width="600" height="315">
   <div class="top"><span class="icon">🎮</span><span class="type">متولّدة</span></div>
   <div class="desc">${GEN_DESC[g.id] || (meta.note ? String(meta.note).slice(0, 70) : 'لعبة من الاستوديو')}</div>
-  <div class="meta">${BUILDER_OVERRIDE[g.id] || meta.builder || 'غير محدد'} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
+  <div class="meta">${noIds(BUILDER_OVERRIDE[g.id] || meta.builder || 'غير محدد')} · درجة ${mgrScore(g.id) != null ? mgrScore(g.id) : (meta.score != null ? meta.score : '—')}</div>
   ${GEN_BEST[g.id] ? `<div class="best" data-keys='${JSON.stringify(GEN_BEST[g.id])}' style="display:none">أحسن نتيجة على الجهاز: —</div>` : ''}
   <div class="play">العب</div></a>`;
 }))).join('\n');
