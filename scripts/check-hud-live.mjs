@@ -6,10 +6,10 @@ const GAMES = (process.env.HUD_GAMES || 'race.html,coach.html,puzzle.html,speed.
 
 let puppeteer = null;
 try { puppeteer = (await import('puppeteer-core')).default; }
-catch (e) { console.log('⚠ تخطّي فحص الـHUD الحقيقي — puppeteer-core مش مثبت (npm i puppeteer-core)'); process.exit(0); }
+catch (e) { console.log('✗ مش قادر أفحص الـHUD — puppeteer-core مش مثبت (npm i puppeteer-core)'); process.exit(1); }
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 try { await (await import('node:fs/promises')).access(CHROME); }
-catch (e) { console.log('⚠ تخطّي فحص الـHUD — مفيش متصفح (' + CHROME + ')'); process.exit(0); }
+catch (e) { console.log('✗ مش قادر أفحص الـHUD — مفيش متصفح (' + CHROME + ')'); process.exit(1); }
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 const hudText = (page) => page.evaluate(() => { const e = document.getElementById('hud'); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : ''; });
@@ -19,22 +19,29 @@ for (const g of GAMES) {
   await page.setViewport({ width: 390, height: 844 });
   try {
     await page.goto(BASE + '/' + g, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    // لازم ندوس زرار البداية الصح — أول زرار ممكن يكون «شارك» فيفضل العدّاد على صفر
+    // استراتيجيات البداية بالترتيب — لعبة واقفة مش لعبة سليمة، فلو مفيش بداية بنفشل
     const clicked = await page.evaluate(() => {
-      const btns = [...document.querySelectorAll('button')];
-      const start = btns.find((b) => /^(ابدأ|العب|يلا)/.test((b.innerText || '').trim()));
-      const target = start || btns[0];
-      if (!target) return false;
-      target.click();
-      return (target.innerText || '').trim();
+      const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const btns = [...document.querySelectorAll('button, .btn, [role=button], a.lv, [data-lv]')].filter(vis);
+      const tries = [/^(ابدأ|يلا)/, /المستويات|المستوي|مستوى/, /^(العب|لعب)/];
+      for (const re of tries) {
+        const t = btns.find((b) => re.test((b.innerText || '').trim()));
+        if (t) { t.click(); return (t.innerText || '').trim(); }
+      }
+      // أي زرار رقم (اختيار مستوى) أو أول زرار ظاهر مش «شارك»
+      const lvl = btns.find((b) => /^[0-9١-٩]/.test((b.innerText || '').trim()));
+      if (lvl) { lvl.click(); return lvl.innerText.trim(); }
+      const first = btns.find((b) => !/شارك|رجوع|الصفحة|حول/.test((b.innerText || '')));
+      if (first) { first.click(); return first.innerText.trim(); }
+      return '';
     });
-    if (!clicked) console.log('⚠ ' + g + ' — مفيش زرار بداية');
+    // مفيش زرار بداية مش عيب بحد ذاته — في ألعاب بتبدأ لوحدها. الحكم النهائي بعد قراءة الـHUD مرتين.
     await new Promise((r) => setTimeout(r, 4000));
     const a = await hudText(page);
     await new Promise((r) => setTimeout(r, 9000));
     const b = await hudText(page);
     const clockish = /الوقت|\d+:\d+/.test(a);
-    if (a && b && clockish && a === b) bad.push(g + ' — عدّاد متجمّد: ' + a.slice(0, 70));
+    if (a && b && clockish && a === b) bad.push(g + ' — ' + (clicked ? 'عدّاد متجمّد: ' : 'مش قادر أبدأ اللعبة دي (مفيش زرار بداية مفهوم) — والـHUD ثابت: ') + a.slice(0, 70));
     else if (!a || !b) bad.push(g + ' — مقدرتش أقرا #hud');
   } catch (e) { bad.push(g + ' — ' + String(e.message || e).slice(0, 80)); }
   finally { await page.close(); }
