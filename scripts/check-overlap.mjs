@@ -8,9 +8,10 @@ import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 // puppeteer-core اختياري: لو مش مثبت (زي CI من غير node_modules) بنتخطى بصوت عالي بدل ما نفشل
+// مفيش «تخطّي» في بوابة نشر: يا عدّى، يا فشل، يا «مش قادر أفحص» — والتالت فشل.
 let puppeteer = null;
 try { puppeteer = (await import('puppeteer-core')).default; }
-catch (e) { console.log('⚠ تخطّي تقاطع وقص — puppeteer-core مش مثبت (npm i puppeteer-core)'); process.exit(0); }
+catch (e) { console.log('✗ تقاطع وقص — مش قادر أفحص: puppeteer-core مش مثبت (npm i puppeteer-core)'); process.exit(1); }
 
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -108,7 +109,7 @@ function probe() {
   return out;
 }
 
-try { await readFile(CHROME); } catch { console.log('⚠ تخطّي تقاطع وقص — مفيش متصفح على الجهاز (' + CHROME + ')'); process.exit(0); }
+try { await readFile(CHROME); } catch { console.log('✗ تقاطع وقص — مش قادر أفحص: مفيش متصفح (' + CHROME + ')'); process.exit(1); }
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
