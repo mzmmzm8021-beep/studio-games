@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>الوتر</title>
-<meta name="game-build" content="watar-20261229a">
+<meta name="game-build" content="watar-20261231a">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#eaf1ff;
@@ -55,10 +55,8 @@ window.addEventListener('resize',resize); resize();
 var DUR=45, LIM0=320, LIM1=118;
 var S={run:false,t:0,score:0,best:0,limit:LIM0,dist:0,finger:false,fx:0,fy:0,
        anchor:{x:0,y:0},snapped:0,flash:0,tension:0};
-var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
-function rm(){ return RMQ.matches || window.__forceRM===true; }
 try{ S.best=parseFloat(localStorage.getItem('watar_best')||'0')||0; }catch(e){}
-elB.textContent=Math.round(S.best);
+elB.textContent=String(Math.floor(S.best));
 
 function reset(){
   S.t=0; S.score=0; S.limit=LIM0; S.dist=0; S.snapped=0; S.tension=0; S.finger=false;
@@ -77,16 +75,16 @@ function update(dt){
   if(S.tension>1){ snap(); return; }
   S.score += S.tension*14*dt;
   elS.textContent=String(Math.floor(S.score));
+  if(S.score>S.best){ S.best=S.score; elB.textContent=String(Math.floor(S.best)); }   // «أحسن» بيتحدّث أثناء الجولة
   elT.textContent=String(Math.max(0,Math.ceil(DUR-S.t)));
   if(S.t>=DUR){ finish(); return; }
   if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2);
-  if(rm()) S.flash=0;
 }
 function snap(){
   S.run=false; S.snapped=1; S.flash=1;
   save();
   over.innerHTML='<h1>الوتر قطع</h1><div class="big">'+Math.floor(S.score)+'</div>'+
-    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">العب تاني</button>';
+    '<p>نقطة · أحسن: '+Math.floor(S.best)+'</p><button id="btn">تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
@@ -94,13 +92,13 @@ function finish(){
   S.run=false;
   save();
   over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+Math.floor(S.score)+'</div>'+
-    '<p>نقطة · أحسن: '+Math.round(S.best)+'</p><button id="btn">العب تاني</button>';
+    '<p>نقطة · أحسن: '+Math.floor(S.best)+'</p><button id="btn">تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
 function save(){
-  if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('watar_best',String(Math.floor(S.best)));}catch(e){} }
-  elB.textContent=Math.round(S.best);
+  try{localStorage.setItem('watar_best',String(Math.floor(S.best)));}catch(e){}
+  elB.textContent=String(Math.floor(S.best));
 }
 
 function draw(){
