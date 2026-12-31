@@ -308,7 +308,7 @@ for (const g of generated) {
     // رقم النتيجة في شاشة النهاية يبقى كبير زي باقي اللعب
     if (patchedFix.indexOf('#final{') < 0) patchedFix = patchedFix.replace('h1{margin:0;font-size:30px}', 'h1{margin:0;font-size:30px}\n#final{font-size:46px;font-weight:900;color:#2ee6a8;line-height:1.1}');
 
-    // شبكة أمان: أي «0» جاية من الستوديو نفسه بتتحول لصفر غربي قبل الكتابة
+    // شبكة أمان: أي كلمة «ولا واحد» جاية من الستوديو نفسه بتتحول لصفر غربي قبل الكتابة
     if (typeof patchedFix === 'string') patchedFix = patchedFix.split('ولا واحد').join('0');
     await writeFile('game-' + g.id + '.html', typeof patchedFix === 'string' ? patchedFix : patched);
     okGenerated.push(g);
