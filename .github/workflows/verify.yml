@@ -15,5 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: puppeteer (الفحوص اللي محتاجة متصفح)
+        run: npm i --no-save puppeteer-core --no-audit --no-fund || (echo '✗ مش قادر أثبّت puppeteer-core' && exit 1)
+
       - name: verify — بناء + درجات + لينكات + يتيمة + فحص كل لعبة
         run: node scripts/verify.mjs
