@@ -11,6 +11,7 @@ const steps = [
   ['تقاطع وقص', ['scripts/check-overlap.mjs']],
   ['أرقام بالحروف', ['scripts/check-numwords.mjs']],
   ['شاشة النهاية', ['scripts/check-endscreen.mjs']],
+  ['معرّفات داخلية', ['scripts/check-ids.mjs']],
   ['HUD بيتغيّر (حقيقي)', ['scripts/check-hud-live.mjs']],
 ];
 if (process.argv.includes('--online')) steps.push(['معاينات لايف', ['scripts/check-og.mjs']]);
