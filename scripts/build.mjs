@@ -289,25 +289,27 @@ for (const g of generated) {
     patchedFix = patched.replace('background:rgba(6,10,18,.94)', 'background:#0a0f18');
     // توحيد زرار النهاية في الألعاب المتولّدة كمان
     patchedFix = patchedFix.replace(/(<button id="againBtn"[^>]*>)\s*(?:تاني|ابدأ)\s*(<\/button>)/, '$1العب تاني$2');
-    patchedFix = patchedFix.replace('elFinal.textContent=String(S.steals);', "elFinal.textContent=(S.steals?String(S.steals):'ولا واحد');");
-    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">ولا واحد</b>');
-    patchedFix = patchedFix.replace('<b id="best">0</b>', '<b id="best">ولا واحد</b>');
-    patchedFix = patchedFix.replace('<b id="st">0</b>', '<b id="st">ولا واحد</b>');
+    patchedFix = patchedFix.replace('elFinal.textContent=String(S.steals);', "elFinal.textContent=(S.steals?String(S.steals):'0');");
+    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">0</b>');
+    patchedFix = patchedFix.replace('<b id="best">0</b>', '<b id="best">0</b>');
+    patchedFix = patchedFix.replace('<b id="st">0</b>', '<b id="st">0</b>');
 
     patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*تاني\s*(<\/button>)/, '$1العب تاني$2');
     patchedFix = patchedFix.replace(/(<button id="again"[^>]*>)\s*ابدأ\s*(<\/button>)/, '$1العب تاني$2');
-    // الصفر العربي «٠» بيتقري كأنه فراغ — العدادات بتكتب «ولا واحد»
-    patchedFix = patchedFix.replace('elServed.textContent=String(S.served);', "elServed.textContent=(S.served?String(S.served):'ولا واحد');");
-    patchedFix = patchedFix.replace('elFinal.textContent=String(S.served);', "elFinal.textContent=(S.served?String(S.served):'ولا واحد');");
-    patchedFix = patchedFix.replace("elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');", "elBestEnd.textContent=(S.best?String(S.best):'ولا واحد')+(S.daily?' (عميل النهاردة ×٢)':'');");
+    // قرار: العدادات بتكتب صفر غربي «0» — الصفر العربي بيتقري كأنه فراغ، والكلمة «0» اتشالت خالص
+    patchedFix = patchedFix.replace('elServed.textContent=String(S.served);', "elServed.textContent=(S.served?String(S.served):'0');");
+    patchedFix = patchedFix.replace('elFinal.textContent=String(S.served);', "elFinal.textContent=(S.served?String(S.served):'0');");
+    patchedFix = patchedFix.replace("elBestEnd.textContent=String(S.best)+(S.daily?' (عميل النهاردة ×٢)':'');", "elBestEnd.textContent=(S.best?String(S.best):'0')+(S.daily?' (عميل النهاردة ×٢)':'');");
     // نفس القاعدة في القيم الابتدائية وفي reset
-    patchedFix = patchedFix.replace('elServed.textContent=\'0\';', "elServed.textContent='ولا واحد';");
-    patchedFix = patchedFix.replace('<b id="served">0</b>', '<b id="served">ولا واحد</b>');
-    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">ولا واحد</b>');
-    patchedFix = patchedFix.replace('<b id="bestEnd">0</b>', '<b id="bestEnd">ولا واحد</b>');
+    patchedFix = patchedFix.replace('elServed.textContent=\'0\';', "elServed.textContent='0';");
+    patchedFix = patchedFix.replace('<b id="served">0</b>', '<b id="served">0</b>');
+    patchedFix = patchedFix.replace('<b id="final">0</b>', '<b id="final">0</b>');
+    patchedFix = patchedFix.replace('<b id="bestEnd">0</b>', '<b id="bestEnd">0</b>');
     // رقم النتيجة في شاشة النهاية يبقى كبير زي باقي اللعب
     if (patchedFix.indexOf('#final{') < 0) patchedFix = patchedFix.replace('h1{margin:0;font-size:30px}', 'h1{margin:0;font-size:30px}\n#final{font-size:46px;font-weight:900;color:#2ee6a8;line-height:1.1}');
 
+    // شبكة أمان: أي «0» جاية من الستوديو نفسه بتتحول لصفر غربي قبل الكتابة
+    if (typeof patchedFix === 'string') patchedFix = patchedFix.split('ولا واحد').join('0');
     await writeFile('game-' + g.id + '.html', typeof patchedFix === 'string' ? patchedFix : patched);
     okGenerated.push(g);
     console.log('game', g.id, patched.length);
@@ -819,7 +821,7 @@ for (const route of ['rank', 'account', 'write']) {
     let h = await readFile(rel, 'utf8');
     const b = h;
     h = h.replace(/^(\s*)localStorage\.setItem\(([^;\n]+)\);/gm, (m, ind, args) => (ind + 'try{localStorage.setItem(' + args + ')}catch(e){}'));
-    // أرقام الواجهة غربية + الصفر يفضل «0» (مش «ولا واحد») — النص العربي بره الواجهة مش بيتأثر
+    // أرقام الواجهة غربية + الصفر «0» — النص العربي بره الواجهة مش بيتأثر
     h = h.replace(/<body([^>]*)>/, (m, a) => {
       if (a.indexOf('data-keep-digits') >= 0 && a.indexOf('data-keep-zero') >= 0) return m;
       let na = a;
