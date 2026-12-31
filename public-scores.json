@@ -37,7 +37,7 @@
       "http": 200
     },
     {
-      "name": "بازل ترتيب",
+      "name": "بازل الترتيب",
       "link": "/t/puzzle",
       "url": "https://mzmmzm8021-beep.github.io/studio-games/puzzle.html",
       "score": 80,
@@ -45,7 +45,7 @@
       "http": 200
     },
     {
-      "name": "سباق سيارات",
+      "name": "سباق الطريق",
       "link": "/t/race",
       "url": "https://mzmmzm8021-beep.github.io/studio-games/race.html",
       "score": 79,
@@ -53,7 +53,7 @@
       "http": 200
     },
     {
-      "name": "كرة قدم - مدرب",
+      "name": "كرة المدرب",
       "link": "/t/coach",
       "url": "https://mzmmzm8021-beep.github.io/studio-games/coach.html",
       "score": 78,
