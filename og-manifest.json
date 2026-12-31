@@ -6,12 +6,6 @@
   "key": "games/big-fish.html"
  },
  {
-  "file": "games/dafa.html",
-  "title": "دفا — الحاجة اللي بتدور عليها مش شايفها",
-  "slug": "games_dafa_html",
-  "key": "games/dafa.html"
- },
- {
   "file": "games/gen-game-my792avp.html",
   "title": "ردّ الفعل",
   "slug": "games_gen_game_my792avp_html",
@@ -118,6 +112,12 @@
   "title": "باقي — احسب الفكة بإيدك",
   "slug": "games_baqi_html",
   "key": "games/baqi.html"
+ },
+ {
+  "file": "games/dafa.html",
+  "title": "دفا — الحاجة اللي بتدور عليها مش شايفها",
+  "slug": "games_dafa_html",
+  "key": "games/dafa.html"
  },
  {
   "file": "games/hams.html",
