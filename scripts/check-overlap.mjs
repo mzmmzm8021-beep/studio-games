@@ -7,7 +7,10 @@
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import puppeteer from 'puppeteer-core';
+// puppeteer-core اختياري: لو مش مثبت (زي CI من غير node_modules) بنتخطى بصوت عالي بدل ما نفشل
+let puppeteer = null;
+try { puppeteer = (await import('puppeteer-core')).default; }
+catch (e) { console.log('⚠ تخطّي تقاطع وقص — puppeteer-core مش مثبت (npm i puppeteer-core)'); process.exit(0); }
 
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
