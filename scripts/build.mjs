@@ -456,7 +456,7 @@ ${gcards ? '<h2>ألعاب متولّدة (' + generated.length + ')</h2>\n<div 
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
   var ks=[]; try{ ks=JSON.parse(e.getAttribute("data-keys")); }catch(x){}
-  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; e.style.display=""; break; } }catch(x){} }
+  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v!==null&&String(v).trim()!==""){ var num=parseFloat(v); var txt="—"; if(isFinite(num)&&num>0){ txt = (Math.abs(num-Math.round(num))<1e-9) ? String(Math.round(num)) : num.toFixed(1); } e.textContent="أحسن نتيجة على الجهاز: "+txt; e.style.display=""; break; } }catch(x){} }
 });
 </script>
 </body></html>
