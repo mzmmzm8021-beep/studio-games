@@ -2,7 +2,18 @@
 // لو فيه عدّاد وقت والنصين متطابقين → أحمر. (الدرس: عدّاد متجمّد عدّى علينا لأننا كنا بنقيس متغيّرات مش الشاشة)
 // محتاج متصفح: puppeteer-core + كروم. لو مش متاح بيتخطى بصوت عالي (مش بيدّعي النجاح).
 const BASE = process.env.HUD_BASE || 'https://mzmmzm8021-beep.github.io/studio-games';
-const GAMES = (process.env.HUD_GAMES || 'race.html,coach.html,puzzle.html,speed.html,memory.html,quiz.html').split(',').map((s) => s.trim()).filter(Boolean);
+// القائمة بتتولّد من الفهرس نفسه — مش مكتوبة بالإيد. الغياب مش نجاح: أي لعبة في الفهرس ومش قادرة تتفحص = حمراء.
+async function listFromIndex() {
+  const res = await fetch(BASE + '/index.html');
+  if (!res.ok) { console.log('✗ مش قادر أقرا الفهرس (' + res.status + ')'); process.exit(1); }
+  const html = await res.text();
+  const hrefs = [...html.matchAll(/<a class="card"[^>]*href="\.\/([^"]+\.html)"/g)].map((m) => m[1]);
+  return [...new Set(hrefs)].filter((h) => !/^(index|quality)\.html$/.test(h));
+}
+const GAMES = process.env.HUD_GAMES
+  ? process.env.HUD_GAMES.split(',').map((s) => s.trim()).filter(Boolean)
+  : await listFromIndex();
+if (!GAMES.length) { console.log('✗ الفهرس رجع صفر ألعاب — مش هعدّي على قائمة فاضية'); process.exit(1); }
 
 let puppeteer = null;
 try { puppeteer = (await import('puppeteer-core')).default; }
