@@ -258,9 +258,9 @@ function end(){
   S.run=false;
   if((S.litTotal||0)>S.best){ S.best=S.litTotal||0; try{localStorage.setItem('noor_best',String(S.best));}catch(e){} }
   var nLit=S.litTotal||0;
-  var litTxt = nLit ? (nLit===2?'فانوسين':nLit+' '+(nLit===1?'فانوس':(nLit>=3&&nLit<=10)?'فوانيس':'فانوس')) : 'ولا واحد';
+  var litTxt = nLit ? (nLit===2?'فانوسين':nLit+' '+(nLit===1?'فانوس':(nLit>=3&&nLit<=10)?'فوانيس':'فانوس')) : '0';
   over.innerHTML='<h1>خلص الوقت</h1><div class="big">'+litTxt+'</div>'+
-    '<p>فوانيس نوّرتها · أحسن: '+(S.best?S.best:'ولا واحد')+'</p><button id="btn">العب تاني</button>';
+    '<p>فوانيس نوّرتها · أحسن: '+(S.best?S.best:'0')+'</p><button id="btn">العب تاني</button>';
   over.classList.remove('hide');
   document.getElementById('btn').addEventListener('click',start);
 }
