@@ -401,7 +401,7 @@ const cards = (await Promise.all(TYPES.map(async ([t, label, icon]) => `<a class
   <div class="top"><span class="icon">${icon}</span><span class="type">قالب</span></div>
   <div class="desc">${DESC[t] || 'العب على طول'}</div>
   <div class="meta">دوس والعب على طول${mgrScore('tpl-' + t) != null ? ' · درجة ' + arNum(mgrScore('tpl-' + t)) + ' من ١٠٠' : ''}</div>
-  <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة: —</div>
+  <div class="best" data-keys='${JSON.stringify(BEST[t] || [])}' style="display:none">أحسن نتيجة على الجهاز: —</div>
   <div class="play">العب</div></a>`))).join('\n');
 
 const gcards = (await Promise.all(generated.map(async (g) => {
