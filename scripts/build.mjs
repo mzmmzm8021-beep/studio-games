@@ -274,7 +274,13 @@ const okGenerated = [];
 for (const g of generated) {
   if (HIDDEN_IDS.has(g.id)) { console.log('game hidden', g.id); continue; }
   if (PINNED_LOCAL.has(g.id)) {
-    try { await readFile('game-' + g.id + '.html', 'utf8'); okGenerated.push(g); console.log('game pinned', g.id); continue; }
+    try {
+      const raw = await readFile('game-' + g.id + '.html', 'utf8');
+      // نفس شبكة الأمان للصفحات المثبّتة: البناء مابينزّلهاش، فلو فيها «ولا واحد» بتفضل للأبد
+      const cleaned = raw.split('ولا واحد').join('0');
+      if (cleaned !== raw) { await writeFile('game-' + g.id + '.html', cleaned); console.log('pinned cleaned', g.id); }
+      okGenerated.push(g); console.log('game pinned', g.id); continue;
+    }
     catch (e) { console.log('pinned missing, downloading', g.id); }
   }
   try {
