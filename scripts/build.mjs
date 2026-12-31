@@ -7,12 +7,12 @@ const SHAER_SRC = 'https://shaer-cors.mzmmzm8021.workers.dev';
 const SHAER_BASE = '/studio-games/shaer';
 
 const TYPES = [
-  ['race', 'سباق سيارات', '🏎️'],
-  ['coach', 'كرة قدم - مدرب', '⚽'],
+  ['race', 'سباق الطريق', '🏎️'],
+  ['coach', 'كرة المدرب', '⚽'],
   ['speed', 'تحدي السرعة', '⚡'],
   ['memory', 'لعبة الذاكرة', '🃏'],
   ['quiz', 'أسئلة كرة القدم', '🏆'],
-  ['puzzle', 'بازل ترتيب', '🧩'],
+  ['puzzle', 'بازل الترتيب', '🧩'],
   ['words', 'كلمات عربية', '🔤'],
 ];
 const BEST = {
