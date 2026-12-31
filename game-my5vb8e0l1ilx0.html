@@ -52,8 +52,8 @@ button:active{transform:translateY(1px)}
 
 <div class="ov hide" id="over">
   <h1>خلصت</h1>
-  <div class="score">سرقات: <b id="final">ولا واحد</b></div>
-  <div class="score">أحسن نتيجة: <b id="best">ولا واحد</b></div>
+  <div class="score">سرقات: <b id="final">0</b></div>
+  <div class="score">أحسن نتيجة: <b id="best">0</b></div>
   <button id="againBtn">العب تاني</button>
 </div>
 
@@ -165,7 +165,7 @@ function die(){
   spark(S.px,S.py,'#ff7a59',26,220);
   if(S.steals>S.best){ S.best=S.steals; try{localStorage.setItem('qareb_best',String(S.best));}catch(e){} }
   setTimeout(function(){
-    elFinal.textContent=(S.steals?String(S.steals):'ولا واحد');
+    elFinal.textContent=(S.steals?String(S.steals):'0');
     elBest.textContent=String(S.best);
     overOv.classList.remove('hide');
   },520);
