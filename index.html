@@ -30,7 +30,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <h1>كل الألعاب</h1>
 <p class="sub">دوس على أي لعبة وهتلعبها على طول من غير تحميل.</p>
 <p class="sub"><a href="./quality.html" style="color:#ffd166">صفحة الجودة — كل لعبة بدرجتها</a></p>
-<p class="sub">آخر مزامنة: 2026-12-31 11:16 · 25 لعبة على الصفحة</p>
+<p class="sub">آخر مزامنة: 2026-12-31 11:20 · 25 لعبة على الصفحة</p>
 <h2>القوالب (7)</h2>
 <div class="grid">
 <a class="card" data-name="سباق الطريق" href="./race.html">
@@ -218,7 +218,7 @@ h2{font-size:16px;margin:20px 0 10px;color:#c9d8f5}
 <script>
 document.querySelectorAll(".best[data-keys]").forEach(function(e){
   var ks=[]; try{ ks=JSON.parse(e.getAttribute("data-keys")); }catch(x){}
-  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v){ e.textContent="أحسن نتيجة على الجهاز: "+v; e.style.display=""; break; } }catch(x){} }
+  for(var i=0;i<ks.length;i++){ try{ var v=localStorage.getItem(ks[i]); if(v!==null&&String(v).trim()!==""){ var num=parseFloat(v); var txt="—"; if(isFinite(num)&&num>0){ txt = (Math.abs(num-Math.round(num))<1e-9) ? String(Math.round(num)) : num.toFixed(1); } e.textContent="أحسن نتيجة على الجهاز: "+txt; e.style.display=""; break; } }catch(x){} }
 });
 </script>
 </body></html>
