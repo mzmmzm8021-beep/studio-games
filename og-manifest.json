@@ -54,12 +54,6 @@
   "key": "games/tower.html"
  },
  {
-  "file": "games/watar.html",
-  "title": "الوتر",
-  "slug": "games_watar_html",
-  "key": "games/watar.html"
- },
- {
   "file": "games/zilli.html",
   "title": "ظلّي — العدو هو اللي كنت فيه",
   "slug": "games_zilli_html",
@@ -130,6 +124,12 @@
   "title": "المحقق — ذاكرة الشاهد",
   "slug": "games_mohtaqeq_html",
   "key": "games/mohtaqeq.html"
+ },
+ {
+  "file": "games/watar.html",
+  "title": "الوتر",
+  "slug": "games_watar_html",
+  "key": "games/watar.html"
  },
  {
   "file": "quiz.html",
